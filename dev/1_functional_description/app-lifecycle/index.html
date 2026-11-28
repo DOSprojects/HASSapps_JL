@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>App lifecycle — HASSapps_JL</title>
+  <link rel="stylesheet" href="../../assets/materialdocs.css?v=55263cae">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
+  <meta name="title" content="App lifecycle — HASSapps_JL">
+  <meta property="og:title" content="App lifecycle — HASSapps_JL">
+  <meta property="twitter:title" content="App lifecycle — HASSapps_JL">
+  <meta name="description" content="Documentation for HASSapps_JL.">
+  <meta property="og:description" content="Documentation for HASSapps_JL.">
+  <meta property="twitter:description" content="Documentation for HASSapps_JL.">
+  <link rel="stylesheet" href="../../assets/custom.css">
+  <script>
+    (function(){
+      document.documentElement.classList.add('no-transition');
+      var t=localStorage.getItem('md-theme');if(t)document.documentElement.setAttribute('data-theme',t);
+      window.addEventListener('load',function(){setTimeout(function(){document.documentElement.classList.remove('no-transition');},50);});
+    })()
+  </script>
+</head>
+<body data-warn-outdated>
+  <header class="md-navbar">
+    <button id="md-hamburger" class="md-icon-btn md-hamburger" aria-label="Toggle navigation" aria-expanded="false"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+    <span class="md-navbar-title">HASSapps_JL</span>
+    <span class="md-navbar-spacer"></span>
+    <button id="md-search-btn" class="md-search-bar" aria-label="Search documentation" aria-expanded="false">
+      <svg class="md-icon md-search-bar-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <span class="md-search-bar-label">Search docs</span>
+      <kbd class="md-search-bar-kbd">Ctrl K</kbd>
+    </button>
+    <div id="md-version" class="md-version" hidden>
+      <button id="md-version-btn" class="md-version-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select documentation version">
+        <span id="md-version-current" class="md-version-current"></span>
+        <svg class="md-icon md-version-caret" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5z"/></svg>
+      </button>
+      <ul id="md-version-menu" class="md-version-menu" role="listbox" hidden></ul>
+    </div>
+    <a class="md-icon-btn md-repo-link" href="https://github.com/DOSprojects/HASSapps_JL" title="View the repository on GitHub" aria-label="View the repository on GitHub" rel="noopener" target="_blank"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0012 .3z"/></svg><span class="md-repo-label">GitHub</span></a>
+    <button id="md-theme-toggle" class="md-icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode"><svg class="md-icon md-icon-light" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg><svg class="md-icon md-icon-dark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
+  </header>
+  <div class="md-layout">
+    <nav class="md-sidebar">
+      <a href="../../">Home</a>
+      <div class="md-nav-section">
+        <span class="md-nav-section-title">Functional Description</span>
+        <a href="../../1_functional_description/system-overview/">System overview</a>
+        <a href="../../1_functional_description/app-lifecycle/" class="md-nav-active">App lifecycle</a>
+        <a href="../../1_functional_description/triggers-and-events/">Triggers and events</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Development</span>
+        <a href="../../2_development/dev_setup/">Development setup</a>
+        <a href="../../2_development/repository-structure/">Repository structure</a>
+        <a href="../../2_development/local-run/">Local run</a>
+        <a href="../../2_development/remote-deployment/">Remote deployment</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Configuration</span>
+        <a href="../../3_install_config/docker-installation/">Docker installation</a>
+        <a href="../../3_install_config/project-configuration/">Project configuration</a>
+        <a href="../../3_install_config/secrets/">Secrets</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Use</span>
+        <a href="../../4_use/examples/">Examples</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">API Reference</span>
+        <a href="../../5_api_reference/index/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HA_Core</span>
+          <a href="../../api_files/core/_core/">Module</a>
+          <a href="../../api_files/core/app_base/">Apps</a>
+          <a href="../../api_files/core/engine/">Engine</a>
+          <a href="../../api_files/core/triggers/">Triggers</a>
+          <a href="../../api_files/core/handle_registry/">Handle registry</a>
+          <a href="../../api_files/core/lifecycle/">Lifecycle</a>
+          <a href="../../api_files/core/app_reload/">App reload</a>
+          <a href="../../api_files/core/app_stats/">App stats</a>
+          <a href="../../api_files/core/app_health/">App health</a>
+          <a href="../../api_files/core/callback_watch/">Callback watch</a>
+          <a href="../../api_files/core/logging/">Logging</a>
+          <a href="../../api_files/core/project_store/">Project store</a>
+          <a href="../../api_files/core/integration_registry/">Integration registry</a>
+          <a href="../../api_files/core/sun_util/">Sun</a>
+          <a href="../../api_files/core/backoff_util/">Backoff</a>
+          <a href="../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Procs</span>
+          <a href="../../api_files/modules/procs/proc_base/">Base</a>
+          <a href="../../api_files/modules/procs/proc_buffer/">Buffer</a>
+          <a href="../../api_files/modules/procs/proc_conversion/">Conversion</a>
+          <a href="../../api_files/modules/procs/proc_regex/">Regex</a>
+          <a href="../../api_files/modules/procs/proc_stat/">Stat</a>
+          <a href="../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Hass</span>
+          <a href="../../api_files/integrations/hass/hass/">Module</a>
+          <a href="../../api_files/integrations/hass/types/">Types</a>
+          <a href="../../api_files/integrations/hass/connection/">Connection</a>
+          <a href="../../api_files/integrations/hass/api/">API</a>
+          <a href="../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HassSim</span>
+          <a href="../../api_files/integrations/hass_sim/hass_sim/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpListen</span>
+          <a href="../../api_files/integrations/http_listen/http_listen/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpCall</span>
+          <a href="../../api_files/integrations/http_call/http_call/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modbus</span>
+          <a href="../../api_files/integrations/modbus/modbus/">Module</a>
+        </div>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Home Assistant Packages</span>
+        <a href="../../6_hass_packages/hass-packages/">Packages</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Project</span>
+        <a href="../../7_project/overview/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modules</span>
+          <a href="../../api_files/project/modules/almanak/almanak/">Almanak</a>
+          <a href="../../api_files/project/modules/energy/energy/">Energy</a>
+          <a href="../../api_files/project/modules/energy/solar/">Solar</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Apps</span>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_controller</span>
+            <a href="../../api_files/project/apps/a_controller/energy_controller/">Energy Controller</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_demo</span>
+            <a href="../../api_files/project/apps/a_demo/example1/">Example1</a>
+            <a href="../../api_files/project/apps/a_demo/example2/">Example2</a>
+            <a href="../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_device</span>
+            <a href="../../api_files/project/apps/a_device/devices/">Devices</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_http</span>
+            <a href="../../api_files/project/apps/a_http/openmeteo/">Openmeteo</a>
+            <a href="../../api_files/project/apps/a_http/pws/">Pws</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_modbus</span>
+            <a href="../../api_files/project/apps/a_modbus/enovates/">Enovates</a>
+            <a href="../../api_files/project/apps/a_modbus/solis/">Solis</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_mqtt</span>
+            <a href="../../api_files/project/apps/a_mqtt/dsmr/">Dsmr</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_nosort</span>
+            <a href="../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
+            <a href="../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
+          </div>
+        </div>
+      </div>
+      <a href="../../todos/">TODOs</a>
+    </nav>
+    <main class="md-content">
+      <article class="md-article">
+      <div class="md-article-actions"><a class="md-icon-btn md-edit-link" href="https://github.com/DOSprojects/HASSapps_JL/blob/0000000000000000000000000000000000000000/docs/src_final/1_functional_description/app-lifecycle.md" title="View source on GitHub" aria-label="View source on GitHub"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></a></div>
+<h1 id="App-lifecycle" class="md-heading">App lifecycle<a href="#App-lifecycle" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<p>An app is a Julia type extending <code class="md-code-inline">AbstractApp</code>.  The framework owns its lifecycle; app code only supplies configuration, initialization, callbacks, and optional resource cleanup.</p>
+<h2 id="App-definition" class="md-heading">App definition<a href="#App-definition" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
+<div class="md-code-block">
+<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
+<pre><code class="language-julia">using .HA_Core
+import .HA_Core: app_config, initialize!
+
+mutable struct Example &lt;: AbstractApp
+    ctx::AppContext
+end
+
+app_config(::Type{Example}) = AppConfig(
+    log_file = &quot;/applog/example.log&quot;,
+    log_level = &quot;INFO&quot;,
+)
+
+function initialize!(app::Example)
+    add_handle!(app, &quot;tick&quot;, TrigEvery(1, 30), on_tick)
+end
+
+on_tick(app, data) = @info &quot;tick&quot;</code></pre>
+</div>
+<p>The default constructor receives an <code class="md-code-inline">AppContext</code>. The context provides:</p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">context(app).engine</code>: event engine that owns the app.</p>
+</li>
+<li><p><code class="md-code-inline">context(app).store</code>: project paths and resolved configuration.</p>
+</li>
+<li><p><code class="md-code-inline">context(app).state</code>: app-owned mutable state.</p>
+</li>
+<li><p><code class="md-code-inline">context(app).handles</code>: registered trigger handles.</p>
+</li>
+<li><p><code class="md-code-inline">context(app).lock</code>: prevents callbacks of one app from overlapping.</p>
+</li>
+</ul>
+<h2 id="Start" class="md-heading">Start<a href="#Start" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
+<p>The registry discovers new <code class="md-code-inline">AbstractApp</code> subtypes while including files. For every discovered type it:</p>
+<ol class="md-list-tight">
+<li><p>Reads <code class="md-code-inline">app_config</code>.</p>
+</li>
+<li><p>Creates an <code class="md-code-inline">AppEntry</code>.</p>
+</li>
+<li><p>Creates an <code class="md-code-inline">AppContext</code> and app instance.</p>
+</li>
+<li><p>Opens the app log file.</p>
+</li>
+<li><p>Logs <code class="md-code-inline">App startup</code> to that app log.</p>
+</li>
+<li><p>Calls <code class="md-code-inline">initialize!(app)</code>.</p>
+</li>
+<li><p>Starts all handles registered by <code class="md-code-inline">initialize!</code>.</p>
+</li>
+<li><p>Logs the app as started to the main engine log.</p>
+</li>
+</ol>
+<p><code class="md-code-inline">initialize!</code> should register handles and initialize resources. It should not contain framework startup or shutdown logging; the framework supplies those entries.</p>
+<h2 id="Callback-execution" class="md-heading">Callback execution<a href="#Callback-execution" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
+<p>A matching trigger dispatches its callback in a task. The callback runs under the app logger and app lock. Callbacks of one app do not overlap. If callbacks arrive faster than they finish, pending callbacks are limited by the engine queue setting.</p>
+<p>An app callback receives:</p>
+<div class="md-code-block">
+<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
+<pre><code class="language-julia">callback(app, data)</code></pre>
+</div>
+<p><code class="md-code-inline">data</code> is an empty dictionary for timers and contains event-specific values for event and state triggers.</p>
+<h2 id="Stop-and-reload" class="md-heading">Stop and reload<a href="#Stop-and-reload" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
+<p>Stopping an app:</p>
+<ol class="md-list-tight">
+<li><p>Marks its context inactive.</p>
+</li>
+<li><p>Calls the optional <code class="md-code-inline">terminate!(app)</code> hook.</p>
+</li>
+<li><p>Cancels all registered handles.</p>
+</li>
+<li><p>Logs <code class="md-code-inline">App shutdown</code> to the app log.</p>
+</li>
+<li><p>Closes the app logger.</p>
+</li>
+</ol>
+<p>The default <code class="md-code-inline">terminate!(::AbstractApp) = nothing</code> is sufficient when an app owns no external resources. Define <code class="md-code-inline">terminate!</code> only to close resources or perform app-specific cleanup.</p>
+<p>Reload follows the same stop sequence, then creates a fresh app instance and runs <code class="md-code-inline">initialize!</code> again. The file watcher detects changed app files and requests reloads while the engine is running.</p>
+      </article>
+      <footer class="md-footer">
+<p>Built with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and <a href="https://github.com/mthelm85/MaterialDocs.jl">MaterialDocs.jl</a>.</p>
+      </footer>
+    </main>
+    <aside class="md-toc">
+      <div class="md-toc-inner">
+        <p class="md-toc-title">On this page</p>
+          <a class="md-toc-link md-toc-h2" href="#App-definition">App definition</a>
+          <a class="md-toc-link md-toc-h2" href="#Start">Start</a>
+          <a class="md-toc-link md-toc-h2" href="#Callback-execution">Callback execution</a>
+          <a class="md-toc-link md-toc-h2" href="#Stop-and-reload">Stop and reload</a>
+      </div>
+    </aside>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia-repl.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script src="../../siteinfo.js"></script>
+  <script src="../../../versions.js"></script>
+  <script src="../../assets/materialdocs.js?v=55263cae"></script>
+</body>
+</html>

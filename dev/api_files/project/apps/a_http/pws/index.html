@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>project/apps/a_http/pws.jl — HASSapps_JL</title>
+  <link rel="stylesheet" href="../../../../../assets/materialdocs.css?v=4de1f7d0">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
+  <meta name="title" content="project/apps/a_http/pws.jl — HASSapps_JL">
+  <meta property="og:title" content="project/apps/a_http/pws.jl — HASSapps_JL">
+  <meta property="twitter:title" content="project/apps/a_http/pws.jl — HASSapps_JL">
+  <meta name="description" content="Documentation for HASSapps_JL.">
+  <meta property="og:description" content="Documentation for HASSapps_JL.">
+  <meta property="twitter:description" content="Documentation for HASSapps_JL.">
+  <link rel="stylesheet" href="../../../../../assets/custom.css">
+  <script>
+    (function(){
+      document.documentElement.classList.add('no-transition');
+      var t=localStorage.getItem('md-theme');if(t)document.documentElement.setAttribute('data-theme',t);
+      window.addEventListener('load',function(){setTimeout(function(){document.documentElement.classList.remove('no-transition');},50);});
+    })()
+  </script>
+</head>
+<body data-warn-outdated>
+  <header class="md-navbar">
+    <button id="md-hamburger" class="md-icon-btn md-hamburger" aria-label="Toggle navigation" aria-expanded="false"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+    <span class="md-navbar-title">HASSapps_JL</span>
+    <span class="md-navbar-spacer"></span>
+    <button id="md-search-btn" class="md-search-bar" aria-label="Search documentation" aria-expanded="false">
+      <svg class="md-icon md-search-bar-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <span class="md-search-bar-label">Search docs</span>
+      <kbd class="md-search-bar-kbd">Ctrl K</kbd>
+    </button>
+    <div id="md-version" class="md-version" hidden>
+      <button id="md-version-btn" class="md-version-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select documentation version">
+        <span id="md-version-current" class="md-version-current"></span>
+        <svg class="md-icon md-version-caret" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5z"/></svg>
+      </button>
+      <ul id="md-version-menu" class="md-version-menu" role="listbox" hidden></ul>
+    </div>
+    <a class="md-icon-btn md-repo-link" href="https://github.com/DOSprojects/HASSapps_JL" title="View the repository on GitHub" aria-label="View the repository on GitHub" rel="noopener" target="_blank"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0012 .3z"/></svg><span class="md-repo-label">GitHub</span></a>
+    <button id="md-theme-toggle" class="md-icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode"><svg class="md-icon md-icon-light" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg><svg class="md-icon md-icon-dark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
+  </header>
+  <div class="md-layout">
+    <nav class="md-sidebar">
+      <a href="../../../../../">Home</a>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Functional Description</span>
+        <a href="../../../../../1_functional_description/system-overview/">System overview</a>
+        <a href="../../../../../1_functional_description/app-lifecycle/">App lifecycle</a>
+        <a href="../../../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Development</span>
+        <a href="../../../../../2_development/dev_setup/">Development setup</a>
+        <a href="../../../../../2_development/repository-structure/">Repository structure</a>
+        <a href="../../../../../2_development/local-run/">Local run</a>
+        <a href="../../../../../2_development/remote-deployment/">Remote deployment</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Configuration</span>
+        <a href="../../../../../3_install_config/docker-installation/">Docker installation</a>
+        <a href="../../../../../3_install_config/project-configuration/">Project configuration</a>
+        <a href="../../../../../3_install_config/secrets/">Secrets</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Use</span>
+        <a href="../../../../../4_use/examples/">Examples</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">API Reference</span>
+        <a href="../../../../../5_api_reference/index/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HA_Core</span>
+          <a href="../../../../../api_files/core/_core/">Module</a>
+          <a href="../../../../../api_files/core/app_base/">Apps</a>
+          <a href="../../../../../api_files/core/engine/">Engine</a>
+          <a href="../../../../../api_files/core/triggers/">Triggers</a>
+          <a href="../../../../../api_files/core/handle_registry/">Handle registry</a>
+          <a href="../../../../../api_files/core/lifecycle/">Lifecycle</a>
+          <a href="../../../../../api_files/core/app_reload/">App reload</a>
+          <a href="../../../../../api_files/core/app_stats/">App stats</a>
+          <a href="../../../../../api_files/core/app_health/">App health</a>
+          <a href="../../../../../api_files/core/callback_watch/">Callback watch</a>
+          <a href="../../../../../api_files/core/logging/">Logging</a>
+          <a href="../../../../../api_files/core/project_store/">Project store</a>
+          <a href="../../../../../api_files/core/integration_registry/">Integration registry</a>
+          <a href="../../../../../api_files/core/sun_util/">Sun</a>
+          <a href="../../../../../api_files/core/backoff_util/">Backoff</a>
+          <a href="../../../../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Procs</span>
+          <a href="../../../../../api_files/modules/procs/proc_base/">Base</a>
+          <a href="../../../../../api_files/modules/procs/proc_buffer/">Buffer</a>
+          <a href="../../../../../api_files/modules/procs/proc_conversion/">Conversion</a>
+          <a href="../../../../../api_files/modules/procs/proc_regex/">Regex</a>
+          <a href="../../../../../api_files/modules/procs/proc_stat/">Stat</a>
+          <a href="../../../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Hass</span>
+          <a href="../../../../../api_files/integrations/hass/hass/">Module</a>
+          <a href="../../../../../api_files/integrations/hass/types/">Types</a>
+          <a href="../../../../../api_files/integrations/hass/connection/">Connection</a>
+          <a href="../../../../../api_files/integrations/hass/api/">API</a>
+          <a href="../../../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HassSim</span>
+          <a href="../../../../../api_files/integrations/hass_sim/hass_sim/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpListen</span>
+          <a href="../../../../../api_files/integrations/http_listen/http_listen/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpCall</span>
+          <a href="../../../../../api_files/integrations/http_call/http_call/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modbus</span>
+          <a href="../../../../../api_files/integrations/modbus/modbus/">Module</a>
+        </div>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Home Assistant Packages</span>
+        <a href="../../../../../6_hass_packages/hass-packages/">Packages</a>
+      </div>
+      <div class="md-nav-section">
+        <span class="md-nav-section-title">Project</span>
+        <a href="../../../../../7_project/overview/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modules</span>
+          <a href="../../../../../api_files/project/modules/almanak/almanak/">Almanak</a>
+          <a href="../../../../../api_files/project/modules/energy/energy/">Energy</a>
+          <a href="../../../../../api_files/project/modules/energy/solar/">Solar</a>
+        </div>
+        <div class="md-nav-section">
+          <span class="md-nav-section-title">Apps</span>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_controller</span>
+            <a href="../../../../../api_files/project/apps/a_controller/energy_controller/">Energy Controller</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_demo</span>
+            <a href="../../../../../api_files/project/apps/a_demo/example1/">Example1</a>
+            <a href="../../../../../api_files/project/apps/a_demo/example2/">Example2</a>
+            <a href="../../../../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_device</span>
+            <a href="../../../../../api_files/project/apps/a_device/devices/">Devices</a>
+          </div>
+          <div class="md-nav-section">
+            <span class="md-nav-section-title">a_http</span>
+            <a href="../../../../../api_files/project/apps/a_http/openmeteo/">Openmeteo</a>
+            <a href="../../../../../api_files/project/apps/a_http/pws/" class="md-nav-active">Pws</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_modbus</span>
+            <a href="../../../../../api_files/project/apps/a_modbus/enovates/">Enovates</a>
+            <a href="../../../../../api_files/project/apps/a_modbus/solis/">Solis</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_mqtt</span>
+            <a href="../../../../../api_files/project/apps/a_mqtt/dsmr/">Dsmr</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_nosort</span>
+            <a href="../../../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
+            <a href="../../../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../../todos/">TODOs</a>
+    </nav>
+    <main class="md-content">
+      <article class="md-article">
+      <div class="md-article-actions"><a class="md-icon-btn md-edit-link" href="https://github.com/DOSprojects/HASSapps_JL/blob/0000000000000000000000000000000000000000/docs/src_final/api_files/project/apps/a_http/pws.md" title="View source on GitHub" aria-label="View source on GitHub"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></a></div>
+<h1 id="project/apps/a_http/pws.jl" class="md-heading"><code class="md-code-inline">project/apps/a_http/pws.jl</code><a href="#project/apps/a_http/pws.jl" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<p>Personal weather station app.</p>
+<p>Receives station posts through <code class="md-code-inline">HttpListen</code>, converts imperial measurements and timestamps, calculates derived weather values, and publishes the results to Home Assistant. <code class="md-code-inline">initialize!</code> registers the HTTP endpoint; <code class="md-code-inline">on_pws</code> parses fields, performs calculations, and publishes independent sensor values while skipping missing or invalid fields.</p>
+<h1 id="Main-helpers" class="md-heading">Main helpers<a href="#Main-helpers" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">read_field</code>: validate and convert one incoming field.</p>
+</li>
+<li><p><code class="md-code-inline">ProcBase.apply_function!</code>: run derived calculations inside isolated pipeline sections.</p>
+</li>
+<li><p><code class="md-code-inline">rolling_mean!</code>: maintain bounded wind and gust averages in app state.</p>
+</li>
+<li><p><code class="md-code-inline">dewpoint</code> and <code class="md-code-inline">windchill</code>: derived weather values.</p>
+</li>
+</ul>
+<h1 id="Configuration" class="md-heading">Configuration<a href="#Configuration" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app_config</code>: log file, the HTTP <code class="md-code-inline">endpoint</code> served by <code class="md-code-inline">HttpListen</code> and the number of <code class="md-code-inline">average_points</code> of the rolling wind averages.</p>
+</li>
+</ul>
+<div class="md-docstring" id="AppPws">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>AppPws</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>App that handles the weather station posts.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">ctx::AppContext</code>: Runtime context created by the core; the app never builds it.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/pws.jl.html#L42-L44" target="_blank" rel="noopener">project/apps/a_http/pws.jl, lines 42-44</a><pre><code class="language-julia">mutable struct AppPws &lt;: AbstractApp
+    ctx::AppContext
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.app_config-Tuple{Type{AppPws}}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.app_config</code><span class="md-kind">function</span><span class="md-docstring-sig">app_config(::Type{AppPws})</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Static configuration of the app: log file and level, the endpoint served by <code class="md-code-inline">HttpListen</code> (<code class="md-code-inline">settings.endpoint</code>: <code class="md-code-inline">path</code>, <code class="md-code-inline">method</code> and <code class="md-code-inline">interval</code>; accepted requests fire the event <code class="md-code-inline">&quot;http_pws&quot;</code>) and the number of readings in the rolling wind averages (<code class="md-code-inline">settings.average_points</code>).</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/pws.jl.html#L51-L55" target="_blank" rel="noopener">project/apps/a_http/pws.jl, lines 51-55</a><pre><code class="language-julia">app_config(::Type{AppPws}) = AppConfig(
+    log_file="/applog/pws.log",
+    log_level="INFO",
+    settings=(; average_points=10, endpoint=(; path="pwsdata", method="POST", interval=60)),
+)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.initialize!-Tuple{AppPws}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.initialize!</code><span class="md-kind">function</span><span class="md-docstring-sig">initialize!(app::AppPws)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Register the HTTP endpoint and the handler of its events.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/pws.jl.html#L58-L61" target="_blank" rel="noopener">project/apps/a_http/pws.jl, lines 58-61</a><pre><code class="language-julia">function initialize!(app::AppPws)
+    HttpListen.add_endpoint!("pws"; context(app).config.settings.endpoint...)
+    add_handle!(app, "pws", TrigEvent("http_pws"), on_pws)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.terminate!-Tuple{AppPws}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.terminate!</code><span class="md-kind">function</span><span class="md-docstring-sig">terminate!(::AppPws)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Remove the HTTP endpoint.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/pws.jl.html#L64-L64" target="_blank" rel="noopener">project/apps/a_http/pws.jl, lines 64-64</a><pre><code class="language-julia">terminate!(::AppPws) = HttpListen.delete_endpoint!("pws")</code></pre></div>
+</div>
+<div class="md-docstring" id="dewpoint-Tuple{Real, Real, Integer}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>dewpoint</code><span class="md-kind">function</span><span class="md-docstring-sig">dewpoint(temp::Real, hum::Real, digits::Integer)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Dewpoint in degrees Celsius from temperature and relative humidity (Magnus formula), rounded to <code class="md-code-inline">digits</code> decimals.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">temp::Real</code>: temperature in degrees Celsius.</p>
+</li>
+<li><p><code class="md-code-inline">hum::Real</code>: relative humidity in percent, above 0.</p>
+</li>
+<li><p><code class="md-code-inline">digits::Integer</code>: decimals of the result.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/pws.jl.html#L78-L84" target="_blank" rel="noopener">project/apps/a_http/pws.jl, lines 78-84</a><pre><code class="language-julia">function dewpoint(temp::Real, hum::Real, digits::Integer)
+    hum &gt; 0 || error("Invalid humidity for dewpoint: $hum")
+    a = 17.27
+    b = 237.7
+    alpha = a * temp / (b + temp) + log(hum / 100)
+    return round(b * alpha / (a - alpha); digits)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_pws-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_pws</code><span class="md-kind">function</span><span class="md-docstring-sig">on_pws(app, data)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Convert and publish one post of the weather station: every field on its own sensor, plus dewpoints, wind compass point, rolling wind means and wind chill. Missing or invalid fields are skipped.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app.</p>
+</li>
+<li><p><code class="md-code-inline">data</code>: payload of the post.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/pws.jl.html#L122-L243" target="_blank" rel="noopener">project/apps/a_http/pws.jl, lines 122-243</a><pre><code class="language-julia">function on_pws(app, data)
+    state = ProcBase.ProcState(data; trig = "pws")
+    ProcBuffer.init_buffer(; state)
+    # timestamp
+    ProcBase.section(state; log = true) do
+        ProcBuffer.dict_get(; state, key = "dateutc")
+        ProcConversion.timestr_to_tstamp(; state, value = state.data, pattern = "yyyy-mm-dd HH:MM:SS")
+                ProcConversion.tstamp_to_timestr(; state, value = state.data)
+        Hass.ProcHass.set_timestamp("sensor.pws")(state)
+    end
+    # indoor temperature, humidity and dewpoint
+    ProcBase.section(state; log = true) do
+        ProcBuffer.dict_get(; state, key = "tempinf")
+                ProcConversion.float_o_scale(; state, value = state.data, offset1 = -32, scale = 1 / 1.8, offset2 = 0, digits = 1)
+        Hass.ProcHass.set_sensor("sensor.pws_in_temp")(state)
+    end
+    t_in = state.stop == ProcBase.OK ? state.data : nothing
+    ProcBase.section(state; log = true) do
+        ProcBuffer.dict_get(; state, key = "humidityin")
+                ProcConversion.to_int(; state, value = state.data)
+        Hass.ProcHass.set_sensor("sensor.pws_in_humidity")(state)
+    end
+    h_in = state.stop == ProcBase.OK ? state.data : nothing
+    ProcBase.section(state; log = true) do
+        ProcBase.apply_function!(state, state.data, dewpoint, t_in, h_in, 1)
+        Hass.ProcHass.set_sensor("sensor.pws_in_dewpoint")(state)
+    end
+    # outdoor temperature, humidity and dewpoint
+    ProcBase.section(state; log = true) do
+        ProcBuffer.dict_get(; state, key = "tempf")
+                ProcConversion.float_o_scale(; state, value = state.data, offset1 = -32, scale = 1 / 1.8, offset2 = 0, digits = 1)
+        Hass.ProcHass.set_sensor("sensor.pws_out_temp")(state)
+    end
+    t_out = state.stop == ProcBase.OK ? state.data : nothing
+    ProcBase.section(state; log = true) do
+        ProcBuffer.dict_get(; state, key = "humidity")
+                ProcConversion.to_int(; state, value = state.data)
+        Hass.ProcHass.set_sensor("sensor.pws_out_humidity")(state)
+    end
+    h_out = state.stop == ProcBase.OK ? state.data : nothing
+    ProcBase.section(state; log = true) do
+        ProcBase.apply_function!(state, state.data, dewpoint, t_out, h_out, 1)
+        Hass.ProcHass.set_sensor("sensor.pws_out_dewpoint")(state)
+    end
+    # barometric pressure
+    ProcBase.section(state; log = true) do
+        ProcBuffer.dict_get(; state, key = "baromrelin")
+                ProcConversion.float_scale(; state, value = state.data, scale = 33.8639, digits = 0)
+        Hass.ProcHass.set_sensor("sensor.pws_out_pressure")(state)
+    end
+    ProcBase.section(state; log = true) do
+        ProcBuffer.dict_get(; state, key = "baromabsin")
+                ProcConversion.float_scale(; state, value = state.data, scale = 33.8639, digits = 0)
+        Hass.ProcHass.set_sensor("sensor.pws_out_pressure_a")(state)
+    end
+    # wind direction, speed, gust and chill
+    ProcBase.section(state; log = true) do
+        ProcBuffer.dict_get(; state, key = "winddir")
+                ProcConversion.to_int(; state, value = state.data)
+        Hass.ProcHass.set_sensor("sensor.pws_out_winddirection")(state)
+    end
+    dir = state.stop == ProcBase.OK ? state.data : nothing
+    ProcBase.section(state; log = true) do
+        ProcBase.apply_function!(state, state.data, ProcConversion.compass_point, dir)
+        Hass.ProcHass.set_sensor("sensor.pws_out_windcardinal")(state)
+    end
+    ProcBase.section(state; log = true) do
+        ProcBuffer.dict_get(; state, key = "windspeedmph")
+                ProcConversion.float_scale(; state, value = state.data, scale = 1 / 0.62150404, digits = 1)
+        Hass.ProcHass.set_sensor("sensor.pws_out_windspeed")(state)
+    end
+    wind = state.stop == ProcBase.OK ? state.data : nothing
+    ProcBase.section(state; log = true) do
+        ProcBase.apply_function!(state, state.data, v -&gt; rolling_mean!(app, :wind, v), wind)
+        Hass.ProcHass.set_sensor("sensor.pws_out_windspeed_mean")(state)
+    end
+    ProcBase.section(state; log = true) do
+        ProcBase.apply_function!(state, state.data, windchill, t_out, wind, 1)
+        Hass.ProcHass.set_sensor("sensor.pws_out_windchill")(state)
+    end
+    ProcBase.section(state; log = true) do
+        ProcBuffer.dict_get(; state, key = "windgustmph")
+                ProcConversion.float_scale(; state, value = state.data, scale = 1 / 0.62150404, digits = 1)
+        Hass.ProcHass.set_sensor("sensor.pws_out_windgust")(state)
+    end
+    gust = state.stop == ProcBase.OK ? state.data : nothing
+    ProcBase.section(state; log = true) do
+        ProcBase.apply_function!(state, state.data, v -&gt; rolling_mean!(app, :gust, v), gust)
+        Hass.ProcHass.set_sensor("sensor.pws_out_windgust_mean")(state)
+    end
+    # rain and precipitation
+    for (key, sensor) in (("maxdailygust", "sensor.pws_out_windgust_d"), ("rainratein", "sensor.pws_out_rain"), ("eventrainin", "sensor.pws_out_rain_evt"), ("hourlyrainin", "sensor.pws_out_rain_h"), ("dailyrainin", "sensor.pws_out_rain_d"), ("weeklyrainin", "sensor.pws_out_rain_w"), ("monthlyrainin", "sensor.pws_out_rain_m"), ("yearlyrainin", "sensor.pws_out_rain_y"), ("totalrainin", "sensor.pws_out_rain_t"))
+        ProcBase.section(state; log = true) do
+            ProcBuffer.dict_get(; state, key)
+            ProcConversion.float_scale(; state, value = state.data, scale = 25.4, digits = 1)
+            Hass.ProcHass.set_sensor(sensor)(state)
+        end
+    end
+    # solar radiation, UV index, vapor pressure deficit and battery
+    ProcBase.section(state; log = true) do
+        ProcBuffer.dict_get(; state, key = "solarradiation")
+                ProcConversion.to_float(; state, value = state.data, digits = 1)
+        Hass.ProcHass.set_sensor("sensor.pws_out_solrad")(state)
+    end
+    ProcBase.section(state; log = true) do
+        ProcBuffer.dict_get(; state, key = "uv")
+                ProcConversion.to_int(; state, value = state.data)
+        Hass.ProcHass.set_sensor("sensor.pws_out_uvi")(state)
+    end
+    ProcBase.section(state; log = true) do
+        ProcBuffer.dict_get(; state, key = "vpd")
+                ProcConversion.float_scale(; state, value = state.data, scale = 33.8639, digits = 1)
+        Hass.ProcHass.set_sensor("sensor.pws_out_vpd")(state)
+    end
+    ProcBase.section(state; log = true) do
+        ProcBuffer.dict_get(; state, key = "wh65batt")
+                ProcConversion.to_int(; state, value = state.data)
+        state.data = 90 - state.data * 100
+        Hass.ProcHass.set_sensor("sensor.pws_out_batt")(state)
+    end
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="rolling_mean!-Tuple{Any, Symbol, Real}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>rolling_mean!</code><span class="md-kind">function</span><span class="md-docstring-sig">rolling_mean!(app, key::Symbol, value::Real)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Add <code class="md-code-inline">value</code> to the readings stored under <code class="md-code-inline">key</code> in the app state, keep the last <code class="md-code-inline">settings.average_points</code> and return their mean.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app.</p>
+</li>
+<li><p><code class="md-code-inline">key::Symbol</code>: state key of the readings, e.g. <code class="md-code-inline">:wind</code>.</p>
+</li>
+<li><p><code class="md-code-inline">value::Real</code>: new reading.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/pws.jl.html#L107-L112" target="_blank" rel="noopener">project/apps/a_http/pws.jl, lines 107-112</a><pre><code class="language-julia">function rolling_mean!(app, key::Symbol, value::Real)
+    values = get!(() -&gt; Float64[], context(app).state, key)
+    push!(values, value)
+    length(values) &gt; context(app).config.settings.average_points &amp;&amp; popfirst!(values)
+    return round(sum(values) / length(values); digits=1)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="windchill-Tuple{Real, Real, Integer}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>windchill</code><span class="md-kind">function</span><span class="md-docstring-sig">windchill(temp::Real, wind::Real, digits::Integer)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Wind chill in degrees Celsius, rounded to <code class="md-code-inline">digits</code> decimals; the temperature itself below a wind speed of 8.1 km/h.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">temp::Real</code>: temperature in degrees Celsius.</p>
+</li>
+<li><p><code class="md-code-inline">wind::Real</code>: wind speed in km/h.</p>
+</li>
+<li><p><code class="md-code-inline">digits::Integer</code>: decimals of the result.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/pws.jl.html#L94-L97" target="_blank" rel="noopener">project/apps/a_http/pws.jl, lines 94-97</a><pre><code class="language-julia">function windchill(temp::Real, wind::Real, digits::Integer)
+    wind &lt; 8.1 &amp;&amp; return round(temp; digits)
+    return round(13.12 + 0.6215 * temp - 11.37 * wind^0.16 + 0.3965 * temp * wind^0.16; digits)
+end</code></pre></div>
+</div>
+      </article>
+      <footer class="md-footer">
+<p>Built with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and <a href="https://github.com/mthelm85/MaterialDocs.jl">MaterialDocs.jl</a>.</p>
+      </footer>
+    </main>
+    <aside class="md-toc">
+      <div class="md-toc-inner">
+        <p class="md-toc-title">On this page</p>
+      </div>
+    </aside>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia-repl.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script src="../../../../../siteinfo.js"></script>
+  <script src="../../../../../../versions.js"></script>
+  <script src="../../../../../assets/materialdocs.js?v=4de1f7d0"></script>
+</body>
+</html>

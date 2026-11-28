@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>base/integrations/modbus/modbus.jl</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+body { margin: 0; background: #000; color: #e6edf3; font: 13px/20px Consolas, "Courier New", monospace; }
+h1 { margin: 0; padding: 8px 16px; font: 14px/20px Consolas, monospace; background: #161b22; position: sticky; top: 0; z-index: 2; }
+.wrap { position: relative; display: flex; padding: 8px 0; }
+.gutter { padding: 0 12px; text-align: right; color: #6e7681; user-select: none; }
+.gutter a { display: block; color: inherit; text-decoration: none; }
+pre { margin: 0; flex: 1; overflow-x: auto; }
+pre code.hljs { padding: 0; background: transparent; font: inherit; line-height: 20px; }
+#mark { position: absolute; left: 0; right: 0; background: rgba(88, 166, 255, 0.18); pointer-events: none; display: none; }
+</style></head><body>
+<h1>base/integrations/modbus/modbus.jl</h1>
+<div class="wrap"><div id="mark"></div>
+<div class="gutter"><a id="L1" href="#L1">1</a>
+<a id="L2" href="#L2">2</a>
+<a id="L3" href="#L3">3</a>
+<a id="L4" href="#L4">4</a>
+<a id="L5" href="#L5">5</a>
+<a id="L6" href="#L6">6</a>
+<a id="L7" href="#L7">7</a>
+<a id="L8" href="#L8">8</a>
+<a id="L9" href="#L9">9</a>
+<a id="L10" href="#L10">10</a>
+<a id="L11" href="#L11">11</a>
+<a id="L12" href="#L12">12</a>
+<a id="L13" href="#L13">13</a>
+<a id="L14" href="#L14">14</a>
+<a id="L15" href="#L15">15</a>
+<a id="L16" href="#L16">16</a>
+<a id="L17" href="#L17">17</a>
+<a id="L18" href="#L18">18</a>
+<a id="L19" href="#L19">19</a>
+<a id="L20" href="#L20">20</a>
+<a id="L21" href="#L21">21</a>
+<a id="L22" href="#L22">22</a>
+<a id="L23" href="#L23">23</a>
+<a id="L24" href="#L24">24</a>
+<a id="L25" href="#L25">25</a>
+<a id="L26" href="#L26">26</a>
+<a id="L27" href="#L27">27</a>
+<a id="L28" href="#L28">28</a>
+<a id="L29" href="#L29">29</a>
+<a id="L30" href="#L30">30</a>
+<a id="L31" href="#L31">31</a>
+<a id="L32" href="#L32">32</a>
+<a id="L33" href="#L33">33</a>
+<a id="L34" href="#L34">34</a>
+<a id="L35" href="#L35">35</a>
+<a id="L36" href="#L36">36</a>
+<a id="L37" href="#L37">37</a>
+<a id="L38" href="#L38">38</a>
+<a id="L39" href="#L39">39</a>
+<a id="L40" href="#L40">40</a>
+<a id="L41" href="#L41">41</a>
+<a id="L42" href="#L42">42</a>
+<a id="L43" href="#L43">43</a>
+<a id="L44" href="#L44">44</a>
+<a id="L45" href="#L45">45</a>
+<a id="L46" href="#L46">46</a>
+<a id="L47" href="#L47">47</a>
+<a id="L48" href="#L48">48</a>
+<a id="L49" href="#L49">49</a>
+<a id="L50" href="#L50">50</a>
+<a id="L51" href="#L51">51</a>
+<a id="L52" href="#L52">52</a>
+<a id="L53" href="#L53">53</a>
+<a id="L54" href="#L54">54</a>
+<a id="L55" href="#L55">55</a>
+<a id="L56" href="#L56">56</a>
+<a id="L57" href="#L57">57</a>
+<a id="L58" href="#L58">58</a>
+<a id="L59" href="#L59">59</a>
+<a id="L60" href="#L60">60</a>
+<a id="L61" href="#L61">61</a>
+<a id="L62" href="#L62">62</a>
+<a id="L63" href="#L63">63</a>
+<a id="L64" href="#L64">64</a>
+<a id="L65" href="#L65">65</a>
+<a id="L66" href="#L66">66</a>
+<a id="L67" href="#L67">67</a>
+<a id="L68" href="#L68">68</a>
+<a id="L69" href="#L69">69</a>
+<a id="L70" href="#L70">70</a>
+<a id="L71" href="#L71">71</a>
+<a id="L72" href="#L72">72</a>
+<a id="L73" href="#L73">73</a>
+<a id="L74" href="#L74">74</a>
+<a id="L75" href="#L75">75</a>
+<a id="L76" href="#L76">76</a>
+<a id="L77" href="#L77">77</a>
+<a id="L78" href="#L78">78</a>
+<a id="L79" href="#L79">79</a>
+<a id="L80" href="#L80">80</a>
+<a id="L81" href="#L81">81</a>
+<a id="L82" href="#L82">82</a>
+<a id="L83" href="#L83">83</a>
+<a id="L84" href="#L84">84</a>
+<a id="L85" href="#L85">85</a>
+<a id="L86" href="#L86">86</a>
+<a id="L87" href="#L87">87</a>
+<a id="L88" href="#L88">88</a>
+<a id="L89" href="#L89">89</a>
+<a id="L90" href="#L90">90</a>
+<a id="L91" href="#L91">91</a>
+<a id="L92" href="#L92">92</a>
+<a id="L93" href="#L93">93</a>
+<a id="L94" href="#L94">94</a>
+<a id="L95" href="#L95">95</a>
+<a id="L96" href="#L96">96</a>
+<a id="L97" href="#L97">97</a>
+<a id="L98" href="#L98">98</a>
+<a id="L99" href="#L99">99</a>
+<a id="L100" href="#L100">100</a>
+<a id="L101" href="#L101">101</a>
+<a id="L102" href="#L102">102</a>
+<a id="L103" href="#L103">103</a>
+<a id="L104" href="#L104">104</a>
+<a id="L105" href="#L105">105</a>
+<a id="L106" href="#L106">106</a>
+<a id="L107" href="#L107">107</a>
+<a id="L108" href="#L108">108</a>
+<a id="L109" href="#L109">109</a>
+<a id="L110" href="#L110">110</a>
+<a id="L111" href="#L111">111</a>
+<a id="L112" href="#L112">112</a>
+<a id="L113" href="#L113">113</a>
+<a id="L114" href="#L114">114</a>
+<a id="L115" href="#L115">115</a>
+<a id="L116" href="#L116">116</a>
+<a id="L117" href="#L117">117</a>
+<a id="L118" href="#L118">118</a>
+<a id="L119" href="#L119">119</a>
+<a id="L120" href="#L120">120</a>
+<a id="L121" href="#L121">121</a>
+<a id="L122" href="#L122">122</a>
+<a id="L123" href="#L123">123</a>
+<a id="L124" href="#L124">124</a>
+<a id="L125" href="#L125">125</a>
+<a id="L126" href="#L126">126</a>
+<a id="L127" href="#L127">127</a>
+<a id="L128" href="#L128">128</a>
+<a id="L129" href="#L129">129</a>
+<a id="L130" href="#L130">130</a>
+<a id="L131" href="#L131">131</a>
+<a id="L132" href="#L132">132</a>
+<a id="L133" href="#L133">133</a>
+<a id="L134" href="#L134">134</a>
+<a id="L135" href="#L135">135</a>
+<a id="L136" href="#L136">136</a>
+<a id="L137" href="#L137">137</a>
+<a id="L138" href="#L138">138</a>
+<a id="L139" href="#L139">139</a>
+<a id="L140" href="#L140">140</a>
+<a id="L141" href="#L141">141</a>
+<a id="L142" href="#L142">142</a>
+<a id="L143" href="#L143">143</a>
+<a id="L144" href="#L144">144</a>
+<a id="L145" href="#L145">145</a>
+<a id="L146" href="#L146">146</a>
+<a id="L147" href="#L147">147</a>
+<a id="L148" href="#L148">148</a>
+<a id="L149" href="#L149">149</a>
+<a id="L150" href="#L150">150</a>
+<a id="L151" href="#L151">151</a>
+<a id="L152" href="#L152">152</a>
+<a id="L153" href="#L153">153</a>
+<a id="L154" href="#L154">154</a>
+<a id="L155" href="#L155">155</a>
+<a id="L156" href="#L156">156</a>
+<a id="L157" href="#L157">157</a>
+<a id="L158" href="#L158">158</a>
+<a id="L159" href="#L159">159</a>
+<a id="L160" href="#L160">160</a>
+<a id="L161" href="#L161">161</a>
+<a id="L162" href="#L162">162</a>
+<a id="L163" href="#L163">163</a>
+<a id="L164" href="#L164">164</a>
+<a id="L165" href="#L165">165</a>
+<a id="L166" href="#L166">166</a>
+<a id="L167" href="#L167">167</a>
+<a id="L168" href="#L168">168</a>
+<a id="L169" href="#L169">169</a>
+<a id="L170" href="#L170">170</a>
+<a id="L171" href="#L171">171</a>
+<a id="L172" href="#L172">172</a>
+<a id="L173" href="#L173">173</a>
+<a id="L174" href="#L174">174</a>
+<a id="L175" href="#L175">175</a>
+<a id="L176" href="#L176">176</a>
+<a id="L177" href="#L177">177</a>
+<a id="L178" href="#L178">178</a>
+<a id="L179" href="#L179">179</a>
+<a id="L180" href="#L180">180</a>
+<a id="L181" href="#L181">181</a>
+<a id="L182" href="#L182">182</a>
+<a id="L183" href="#L183">183</a>
+<a id="L184" href="#L184">184</a>
+<a id="L185" href="#L185">185</a>
+<a id="L186" href="#L186">186</a>
+<a id="L187" href="#L187">187</a>
+<a id="L188" href="#L188">188</a>
+<a id="L189" href="#L189">189</a>
+<a id="L190" href="#L190">190</a>
+<a id="L191" href="#L191">191</a>
+<a id="L192" href="#L192">192</a>
+<a id="L193" href="#L193">193</a>
+<a id="L194" href="#L194">194</a>
+<a id="L195" href="#L195">195</a>
+<a id="L196" href="#L196">196</a>
+<a id="L197" href="#L197">197</a>
+<a id="L198" href="#L198">198</a>
+<a id="L199" href="#L199">199</a>
+<a id="L200" href="#L200">200</a>
+<a id="L201" href="#L201">201</a>
+<a id="L202" href="#L202">202</a>
+<a id="L203" href="#L203">203</a>
+<a id="L204" href="#L204">204</a>
+<a id="L205" href="#L205">205</a>
+<a id="L206" href="#L206">206</a>
+<a id="L207" href="#L207">207</a>
+<a id="L208" href="#L208">208</a>
+<a id="L209" href="#L209">209</a>
+<a id="L210" href="#L210">210</a>
+<a id="L211" href="#L211">211</a>
+<a id="L212" href="#L212">212</a>
+<a id="L213" href="#L213">213</a>
+<a id="L214" href="#L214">214</a>
+<a id="L215" href="#L215">215</a>
+<a id="L216" href="#L216">216</a>
+<a id="L217" href="#L217">217</a>
+<a id="L218" href="#L218">218</a>
+<a id="L219" href="#L219">219</a>
+<a id="L220" href="#L220">220</a>
+<a id="L221" href="#L221">221</a>
+<a id="L222" href="#L222">222</a>
+<a id="L223" href="#L223">223</a>
+<a id="L224" href="#L224">224</a>
+<a id="L225" href="#L225">225</a>
+<a id="L226" href="#L226">226</a>
+<a id="L227" href="#L227">227</a>
+<a id="L228" href="#L228">228</a>
+<a id="L229" href="#L229">229</a>
+<a id="L230" href="#L230">230</a>
+<a id="L231" href="#L231">231</a>
+<a id="L232" href="#L232">232</a>
+<a id="L233" href="#L233">233</a>
+<a id="L234" href="#L234">234</a>
+<a id="L235" href="#L235">235</a>
+<a id="L236" href="#L236">236</a>
+<a id="L237" href="#L237">237</a>
+<a id="L238" href="#L238">238</a>
+<a id="L239" href="#L239">239</a>
+<a id="L240" href="#L240">240</a>
+<a id="L241" href="#L241">241</a>
+<a id="L242" href="#L242">242</a>
+<a id="L243" href="#L243">243</a>
+<a id="L244" href="#L244">244</a>
+<a id="L245" href="#L245">245</a>
+<a id="L246" href="#L246">246</a>
+<a id="L247" href="#L247">247</a>
+<a id="L248" href="#L248">248</a>
+<a id="L249" href="#L249">249</a>
+<a id="L250" href="#L250">250</a>
+<a id="L251" href="#L251">251</a>
+<a id="L252" href="#L252">252</a>
+<a id="L253" href="#L253">253</a>
+<a id="L254" href="#L254">254</a>
+<a id="L255" href="#L255">255</a>
+<a id="L256" href="#L256">256</a>
+<a id="L257" href="#L257">257</a>
+<a id="L258" href="#L258">258</a>
+<a id="L259" href="#L259">259</a>
+<a id="L260" href="#L260">260</a>
+<a id="L261" href="#L261">261</a>
+<a id="L262" href="#L262">262</a>
+<a id="L263" href="#L263">263</a>
+<a id="L264" href="#L264">264</a>
+<a id="L265" href="#L265">265</a>
+<a id="L266" href="#L266">266</a>
+<a id="L267" href="#L267">267</a>
+<a id="L268" href="#L268">268</a>
+<a id="L269" href="#L269">269</a>
+<a id="L270" href="#L270">270</a>
+<a id="L271" href="#L271">271</a>
+<a id="L272" href="#L272">272</a>
+<a id="L273" href="#L273">273</a>
+<a id="L274" href="#L274">274</a>
+<a id="L275" href="#L275">275</a>
+<a id="L276" href="#L276">276</a>
+<a id="L277" href="#L277">277</a>
+<a id="L278" href="#L278">278</a>
+<a id="L279" href="#L279">279</a>
+<a id="L280" href="#L280">280</a>
+<a id="L281" href="#L281">281</a>
+<a id="L282" href="#L282">282</a>
+<a id="L283" href="#L283">283</a>
+<a id="L284" href="#L284">284</a>
+<a id="L285" href="#L285">285</a>
+<a id="L286" href="#L286">286</a>
+<a id="L287" href="#L287">287</a>
+<a id="L288" href="#L288">288</a>
+<a id="L289" href="#L289">289</a>
+<a id="L290" href="#L290">290</a>
+<a id="L291" href="#L291">291</a>
+<a id="L292" href="#L292">292</a>
+<a id="L293" href="#L293">293</a>
+<a id="L294" href="#L294">294</a>
+<a id="L295" href="#L295">295</a>
+<a id="L296" href="#L296">296</a>
+<a id="L297" href="#L297">297</a>
+<a id="L298" href="#L298">298</a>
+<a id="L299" href="#L299">299</a>
+<a id="L300" href="#L300">300</a>
+<a id="L301" href="#L301">301</a>
+<a id="L302" href="#L302">302</a>
+<a id="L303" href="#L303">303</a>
+<a id="L304" href="#L304">304</a>
+<a id="L305" href="#L305">305</a>
+<a id="L306" href="#L306">306</a>
+<a id="L307" href="#L307">307</a>
+<a id="L308" href="#L308">308</a>
+<a id="L309" href="#L309">309</a>
+<a id="L310" href="#L310">310</a>
+<a id="L311" href="#L311">311</a>
+<a id="L312" href="#L312">312</a>
+<a id="L313" href="#L313">313</a>
+<a id="L314" href="#L314">314</a>
+<a id="L315" href="#L315">315</a>
+<a id="L316" href="#L316">316</a>
+<a id="L317" href="#L317">317</a>
+<a id="L318" href="#L318">318</a>
+<a id="L319" href="#L319">319</a>
+<a id="L320" href="#L320">320</a>
+<a id="L321" href="#L321">321</a>
+<a id="L322" href="#L322">322</a>
+<a id="L323" href="#L323">323</a>
+<a id="L324" href="#L324">324</a>
+<a id="L325" href="#L325">325</a>
+<a id="L326" href="#L326">326</a>
+<a id="L327" href="#L327">327</a>
+<a id="L328" href="#L328">328</a>
+<a id="L329" href="#L329">329</a>
+<a id="L330" href="#L330">330</a>
+<a id="L331" href="#L331">331</a>
+<a id="L332" href="#L332">332</a>
+<a id="L333" href="#L333">333</a>
+<a id="L334" href="#L334">334</a>
+<a id="L335" href="#L335">335</a>
+<a id="L336" href="#L336">336</a>
+<a id="L337" href="#L337">337</a>
+<a id="L338" href="#L338">338</a>
+<a id="L339" href="#L339">339</a>
+<a id="L340" href="#L340">340</a>
+<a id="L341" href="#L341">341</a>
+<a id="L342" href="#L342">342</a>
+<a id="L343" href="#L343">343</a>
+<a id="L344" href="#L344">344</a>
+<a id="L345" href="#L345">345</a>
+<a id="L346" href="#L346">346</a>
+<a id="L347" href="#L347">347</a>
+<a id="L348" href="#L348">348</a>
+<a id="L349" href="#L349">349</a>
+<a id="L350" href="#L350">350</a>
+<a id="L351" href="#L351">351</a>
+<a id="L352" href="#L352">352</a>
+<a id="L353" href="#L353">353</a>
+<a id="L354" href="#L354">354</a>
+<a id="L355" href="#L355">355</a>
+<a id="L356" href="#L356">356</a>
+<a id="L357" href="#L357">357</a>
+<a id="L358" href="#L358">358</a>
+<a id="L359" href="#L359">359</a>
+<a id="L360" href="#L360">360</a>
+<a id="L361" href="#L361">361</a>
+<a id="L362" href="#L362">362</a>
+<a id="L363" href="#L363">363</a>
+<a id="L364" href="#L364">364</a>
+<a id="L365" href="#L365">365</a>
+<a id="L366" href="#L366">366</a>
+<a id="L367" href="#L367">367</a>
+<a id="L368" href="#L368">368</a>
+<a id="L369" href="#L369">369</a>
+<a id="L370" href="#L370">370</a>
+<a id="L371" href="#L371">371</a>
+<a id="L372" href="#L372">372</a>
+<a id="L373" href="#L373">373</a>
+<a id="L374" href="#L374">374</a>
+<a id="L375" href="#L375">375</a>
+<a id="L376" href="#L376">376</a>
+<a id="L377" href="#L377">377</a>
+<a id="L378" href="#L378">378</a>
+<a id="L379" href="#L379">379</a>
+<a id="L380" href="#L380">380</a>
+<a id="L381" href="#L381">381</a>
+<a id="L382" href="#L382">382</a>
+<a id="L383" href="#L383">383</a>
+<a id="L384" href="#L384">384</a>
+<a id="L385" href="#L385">385</a>
+<a id="L386" href="#L386">386</a>
+<a id="L387" href="#L387">387</a>
+<a id="L388" href="#L388">388</a>
+<a id="L389" href="#L389">389</a>
+<a id="L390" href="#L390">390</a>
+<a id="L391" href="#L391">391</a>
+<a id="L392" href="#L392">392</a>
+<a id="L393" href="#L393">393</a>
+<a id="L394" href="#L394">394</a>
+<a id="L395" href="#L395">395</a>
+<a id="L396" href="#L396">396</a>
+<a id="L397" href="#L397">397</a>
+<a id="L398" href="#L398">398</a>
+<a id="L399" href="#L399">399</a>
+<a id="L400" href="#L400">400</a>
+<a id="L401" href="#L401">401</a>
+<a id="L402" href="#L402">402</a>
+<a id="L403" href="#L403">403</a>
+<a id="L404" href="#L404">404</a>
+<a id="L405" href="#L405">405</a>
+<a id="L406" href="#L406">406</a>
+<a id="L407" href="#L407">407</a>
+<a id="L408" href="#L408">408</a>
+<a id="L409" href="#L409">409</a>
+<a id="L410" href="#L410">410</a>
+<a id="L411" href="#L411">411</a>
+<a id="L412" href="#L412">412</a>
+<a id="L413" href="#L413">413</a>
+<a id="L414" href="#L414">414</a>
+<a id="L415" href="#L415">415</a>
+<a id="L416" href="#L416">416</a>
+<a id="L417" href="#L417">417</a>
+<a id="L418" href="#L418">418</a>
+<a id="L419" href="#L419">419</a>
+<a id="L420" href="#L420">420</a>
+<a id="L421" href="#L421">421</a>
+<a id="L422" href="#L422">422</a>
+<a id="L423" href="#L423">423</a>
+<a id="L424" href="#L424">424</a>
+<a id="L425" href="#L425">425</a>
+<a id="L426" href="#L426">426</a>
+<a id="L427" href="#L427">427</a>
+<a id="L428" href="#L428">428</a>
+<a id="L429" href="#L429">429</a></div>
+<pre><code class="language-julia">"""
+Modbus TCP client for apps, as plain functions and as pipeline input.
+
+Self-contained apart from `Procs`: it needs no engine and keeps no module state, so it is load-only and has no startup
+hook. An app owns one [`Connection`](@ref) per device: it creates the connection in `initialize!` and calls `close!` in
+`terminate!`. The connection opens its socket when it is first used, so an unreachable device never blocks the start.
+
+A request that fails closes the socket and is tried again on a new connection, up to `retries` extra times, `retry_delay`
+seconds apart. When `fail_after` rounds in a row failed on all attempts, the link counts as down: the connection waits
+`retry` seconds before it tries again, and until then every request fails at once. Every further failed round doubles that
+wait up to `retry_max`. The wait starts again at `retry` after the link has worked for `retry_stable` seconds (`0` = after
+one successful request). A failed round before the link is down only fails its own request, so one bad answer of the
+device does not stop the other polls. An answer with another transaction identifier, such as a late
+answer of an earlier request, is skipped.
+`poll_buffer` packs the registers of a read as big-endian bytes, ready for the byte steps of `Procs`
+(`read_sint16`, `read_uint32_scale`, `move_buffer_pos`, ...). Writes go through a queue, so a write that fails is tried again at the
+next [`process_writes!`](@ref) and is dropped after `retries` failed attempts.
+
+Keep `timeout * (retries + 1)` short enough for a poll: a request can wait that long.
+
+# Usage
+```julia
+conn = Modbus.Connection("192.168.0.145", 502; device_id = 1)
+state = ProcBase.ProcState(Modbus.poll_buffer(conn, 3, 200, 216))        # registers 200..216, function code 3
+Modbus.write_registers(conn, 400, 16000; force = true)               # write one holding register
+Modbus.status(conn)                                                   # (; status, n_retries, n_reconnect)
+Modbus.close!(conn)
+```
+
+# Types
+- `ModbusError`: exception for a failed request, a refused request or an invalid answer.
+- `Connection`: connection settings, socket, counters and write queue of one device.
+
+# Functions
+- `read_registers`: read a register range as a `Vector{UInt16}`. `poll_buffer`: the same as big-endian bytes, failing with a `Procs` stop.
+- `write_registers`: queue a write of one value (function code 6) or a vector (function code 16). `process_writes!`: send the queue.
+- `encode_value`: convert values to register words. `status`: counters for the monitor sensors. `close!`: close the socket.
+- `_request`, `_exchange`, `_attempt`, `_open!`, `_drop!`: internal transport helpers.
+"""
+module Modbus
+
+using Sockets
+
+import ..ProcBase, ..ProcConversion, ..ProcTolerance, ..ProcRegex, ..ProcBuffer
+import ..HA_Core
+export ModbusError, Connection, write_coil
+
+# =============================================================================
+# CONNECTION
+# =============================================================================
+
+"Exception for a failed Modbus request, an exception answer of the device or an invalid answer."
+struct ModbusError &lt;: Exception
+    msg::String
+end
+Base.showerror(io::IO, e::ModbusError) = print(io, "ModbusError: ", e.msg)
+
+"""
+One queued write.
+
+# Fields
+- `addr::Int`: first register address.
+- `value::Union{Int,Vector{UInt16}}`: single register value (function code 6) or register words (function code 16).
+- `tries::Int`: failed attempts so far.
+"""
+mutable struct _Write
+    addr::Int
+    value::Union{Int,Vector{UInt16}}
+    tries::Int
+end
+
+"""
+Connection to one Modbus TCP device. The socket is opened on first use and closed again after a failed request.
+
+# Fields
+- `host::String`: host name or IP address of the device.
+- `port::Int`: TCP port.
+- `device_id::Int`: unit identifier of the device.
+- `timeout::Float64`: seconds to wait for a connect or an answer.
+- `retries::Int`: extra attempts after a failed request, also the number of attempts of a queued write.
+- `retry::Float64`: seconds to wait when the link is down; doubles per further failed round (see `backoff`).
+- `retry_stable::Float64`: seconds the link must work before the wait starts again at `retry`.
+- `backoff::HA_Core.BackoffUtil.Backoff`: wait policy between failed rounds, from `retry` up to `retry_max`.
+- `retry_delay::Float64`: seconds to wait between the attempts of one request.
+- `fail_after::Int`: consecutive failed rounds before the link counts as down.
+- `reconnect_each_request::Bool`: close a successful socket so the next request opens a fresh connection.
+- `sock::Union{TCPSocket,Nothing}`: open socket or `nothing`.
+- `tid::UInt16`: transaction identifier of the last request.
+- `retry_at::Float64`: time before which requests fail at once.
+- `n_retries::Int`: failed attempts since the start.
+- `n_reconnect::Int`: rounds that failed on all attempts since the start.
+- `fails::Int`: consecutive failed rounds.
+- `up_since::Float64`: time of the first successful request after the link was down; 0 = not set.
+- `queue::Vector{_Write}`: writes that wait for [`process_writes!`](@ref).
+- `lock::ReentrantLock`: serialises the requests and protects all fields above.
+"""
+mutable struct Connection
+    host::String
+    port::Int
+    device_id::Int
+    timeout::Float64
+    retries::Int
+    retry::Float64
+    retry_stable::Float64
+    backoff::HA_Core.BackoffUtil.Backoff
+    retry_delay::Float64
+    fail_after::Int
+    reconnect_each_request::Bool
+    sock::Union{TCPSocket,Nothing}
+    tid::UInt16
+    retry_at::Float64
+    n_retries::Int
+    n_reconnect::Int
+    fails::Int
+    up_since::Float64
+    queue::Vector{_Write}
+    lock::ReentrantLock
+end
+
+"""
+Create the connection to a device; nothing is sent before the first request.
+
+# Arguments
+- `host::AbstractString`: host name or IP address.
+- `port::Integer`: TCP port, default `502`.
+
+# Keywords
+- `device_id::Integer`: unit identifier, default `1`.
+- `timeout::Real`: seconds to wait for a connect or an answer, default `2`.
+- `retries::Integer`: extra attempts after a failed request, default `2`.
+- `retry::Real`: seconds to wait when the link is down, default `10`; doubles per further failed round.
+- `retry_max::Real`: largest wait in seconds, default `120` (at least `retry`).
+- `retry_stable::Real`: seconds the link must work before the wait starts again at `retry`, default `0`.
+- `retry_delay::Real`: seconds between the attempts of one request, default `0`.
+- `fail_after::Integer`: consecutive failed rounds before the link counts as down, default `1`.
+- `reconnect_each_request::Bool`: open a fresh connection per request and never wait, default `false`.
+"""
+function Connection(host::AbstractString, port::Integer = 502; device_id::Integer = 1, timeout::Real = 2, retries::Integer = 2, retry::Real = 10, retry_max::Real = 120, retry_stable::Real = 0, retry_delay::Real = 0, fail_after::Integer = 1, reconnect_each_request::Bool = false)
+    isempty(host) &amp;&amp; throw(ArgumentError("Modbus needs a host"))
+    0 &lt; port &lt; 65536 || throw(ArgumentError("Modbus port $port is invalid"))
+    retry_delay &gt;= 0 || throw(ArgumentError("Modbus retry_delay must not be negative"))
+    retry_stable &gt;= 0 || throw(ArgumentError("Modbus retry_stable must not be negative"))
+    fail_after &gt;= 1 || throw(ArgumentError("Modbus fail_after must be at least 1"))
+    return Connection(String(host), Int(port), Int(device_id), Float64(timeout), Int(retries), Float64(retry), Float64(retry_stable), HA_Core.BackoffUtil.Backoff(; initial = retry, max = max(retry_max, retry), jitter = 0), Float64(retry_delay), Int(fail_after), reconnect_each_request, nothing, 0x0000, 0.0, 0, 0, 0, 0.0, _Write[], ReentrantLock())
+end
+
+# =============================================================================
+# TRANSPORT
+# =============================================================================
+
+"Close the socket without waiting; the caller holds the lock."
+function _drop!(c::Connection)
+    sock = c.sock
+    c.sock = nothing
+    sock === nothing || close(sock)
+    return nothing
+end
+
+"Close the socket of the connection."
+function close!(c::Connection)
+    lock(c.lock) do
+        _drop!(c)
+    end
+    return nothing
+end
+
+"Open the socket when it is closed; the connect fails after `timeout` seconds."
+function _open!(c::Connection)
+    c.sock === nothing || return nothing
+    sock = TCPSocket()
+    timer = Timer(_ -&gt; close(sock), c.timeout)
+    try
+        Sockets.connect!(sock, getaddrinfo(c.host), c.port)
+        Sockets.wait_connected(sock)
+    catch e
+        close(sock)
+        throw(ModbusError("cannot connect to $(c.host):$(c.port): $(e isa Exception ? sprint(showerror, e) : e)"))
+    finally
+        close(timer)
+    end
+    c.sock = sock
+    return nothing
+end
+
+"Send one PDU and return the PDU of the answer; a read that takes longer than `timeout` seconds closes the socket and fails. Frames with another transaction identifier are skipped."
+function _exchange(c::Connection, pdu::Vector{UInt8})
+    sock = c.sock::TCPSocket
+    c.tid += 0x0001
+    req = UInt8[c.tid &gt;&gt; 8, c.tid &amp; 0xff, 0, 0, 0, length(pdu) + 1, c.device_id, pdu...]
+    timer = Timer(_ -&gt; close(sock), c.timeout)
+    try
+        write(sock, req)
+        while true
+            head = read(sock, 7)
+            length(head) == 7 || throw(ModbusError("connection closed by the device"))
+            n = Int(head[5]) &lt;&lt; 8 | head[6]
+            n &gt;= 2 || throw(ModbusError("answer too short"))
+            body = read(sock, n - 1)
+            length(body) == n - 1 || throw(ModbusError("connection closed by the device"))
+            (UInt16(head[1]) &lt;&lt; 8 | head[2]) == c.tid &amp;&amp; return body
+        end
+    catch e
+        e isa ModbusError &amp;&amp; rethrow()
+        throw(ModbusError("no answer: $(sprint(showerror, e))"))
+    finally
+        close(timer)
+    end
+end
+
+"One attempt: open when needed, exchange and check the exception answer and the function code; returns the answer body."
+function _attempt(c::Connection, pdu::Vector{UInt8})
+    _open!(c)
+    body = _exchange(c, pdu)
+    if body[1] == pdu[1] | 0x80
+        throw(ModbusError("device answered exception code $(length(body) &gt; 1 ? body[2] : 0) to function $(pdu[1])"))
+    end
+    body[1] == pdu[1] || throw(ModbusError("unexpected function code $(body[1]) in the answer"))
+    return body
+end
+
+"""
+Send one request with `retries` extra attempts, `retry_delay` apart; every failed attempt closes the socket and counts as a retry.
+A round that fails on all attempts counts as one failure; from `fail_after` failures in a row the link counts as down and the
+connection waits, doubling per failed round up to `retry_max`, and requests fail at once meanwhile.
+
+# Arguments
+- `c::Connection`: the connection.
+- `pdu::Vector{UInt8}`: request without the Modbus header.
+
+# Returns
+The answer body.
+"""
+function _request(c::Connection, pdu::Vector{UInt8})
+    lock(c.lock) do
+        now = time()
+        now &lt; c.retry_at &amp;&amp; throw(ModbusError("waiting $(round(c.retry_at - now; digits = 1)) s before the next connection attempt"))
+        last = nothing
+        for attempt in 0:c.retries
+            try
+                body = _attempt(c, pdu)
+                c.fails = 0
+                if c.backoff.failures &gt; 0
+                    t = time()
+                    c.up_since == 0 &amp;&amp; (c.up_since = t)
+                    if t - c.up_since &gt;= c.retry_stable
+                        HA_Core.BackoffUtil.reset_backoff!(c.backoff)
+                        c.up_since = 0.0
+                    end
+                end
+                c.reconnect_each_request &amp;&amp; _drop!(c)
+                return body
+            catch e
+                e isa ModbusError || rethrow()
+                last = e
+                c.n_retries += 1
+                _drop!(c)
+                attempt &lt; c.retries &amp;&amp; c.retry_delay &gt; 0 &amp;&amp; sleep(c.retry_delay)
+            end
+        end
+        c.n_reconnect += 1
+        if c.reconnect_each_request
+            c.retry_at = 0.0
+            throw(last)
+        end
+        c.fails += 1
+        c.up_since = 0.0
+        c.fails &gt;= c.fail_after &amp;&amp; (c.retry_at = time() + HA_Core.BackoffUtil.next_delay!(c.backoff))
+        throw(last)
+    end
+end
+
+# =============================================================================
+# READ AND WRITE
+# =============================================================================
+
+"""
+Read the registers `first` to `last` (both included) of the device.
+
+# Arguments
+- `c::Connection`: connection to the device.
+- `fc::Integer`: function code, `3` holding registers or `4` input registers.
+- `first::Integer`, `last::Integer`: first and last register address.
+
+# Returns
+- `Vector{UInt16}`: the register values.
+"""
+function read_registers(c::Connection, fc::Integer, first::Integer, last::Integer)
+    fc in (3, 4) || throw(ModbusError("invalid function code $fc"))
+    count = last - first + 1
+    1 &lt;= count &lt;= 125 || throw(ModbusError("invalid register range $first..$last"))
+    0 &lt;= first &lt;= 0xffff || throw(ModbusError("invalid register address $first"))
+    body = _request(c, UInt8[fc, first &gt;&gt; 8, first &amp; 0xff, count &gt;&gt; 8, count &amp; 0xff])
+    length(body) == 2 + 2count &amp;&amp; body[2] == 2count || throw(ModbusError("answer has the wrong length for $count registers"))
+    return UInt16[UInt16(body[1+2i]) &lt;&lt; 8 | body[2+2i] for i in 1:count]
+end
+
+"""
+Read a register range like [`read_registers`](@ref) and return the registers as big-endian bytes, for the byte steps
+of `Procs`. A failed read stops the run with `ERROR`.
+"""
+function poll_buffer(c::Connection, fc::Integer, first::Integer, last::Integer)
+    regs = try
+        read_registers(c, fc, first, last)
+    catch e
+        e isa ModbusError || rethrow()
+        throw(ProcBase.PipelineStop("Modbus poll failed fc=$fc $first..$last: $(e.msg)", ProcBase.ERROR))
+    end
+    return collect(reinterpret(UInt8, hton.(regs)))
+end
+
+"""
+Convert values to register words.
+
+# Arguments
+- `value`: one number or a vector of numbers.
+- `datatype::AbstractString`: `"int16"`, `"uint16"`, `"int32"`, `"uint32"` or `"float32"`; 32-bit values take two words, high word first.
+
+# Returns
+- `Vector{UInt16}`: the register words.
+"""
+function encode_value(value, datatype::AbstractString)
+    values = value isa AbstractVector ? value : [value]
+    words = UInt16[]
+    for v in values
+        if datatype == "int16"
+            push!(words, reinterpret(UInt16, Int16(v)))
+        elseif datatype == "uint16"
+            push!(words, UInt16(v))
+        elseif datatype in ("int32", "uint32", "float32")
+            raw = datatype == "int32" ? reinterpret(UInt32, Int32(v)) : datatype == "uint32" ? UInt32(v) : reinterpret(UInt32, Float32(v))
+            push!(words, UInt16(raw &gt;&gt; 16), UInt16(raw &amp; 0xffff))
+        else
+            throw(ArgumentError("unsupported data type for write: $datatype"))
+        end
+    end
+    return words
+end
+
+"""
+Queue a write of one register (an integer, function code 6) or of several registers (a vector of words, function code 16).
+
+# Arguments
+- `c::Connection`: connection to the device.
+- `addr::Integer`: first register address.
+- `value`: an integer or a `Vector{UInt16}`, see [`encode_value`](@ref).
+
+# Keywords
+- `force::Bool`: send the queue at once, default `false`; otherwise [`process_writes!`](@ref) does.
+"""
+function write_registers(c::Connection, addr::Integer, value::Union{Integer,Vector{UInt16}}; force::Bool = false)
+    item = _Write(Int(addr), value isa Integer ? Int(value) : value, 0)
+    lock(c.lock) do
+        push!(c.queue, item)
+    end
+    force &amp;&amp; process_writes!(c)
+    return nothing
+end
+
+"Write one Modbus coil with function code 5; `force=true` sends it immediately."
+function write_coil(c::Connection, addr::Integer, value::Bool; force::Bool = false)
+    0 &lt;= addr &lt;= 0xffff || throw(ModbusError("invalid coil address $addr"))
+    force || throw(ArgumentError("coil writes require force=true"))
+    lock(c.lock) do
+        body = _request(c, UInt8[5, addr &gt;&gt; 8, addr &amp; 0xff, value ? 0xff : 0x00, value ? 0x00 : 0x00])
+        length(body) == 5 || throw(ModbusError("answer to the coil write has the wrong length"))
+    end
+    return nothing
+end
+
+"Send one queued write."
+function _write(c::Connection, w::_Write)
+    a = w.addr
+    if w.value isa Integer
+        v = w.value
+        body = _request(c, UInt8[6, a &gt;&gt; 8, a &amp; 0xff, (v &gt;&gt; 8) &amp; 0xff, v &amp; 0xff])
+        length(body) == 5 || throw(ModbusError("answer to the write has the wrong length"))
+    else
+        n = length(w.value)
+        pdu = UInt8[16, a &gt;&gt; 8, a &amp; 0xff, n &gt;&gt; 8, n &amp; 0xff, 2n]
+        for word in w.value
+            push!(pdu, word &gt;&gt; 8, word &amp; 0xff)
+        end
+        body = _request(c, pdu)
+        length(body) == 5 || throw(ModbusError("answer to the write has the wrong length"))
+    end
+    return nothing
+end
+
+"""
+Send the queued writes in order. A failed write stays in the queue for the next call and is dropped, with an error in the
+log, after `retries` failed attempts (at least one).
+"""
+function process_writes!(c::Connection)
+    pending = lock(c.lock) do
+        items = copy(c.queue)
+        empty!(c.queue)
+        items
+    end
+    keep = _Write[]
+    for w in pending
+        try
+            _write(c, w)
+        catch e
+            e isa ModbusError || rethrow()
+            w.tries += 1
+            if w.tries &lt; max(c.retries, 1)
+                push!(keep, w)
+            else
+                @error "Modbus write dropped" addr = w.addr value = w.value reason = e.msg
+            end
+        end
+    end
+    isempty(keep) || lock(c.lock) do
+        prepend!(c.queue, keep)
+    end
+    return nothing
+end
+
+"Counters of the connection for the monitor sensors: `status` is `1` while the socket is open, else `0`."
+function status(c::Connection)
+    lock(c.lock) do
+        return (; status = c.sock === nothing ? 0 : 1, n_retries = c.n_retries, n_reconnect = c.n_reconnect)
+    end
+end
+
+"Retry and reconnect counters without taking the lock, so the health loop never waits for a running request."
+counters(c::Connection) = (; retry = c.n_retries, reconn = c.n_reconnect)
+
+end # module Modbus</code></pre></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+<script>
+hljs.highlightAll();
+const m = location.hash.match(/^#L(\d+)(?:-L(\d+))?$/);
+if (m) {
+  const from = +m[1], to = +(m[2] || m[1]), mark = document.getElementById("mark");
+  mark.style.top = (8 + (from - 1) * 20) + "px";
+  mark.style.height = ((to - from + 1) * 20) + "px";
+  mark.style.display = "block";
+  window.scrollTo(0, Math.max(0, 8 + (from - 1) * 20 - 120));
+}
+</script></body></html>

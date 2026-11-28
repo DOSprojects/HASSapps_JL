@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>base/integrations/http_call/http_call.jl</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+body { margin: 0; background: #000; color: #e6edf3; font: 13px/20px Consolas, "Courier New", monospace; }
+h1 { margin: 0; padding: 8px 16px; font: 14px/20px Consolas, monospace; background: #161b22; position: sticky; top: 0; z-index: 2; }
+.wrap { position: relative; display: flex; padding: 8px 0; }
+.gutter { padding: 0 12px; text-align: right; color: #6e7681; user-select: none; }
+.gutter a { display: block; color: inherit; text-decoration: none; }
+pre { margin: 0; flex: 1; overflow-x: auto; }
+pre code.hljs { padding: 0; background: transparent; font: inherit; line-height: 20px; }
+#mark { position: absolute; left: 0; right: 0; background: rgba(88, 166, 255, 0.18); pointer-events: none; display: none; }
+</style></head><body>
+<h1>base/integrations/http_call/http_call.jl</h1>
+<div class="wrap"><div id="mark"></div>
+<div class="gutter"><a id="L1" href="#L1">1</a>
+<a id="L2" href="#L2">2</a>
+<a id="L3" href="#L3">3</a>
+<a id="L4" href="#L4">4</a>
+<a id="L5" href="#L5">5</a>
+<a id="L6" href="#L6">6</a>
+<a id="L7" href="#L7">7</a>
+<a id="L8" href="#L8">8</a>
+<a id="L9" href="#L9">9</a>
+<a id="L10" href="#L10">10</a>
+<a id="L11" href="#L11">11</a>
+<a id="L12" href="#L12">12</a>
+<a id="L13" href="#L13">13</a>
+<a id="L14" href="#L14">14</a>
+<a id="L15" href="#L15">15</a>
+<a id="L16" href="#L16">16</a>
+<a id="L17" href="#L17">17</a>
+<a id="L18" href="#L18">18</a>
+<a id="L19" href="#L19">19</a>
+<a id="L20" href="#L20">20</a>
+<a id="L21" href="#L21">21</a>
+<a id="L22" href="#L22">22</a>
+<a id="L23" href="#L23">23</a>
+<a id="L24" href="#L24">24</a>
+<a id="L25" href="#L25">25</a>
+<a id="L26" href="#L26">26</a>
+<a id="L27" href="#L27">27</a>
+<a id="L28" href="#L28">28</a>
+<a id="L29" href="#L29">29</a>
+<a id="L30" href="#L30">30</a>
+<a id="L31" href="#L31">31</a>
+<a id="L32" href="#L32">32</a>
+<a id="L33" href="#L33">33</a>
+<a id="L34" href="#L34">34</a>
+<a id="L35" href="#L35">35</a>
+<a id="L36" href="#L36">36</a>
+<a id="L37" href="#L37">37</a>
+<a id="L38" href="#L38">38</a>
+<a id="L39" href="#L39">39</a>
+<a id="L40" href="#L40">40</a>
+<a id="L41" href="#L41">41</a>
+<a id="L42" href="#L42">42</a>
+<a id="L43" href="#L43">43</a>
+<a id="L44" href="#L44">44</a>
+<a id="L45" href="#L45">45</a>
+<a id="L46" href="#L46">46</a>
+<a id="L47" href="#L47">47</a>
+<a id="L48" href="#L48">48</a>
+<a id="L49" href="#L49">49</a>
+<a id="L50" href="#L50">50</a>
+<a id="L51" href="#L51">51</a>
+<a id="L52" href="#L52">52</a>
+<a id="L53" href="#L53">53</a>
+<a id="L54" href="#L54">54</a>
+<a id="L55" href="#L55">55</a>
+<a id="L56" href="#L56">56</a>
+<a id="L57" href="#L57">57</a>
+<a id="L58" href="#L58">58</a>
+<a id="L59" href="#L59">59</a>
+<a id="L60" href="#L60">60</a>
+<a id="L61" href="#L61">61</a>
+<a id="L62" href="#L62">62</a>
+<a id="L63" href="#L63">63</a>
+<a id="L64" href="#L64">64</a>
+<a id="L65" href="#L65">65</a>
+<a id="L66" href="#L66">66</a>
+<a id="L67" href="#L67">67</a>
+<a id="L68" href="#L68">68</a>
+<a id="L69" href="#L69">69</a>
+<a id="L70" href="#L70">70</a>
+<a id="L71" href="#L71">71</a>
+<a id="L72" href="#L72">72</a>
+<a id="L73" href="#L73">73</a>
+<a id="L74" href="#L74">74</a>
+<a id="L75" href="#L75">75</a>
+<a id="L76" href="#L76">76</a>
+<a id="L77" href="#L77">77</a>
+<a id="L78" href="#L78">78</a>
+<a id="L79" href="#L79">79</a>
+<a id="L80" href="#L80">80</a>
+<a id="L81" href="#L81">81</a>
+<a id="L82" href="#L82">82</a>
+<a id="L83" href="#L83">83</a>
+<a id="L84" href="#L84">84</a>
+<a id="L85" href="#L85">85</a>
+<a id="L86" href="#L86">86</a>
+<a id="L87" href="#L87">87</a>
+<a id="L88" href="#L88">88</a>
+<a id="L89" href="#L89">89</a>
+<a id="L90" href="#L90">90</a>
+<a id="L91" href="#L91">91</a>
+<a id="L92" href="#L92">92</a>
+<a id="L93" href="#L93">93</a>
+<a id="L94" href="#L94">94</a>
+<a id="L95" href="#L95">95</a>
+<a id="L96" href="#L96">96</a>
+<a id="L97" href="#L97">97</a>
+<a id="L98" href="#L98">98</a>
+<a id="L99" href="#L99">99</a>
+<a id="L100" href="#L100">100</a>
+<a id="L101" href="#L101">101</a>
+<a id="L102" href="#L102">102</a>
+<a id="L103" href="#L103">103</a>
+<a id="L104" href="#L104">104</a>
+<a id="L105" href="#L105">105</a>
+<a id="L106" href="#L106">106</a>
+<a id="L107" href="#L107">107</a>
+<a id="L108" href="#L108">108</a>
+<a id="L109" href="#L109">109</a>
+<a id="L110" href="#L110">110</a>
+<a id="L111" href="#L111">111</a>
+<a id="L112" href="#L112">112</a>
+<a id="L113" href="#L113">113</a>
+<a id="L114" href="#L114">114</a>
+<a id="L115" href="#L115">115</a>
+<a id="L116" href="#L116">116</a>
+<a id="L117" href="#L117">117</a>
+<a id="L118" href="#L118">118</a>
+<a id="L119" href="#L119">119</a>
+<a id="L120" href="#L120">120</a>
+<a id="L121" href="#L121">121</a>
+<a id="L122" href="#L122">122</a>
+<a id="L123" href="#L123">123</a>
+<a id="L124" href="#L124">124</a>
+<a id="L125" href="#L125">125</a>
+<a id="L126" href="#L126">126</a>
+<a id="L127" href="#L127">127</a>
+<a id="L128" href="#L128">128</a>
+<a id="L129" href="#L129">129</a>
+<a id="L130" href="#L130">130</a>
+<a id="L131" href="#L131">131</a>
+<a id="L132" href="#L132">132</a>
+<a id="L133" href="#L133">133</a>
+<a id="L134" href="#L134">134</a>
+<a id="L135" href="#L135">135</a>
+<a id="L136" href="#L136">136</a>
+<a id="L137" href="#L137">137</a>
+<a id="L138" href="#L138">138</a>
+<a id="L139" href="#L139">139</a>
+<a id="L140" href="#L140">140</a>
+<a id="L141" href="#L141">141</a>
+<a id="L142" href="#L142">142</a>
+<a id="L143" href="#L143">143</a>
+<a id="L144" href="#L144">144</a>
+<a id="L145" href="#L145">145</a>
+<a id="L146" href="#L146">146</a>
+<a id="L147" href="#L147">147</a>
+<a id="L148" href="#L148">148</a>
+<a id="L149" href="#L149">149</a>
+<a id="L150" href="#L150">150</a>
+<a id="L151" href="#L151">151</a>
+<a id="L152" href="#L152">152</a>
+<a id="L153" href="#L153">153</a>
+<a id="L154" href="#L154">154</a>
+<a id="L155" href="#L155">155</a>
+<a id="L156" href="#L156">156</a>
+<a id="L157" href="#L157">157</a>
+<a id="L158" href="#L158">158</a>
+<a id="L159" href="#L159">159</a>
+<a id="L160" href="#L160">160</a>
+<a id="L161" href="#L161">161</a>
+<a id="L162" href="#L162">162</a>
+<a id="L163" href="#L163">163</a>
+<a id="L164" href="#L164">164</a>
+<a id="L165" href="#L165">165</a>
+<a id="L166" href="#L166">166</a>
+<a id="L167" href="#L167">167</a>
+<a id="L168" href="#L168">168</a>
+<a id="L169" href="#L169">169</a>
+<a id="L170" href="#L170">170</a>
+<a id="L171" href="#L171">171</a>
+<a id="L172" href="#L172">172</a>
+<a id="L173" href="#L173">173</a>
+<a id="L174" href="#L174">174</a>
+<a id="L175" href="#L175">175</a>
+<a id="L176" href="#L176">176</a>
+<a id="L177" href="#L177">177</a>
+<a id="L178" href="#L178">178</a>
+<a id="L179" href="#L179">179</a>
+<a id="L180" href="#L180">180</a>
+<a id="L181" href="#L181">181</a>
+<a id="L182" href="#L182">182</a>
+<a id="L183" href="#L183">183</a>
+<a id="L184" href="#L184">184</a>
+<a id="L185" href="#L185">185</a>
+<a id="L186" href="#L186">186</a>
+<a id="L187" href="#L187">187</a>
+<a id="L188" href="#L188">188</a>
+<a id="L189" href="#L189">189</a>
+<a id="L190" href="#L190">190</a>
+<a id="L191" href="#L191">191</a>
+<a id="L192" href="#L192">192</a>
+<a id="L193" href="#L193">193</a>
+<a id="L194" href="#L194">194</a>
+<a id="L195" href="#L195">195</a>
+<a id="L196" href="#L196">196</a>
+<a id="L197" href="#L197">197</a>
+<a id="L198" href="#L198">198</a>
+<a id="L199" href="#L199">199</a>
+<a id="L200" href="#L200">200</a>
+<a id="L201" href="#L201">201</a>
+<a id="L202" href="#L202">202</a>
+<a id="L203" href="#L203">203</a>
+<a id="L204" href="#L204">204</a>
+<a id="L205" href="#L205">205</a>
+<a id="L206" href="#L206">206</a>
+<a id="L207" href="#L207">207</a>
+<a id="L208" href="#L208">208</a>
+<a id="L209" href="#L209">209</a>
+<a id="L210" href="#L210">210</a>
+<a id="L211" href="#L211">211</a>
+<a id="L212" href="#L212">212</a>
+<a id="L213" href="#L213">213</a>
+<a id="L214" href="#L214">214</a>
+<a id="L215" href="#L215">215</a>
+<a id="L216" href="#L216">216</a>
+<a id="L217" href="#L217">217</a>
+<a id="L218" href="#L218">218</a>
+<a id="L219" href="#L219">219</a>
+<a id="L220" href="#L220">220</a>
+<a id="L221" href="#L221">221</a>
+<a id="L222" href="#L222">222</a>
+<a id="L223" href="#L223">223</a>
+<a id="L224" href="#L224">224</a>
+<a id="L225" href="#L225">225</a>
+<a id="L226" href="#L226">226</a>
+<a id="L227" href="#L227">227</a>
+<a id="L228" href="#L228">228</a>
+<a id="L229" href="#L229">229</a>
+<a id="L230" href="#L230">230</a>
+<a id="L231" href="#L231">231</a>
+<a id="L232" href="#L232">232</a>
+<a id="L233" href="#L233">233</a>
+<a id="L234" href="#L234">234</a>
+<a id="L235" href="#L235">235</a>
+<a id="L236" href="#L236">236</a>
+<a id="L237" href="#L237">237</a>
+<a id="L238" href="#L238">238</a></div>
+<pre><code class="language-julia">"""
+Outbound HTTP calls for apps, as plain functions and as pipeline steps.
+
+Self-contained apart from `Procs`: it needs no engine and keeps no state, so it is load-only and has no startup hook.
+`request` sends one HTTP request and returns the decoded response; `fetch_http` wraps it as a `Procs` step that puts the
+response in the run, ported from the Python `HttpCallBase._proc_fetch_http`.
+
+A response is decoded as JSON when possible and kept as text otherwise. JSON comes back as plain `Dict{String,Any}`,
+`Vector{Any}`, numbers, strings, booleans and `nothing` (JSON `null`), never as lazy `JSON3` objects.
+A status of 300 or more, a timeout and a connection failure throw; redirects are followed.
+By default a request is tried once: an app that polls tries again at its next interval. A `GET` can ask for `retries`
+extra attempts after a connection failure, a timeout, a 5xx status or 429 (it honours `Retry-After`), with a wait that doubles
+from `retry_delay`. A host that fails to connect or answer `fail_after` calls in a row is skipped at once for a growing window
+(`retry` seconds, doubling per further failure up to `retry_max`), so a dead service does not hold every callback for the
+full timeout; one answer ends the window. `fail_after = 0` turns the window off.
+
+# Usage
+```julia
+function on_weather(app, data)
+    s = ProcBase.ProcState(nothing)
+    ProcBase.section(s) do
+        HttpCall.fetch_http("https://api.open-meteo.com/v1/forecast"; query = ["latitude" =&gt; 51.12, "longitude" =&gt; 3.67], timeout = 8)(s)
+        ProcBuffer.dict_get(; state = s, key = "current")
+    end
+    s.stop == ProcBase.OK || @error("Weather: \$(s.msg)")
+end
+```
+
+# Functions
+- `request`: send one request and return `(; status, data, is_json)`.
+- `fetch_http`: build a step that fetches a URL into `data` and `buffer` of a pipeline run.
+- `_decode`, `_plain`: internal helpers that turn a response body into plain Julia values.
+- `_check_host`, `_host_failed!`, `_host_ok!`: internal per-host failure window.
+"""
+module HttpCall
+
+using HTTP
+using JSON3
+
+import ..ProcBase, ..ProcConversion, ..ProcTolerance, ..ProcRegex, ..ProcBuffer
+
+# =============================================================================
+# HOST FAILURE WINDOW
+# =============================================================================
+
+"""
+Failure state of one host.
+
+# Fields
+- `failures::Int`: calls in a row that got no answer.
+- `block_until::Float64`: time before which calls to the host fail at once.
+"""
+mutable struct _Host
+    failures::Int
+    block_until::Float64
+end
+
+"Failure window per host and port, see `_Host`; every access holds `_HOSTS_LOCK`."
+const _HOSTS = Dict{String,_Host}()
+
+"Lock for every access to `_HOSTS`."
+const _HOSTS_LOCK = ReentrantLock()
+
+"Host and port of `url`, the key of the failure window."
+function _host_key(url::AbstractString)
+    uri = HTTP.URI(String(url))
+    return string(uri.host, ":", uri.port)
+end
+
+"Throw while the window of the host is open."
+function _check_host(key::String)
+    wait = lock(_HOSTS_LOCK) do
+        h = get(_HOSTS, key, nothing)
+        h === nothing ? 0.0 : h.block_until - time()
+    end
+    wait &gt; 0 &amp;&amp; error("HttpCall host $key is unreachable, next attempt in $(round(wait; digits = 1)) s")
+    return nothing
+end
+
+"Count a call that got no answer; from the `fail_after`th in a row the window opens at `retry` seconds and doubles per further failure up to `retry_max`."
+function _host_failed!(key::String, fail_after::Integer, retry::Real, retry_max::Real)
+    lock(_HOSTS_LOCK) do
+        h = get!(() -&gt; _Host(0, 0.0), _HOSTS, key)
+        h.failures += 1
+        h.failures &gt;= fail_after &amp;&amp; (h.block_until = time() + min(retry * 2.0^(h.failures - fail_after), retry_max))
+    end
+    return nothing
+end
+
+"Forget the failures of a host that answered."
+function _host_ok!(key::String)
+    lock(_HOSTS_LOCK) do
+        delete!(_HOSTS, key)
+    end
+    return nothing
+end
+
+# =============================================================================
+# REQUESTS
+# =============================================================================
+
+"Return `x` as plain Julia values: `JSON3.Object` becomes `Dict{String,Any}` and `JSON3.Array` becomes `Vector{Any}`."
+_plain(x::JSON3.Object) = Dict{String,Any}(String(k) =&gt; _plain(v) for (k, v) in pairs(x))
+_plain(x::JSON3.Array) = Any[_plain(v) for v in x]
+_plain(x) = x
+
+"Decode a response body: `(value, true)` for JSON and `(text, false)` for anything else."
+function _decode(text::AbstractString)
+    try
+        return _plain(JSON3.read(text)), true
+    catch
+        return String(text), false
+    end
+end
+
+"""
+Send one HTTP request and return the decoded response.
+
+# Arguments
+- `method::AbstractString`: `"GET"`, `"POST"`, `"PUT"`, `"PATCH"` or `"DELETE"`.
+- `url::AbstractString`: URL without the query string when `query` is used.
+
+# Keywords
+- `query`: query parameters, a vector of pairs (keeps the order and may repeat a key) or a `Dict`.
+- `headers`: request headers as pairs.
+- `json`: payload that is sent as JSON; only for `POST`, `PUT` and `PATCH`.
+- `timeout::Real=10`: seconds for connecting and for the whole request.
+- `retries::Integer=0`: extra attempts of a `GET` after a connection failure, a timeout, a 5xx status or 429; other methods must keep `0`.
+- `retry_delay::Real=1`: seconds before the first extra attempt; doubles per attempt.
+- `fail_after::Integer=3`: calls in a row without an answer before the host is skipped at once; `0` turns this off.
+- `retry::Real=5`: seconds the host is skipped after that; doubles per further failure.
+- `retry_max::Real=120`: largest skip time in seconds.
+
+# Returns
+`(; status, data, is_json)`: the status code, the decoded body and whether it was JSON.
+"""
+function request(
+    method::AbstractString,
+    url::AbstractString;
+    query = nothing,
+    headers = Pair{String,String}[],
+    json = nothing,
+    timeout::Real = 10,
+    retries::Integer = 0,
+    retry_delay::Real = 1,
+    fail_after::Integer = 3,
+    retry::Real = 5,
+    retry_max::Real = 120,
+)
+    timeout &gt; 0 || error("HttpCall timeout must be positive")
+    retries &gt;= 0 || error("HttpCall retries must not be negative")
+    fail_after &gt;= 0 || error("HttpCall fail_after must not be negative")
+    retry &gt; 0 &amp;&amp; retry_max &gt;= retry || error("HttpCall retry must be above 0 and retry_max not below retry")
+    verb = uppercase(String(method))
+    verb in ("GET", "POST", "PUT", "PATCH", "DELETE") || error("Unsupported HTTP method: $method")
+    retries == 0 || verb == "GET" || error("HttpCall retries are only for GET")
+    json === nothing || verb in ("POST", "PUT", "PATCH") || error("HttpCall $verb does not send a payload")
+    hdrs = Pair{String,String}[String(k) =&gt; String(v) for (k, v) in headers]
+    options = (; headers = hdrs, connect_timeout = timeout, request_timeout = timeout, retries = 0)
+    query === nothing || (options = merge(options, (; query)))
+    if json !== nothing
+        any(p -&gt; lowercase(first(p)) == "content-type", hdrs) || push!(hdrs, "Content-Type" =&gt; "application/json")
+        options = merge(options, (; body = JSON3.write(json)))
+    end
+    key = _host_key(url)
+    breaker = fail_after &gt; 0
+    breaker &amp;&amp; _check_host(key)
+    for attempt = 0:retries
+        try
+            response = HTTP.request(verb, String(url); options...)
+            breaker &amp;&amp; _host_ok!(key)
+            data, is_json = _decode(String(copy(response.body)))
+            return (; status = Int(response.status), data, is_json)
+        catch e
+            status = e isa HTTP.StatusError ? e.status : 0
+            # A status below 500 means the host answered.
+            breaker &amp;&amp; status != 0 &amp;&amp; status &lt; 500 &amp;&amp; _host_ok!(key)
+            if attempt == retries || !(status == 0 || status == 429 || status &gt;= 500)
+                breaker &amp;&amp; status == 0 &amp;&amp; _host_failed!(key, fail_after, retry, retry_max)
+                rethrow()
+            end
+            delay = Float64(retry_delay) * 2.0^attempt
+            if status == 429
+                after = tryparse(Float64, HTTP.header(e.response, "Retry-After", ""))
+                after === nothing || (delay = min(after, 30.0))
+            end
+            sleep(delay)
+        end
+    end
+end
+
+# =============================================================================
+# STEPS
+# =============================================================================
+
+"""
+Step builder: fetch `url` and put the decoded response in `data` and `buffer` of the run, reset the read position and keep
+whether it was JSON in `s.state[:is_json]`. A failed request stops the run with `ERROR` and the reason as message.
+
+# Arguments
+- `url::AbstractString`: URL to call.
+
+# Keywords
+- `method::AbstractString="GET"`, `query`, `headers`, `json`, `timeout::Real=10`, `retries`, `retry_delay`, `fail_after`, `retry`, `retry_max`: see [`request`](@ref).
+- `accept::Union{Function,Nothing}=nothing`: `payload -&gt; Bool`; a payload that is not accepted stops the run with `ERROR`.
+"""
+function fetch_http(
+    url::AbstractString;
+    method::AbstractString = "GET",
+    query = nothing,
+    headers = Pair{String,String}[],
+    json = nothing,
+    timeout::Real = 10,
+    retries::Integer = 0,
+    retry_delay::Real = 1,
+    fail_after::Integer = 3,
+    retry::Real = 5,
+    retry_max::Real = 120,
+    accept::Union{Function,Nothing} = nothing,
+)
+    return function (s::ProcBase.ProcState)
+        result = try
+            request(method, url; query, headers, json, timeout, retries, retry_delay, fail_after, retry, retry_max)
+        catch e
+            throw(ProcBase.PipelineStop("HTTP request failed: " * first(sprint(showerror, e), 300), ProcBase.ERROR))
+        end
+        accept === nothing ||
+            Base.invokelatest(accept, result.data) ||
+            throw(ProcBase.PipelineStop("HTTP payload rejected", ProcBase.ERROR))
+        s.data = result.data
+        s.buffer = result.data
+        s.bufferpos = 1
+        s.state[:is_json] = result.is_json
+        return nothing
+    end
+end
+
+end # module HttpCall</code></pre></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+<script>
+hljs.highlightAll();
+const m = location.hash.match(/^#L(\d+)(?:-L(\d+))?$/);
+if (m) {
+  const from = +m[1], to = +(m[2] || m[1]), mark = document.getElementById("mark");
+  mark.style.top = (8 + (from - 1) * 20) + "px";
+  mark.style.height = ((to - from + 1) * 20) + "px";
+  mark.style.display = "block";
+  window.scrollTo(0, Math.max(0, 8 + (from - 1) * 20 - 120));
+}
+</script></body></html>

@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>base/integrations/http_listen/http_listen.jl</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+body { margin: 0; background: #000; color: #e6edf3; font: 13px/20px Consolas, "Courier New", monospace; }
+h1 { margin: 0; padding: 8px 16px; font: 14px/20px Consolas, monospace; background: #161b22; position: sticky; top: 0; z-index: 2; }
+.wrap { position: relative; display: flex; padding: 8px 0; }
+.gutter { padding: 0 12px; text-align: right; color: #6e7681; user-select: none; }
+.gutter a { display: block; color: inherit; text-decoration: none; }
+pre { margin: 0; flex: 1; overflow-x: auto; }
+pre code.hljs { padding: 0; background: transparent; font: inherit; line-height: 20px; }
+#mark { position: absolute; left: 0; right: 0; background: rgba(88, 166, 255, 0.18); pointer-events: none; display: none; }
+</style></head><body>
+<h1>base/integrations/http_listen/http_listen.jl</h1>
+<div class="wrap"><div id="mark"></div>
+<div class="gutter"><a id="L1" href="#L1">1</a>
+<a id="L2" href="#L2">2</a>
+<a id="L3" href="#L3">3</a>
+<a id="L4" href="#L4">4</a>
+<a id="L5" href="#L5">5</a>
+<a id="L6" href="#L6">6</a>
+<a id="L7" href="#L7">7</a>
+<a id="L8" href="#L8">8</a>
+<a id="L9" href="#L9">9</a>
+<a id="L10" href="#L10">10</a>
+<a id="L11" href="#L11">11</a>
+<a id="L12" href="#L12">12</a>
+<a id="L13" href="#L13">13</a>
+<a id="L14" href="#L14">14</a>
+<a id="L15" href="#L15">15</a>
+<a id="L16" href="#L16">16</a>
+<a id="L17" href="#L17">17</a>
+<a id="L18" href="#L18">18</a>
+<a id="L19" href="#L19">19</a>
+<a id="L20" href="#L20">20</a>
+<a id="L21" href="#L21">21</a>
+<a id="L22" href="#L22">22</a>
+<a id="L23" href="#L23">23</a>
+<a id="L24" href="#L24">24</a>
+<a id="L25" href="#L25">25</a>
+<a id="L26" href="#L26">26</a>
+<a id="L27" href="#L27">27</a>
+<a id="L28" href="#L28">28</a>
+<a id="L29" href="#L29">29</a>
+<a id="L30" href="#L30">30</a>
+<a id="L31" href="#L31">31</a>
+<a id="L32" href="#L32">32</a>
+<a id="L33" href="#L33">33</a>
+<a id="L34" href="#L34">34</a>
+<a id="L35" href="#L35">35</a>
+<a id="L36" href="#L36">36</a>
+<a id="L37" href="#L37">37</a>
+<a id="L38" href="#L38">38</a>
+<a id="L39" href="#L39">39</a>
+<a id="L40" href="#L40">40</a>
+<a id="L41" href="#L41">41</a>
+<a id="L42" href="#L42">42</a>
+<a id="L43" href="#L43">43</a>
+<a id="L44" href="#L44">44</a>
+<a id="L45" href="#L45">45</a>
+<a id="L46" href="#L46">46</a>
+<a id="L47" href="#L47">47</a>
+<a id="L48" href="#L48">48</a>
+<a id="L49" href="#L49">49</a>
+<a id="L50" href="#L50">50</a>
+<a id="L51" href="#L51">51</a>
+<a id="L52" href="#L52">52</a>
+<a id="L53" href="#L53">53</a>
+<a id="L54" href="#L54">54</a>
+<a id="L55" href="#L55">55</a>
+<a id="L56" href="#L56">56</a>
+<a id="L57" href="#L57">57</a>
+<a id="L58" href="#L58">58</a>
+<a id="L59" href="#L59">59</a>
+<a id="L60" href="#L60">60</a>
+<a id="L61" href="#L61">61</a>
+<a id="L62" href="#L62">62</a>
+<a id="L63" href="#L63">63</a>
+<a id="L64" href="#L64">64</a>
+<a id="L65" href="#L65">65</a>
+<a id="L66" href="#L66">66</a>
+<a id="L67" href="#L67">67</a>
+<a id="L68" href="#L68">68</a>
+<a id="L69" href="#L69">69</a>
+<a id="L70" href="#L70">70</a>
+<a id="L71" href="#L71">71</a>
+<a id="L72" href="#L72">72</a>
+<a id="L73" href="#L73">73</a>
+<a id="L74" href="#L74">74</a>
+<a id="L75" href="#L75">75</a>
+<a id="L76" href="#L76">76</a>
+<a id="L77" href="#L77">77</a>
+<a id="L78" href="#L78">78</a>
+<a id="L79" href="#L79">79</a>
+<a id="L80" href="#L80">80</a>
+<a id="L81" href="#L81">81</a>
+<a id="L82" href="#L82">82</a>
+<a id="L83" href="#L83">83</a>
+<a id="L84" href="#L84">84</a>
+<a id="L85" href="#L85">85</a>
+<a id="L86" href="#L86">86</a>
+<a id="L87" href="#L87">87</a>
+<a id="L88" href="#L88">88</a>
+<a id="L89" href="#L89">89</a>
+<a id="L90" href="#L90">90</a>
+<a id="L91" href="#L91">91</a>
+<a id="L92" href="#L92">92</a>
+<a id="L93" href="#L93">93</a>
+<a id="L94" href="#L94">94</a>
+<a id="L95" href="#L95">95</a>
+<a id="L96" href="#L96">96</a>
+<a id="L97" href="#L97">97</a>
+<a id="L98" href="#L98">98</a>
+<a id="L99" href="#L99">99</a>
+<a id="L100" href="#L100">100</a>
+<a id="L101" href="#L101">101</a>
+<a id="L102" href="#L102">102</a>
+<a id="L103" href="#L103">103</a>
+<a id="L104" href="#L104">104</a>
+<a id="L105" href="#L105">105</a>
+<a id="L106" href="#L106">106</a>
+<a id="L107" href="#L107">107</a>
+<a id="L108" href="#L108">108</a>
+<a id="L109" href="#L109">109</a>
+<a id="L110" href="#L110">110</a>
+<a id="L111" href="#L111">111</a>
+<a id="L112" href="#L112">112</a>
+<a id="L113" href="#L113">113</a>
+<a id="L114" href="#L114">114</a>
+<a id="L115" href="#L115">115</a>
+<a id="L116" href="#L116">116</a>
+<a id="L117" href="#L117">117</a>
+<a id="L118" href="#L118">118</a>
+<a id="L119" href="#L119">119</a>
+<a id="L120" href="#L120">120</a>
+<a id="L121" href="#L121">121</a>
+<a id="L122" href="#L122">122</a>
+<a id="L123" href="#L123">123</a>
+<a id="L124" href="#L124">124</a>
+<a id="L125" href="#L125">125</a>
+<a id="L126" href="#L126">126</a>
+<a id="L127" href="#L127">127</a>
+<a id="L128" href="#L128">128</a>
+<a id="L129" href="#L129">129</a>
+<a id="L130" href="#L130">130</a>
+<a id="L131" href="#L131">131</a>
+<a id="L132" href="#L132">132</a>
+<a id="L133" href="#L133">133</a>
+<a id="L134" href="#L134">134</a>
+<a id="L135" href="#L135">135</a>
+<a id="L136" href="#L136">136</a>
+<a id="L137" href="#L137">137</a>
+<a id="L138" href="#L138">138</a>
+<a id="L139" href="#L139">139</a>
+<a id="L140" href="#L140">140</a>
+<a id="L141" href="#L141">141</a>
+<a id="L142" href="#L142">142</a>
+<a id="L143" href="#L143">143</a>
+<a id="L144" href="#L144">144</a>
+<a id="L145" href="#L145">145</a>
+<a id="L146" href="#L146">146</a>
+<a id="L147" href="#L147">147</a>
+<a id="L148" href="#L148">148</a>
+<a id="L149" href="#L149">149</a>
+<a id="L150" href="#L150">150</a>
+<a id="L151" href="#L151">151</a>
+<a id="L152" href="#L152">152</a>
+<a id="L153" href="#L153">153</a>
+<a id="L154" href="#L154">154</a>
+<a id="L155" href="#L155">155</a>
+<a id="L156" href="#L156">156</a>
+<a id="L157" href="#L157">157</a>
+<a id="L158" href="#L158">158</a>
+<a id="L159" href="#L159">159</a>
+<a id="L160" href="#L160">160</a>
+<a id="L161" href="#L161">161</a>
+<a id="L162" href="#L162">162</a>
+<a id="L163" href="#L163">163</a>
+<a id="L164" href="#L164">164</a>
+<a id="L165" href="#L165">165</a>
+<a id="L166" href="#L166">166</a>
+<a id="L167" href="#L167">167</a>
+<a id="L168" href="#L168">168</a>
+<a id="L169" href="#L169">169</a>
+<a id="L170" href="#L170">170</a>
+<a id="L171" href="#L171">171</a>
+<a id="L172" href="#L172">172</a>
+<a id="L173" href="#L173">173</a>
+<a id="L174" href="#L174">174</a>
+<a id="L175" href="#L175">175</a>
+<a id="L176" href="#L176">176</a>
+<a id="L177" href="#L177">177</a>
+<a id="L178" href="#L178">178</a>
+<a id="L179" href="#L179">179</a>
+<a id="L180" href="#L180">180</a>
+<a id="L181" href="#L181">181</a>
+<a id="L182" href="#L182">182</a>
+<a id="L183" href="#L183">183</a>
+<a id="L184" href="#L184">184</a>
+<a id="L185" href="#L185">185</a>
+<a id="L186" href="#L186">186</a>
+<a id="L187" href="#L187">187</a>
+<a id="L188" href="#L188">188</a>
+<a id="L189" href="#L189">189</a>
+<a id="L190" href="#L190">190</a>
+<a id="L191" href="#L191">191</a>
+<a id="L192" href="#L192">192</a>
+<a id="L193" href="#L193">193</a>
+<a id="L194" href="#L194">194</a>
+<a id="L195" href="#L195">195</a>
+<a id="L196" href="#L196">196</a>
+<a id="L197" href="#L197">197</a>
+<a id="L198" href="#L198">198</a>
+<a id="L199" href="#L199">199</a>
+<a id="L200" href="#L200">200</a>
+<a id="L201" href="#L201">201</a>
+<a id="L202" href="#L202">202</a>
+<a id="L203" href="#L203">203</a>
+<a id="L204" href="#L204">204</a>
+<a id="L205" href="#L205">205</a>
+<a id="L206" href="#L206">206</a>
+<a id="L207" href="#L207">207</a>
+<a id="L208" href="#L208">208</a>
+<a id="L209" href="#L209">209</a>
+<a id="L210" href="#L210">210</a>
+<a id="L211" href="#L211">211</a>
+<a id="L212" href="#L212">212</a>
+<a id="L213" href="#L213">213</a>
+<a id="L214" href="#L214">214</a>
+<a id="L215" href="#L215">215</a>
+<a id="L216" href="#L216">216</a>
+<a id="L217" href="#L217">217</a>
+<a id="L218" href="#L218">218</a>
+<a id="L219" href="#L219">219</a>
+<a id="L220" href="#L220">220</a>
+<a id="L221" href="#L221">221</a>
+<a id="L222" href="#L222">222</a>
+<a id="L223" href="#L223">223</a>
+<a id="L224" href="#L224">224</a>
+<a id="L225" href="#L225">225</a>
+<a id="L226" href="#L226">226</a>
+<a id="L227" href="#L227">227</a>
+<a id="L228" href="#L228">228</a>
+<a id="L229" href="#L229">229</a>
+<a id="L230" href="#L230">230</a>
+<a id="L231" href="#L231">231</a>
+<a id="L232" href="#L232">232</a>
+<a id="L233" href="#L233">233</a>
+<a id="L234" href="#L234">234</a>
+<a id="L235" href="#L235">235</a>
+<a id="L236" href="#L236">236</a>
+<a id="L237" href="#L237">237</a>
+<a id="L238" href="#L238">238</a>
+<a id="L239" href="#L239">239</a>
+<a id="L240" href="#L240">240</a>
+<a id="L241" href="#L241">241</a>
+<a id="L242" href="#L242">242</a>
+<a id="L243" href="#L243">243</a>
+<a id="L244" href="#L244">244</a>
+<a id="L245" href="#L245">245</a>
+<a id="L246" href="#L246">246</a>
+<a id="L247" href="#L247">247</a>
+<a id="L248" href="#L248">248</a>
+<a id="L249" href="#L249">249</a>
+<a id="L250" href="#L250">250</a>
+<a id="L251" href="#L251">251</a>
+<a id="L252" href="#L252">252</a>
+<a id="L253" href="#L253">253</a>
+<a id="L254" href="#L254">254</a>
+<a id="L255" href="#L255">255</a>
+<a id="L256" href="#L256">256</a>
+<a id="L257" href="#L257">257</a>
+<a id="L258" href="#L258">258</a>
+<a id="L259" href="#L259">259</a>
+<a id="L260" href="#L260">260</a>
+<a id="L261" href="#L261">261</a>
+<a id="L262" href="#L262">262</a>
+<a id="L263" href="#L263">263</a>
+<a id="L264" href="#L264">264</a>
+<a id="L265" href="#L265">265</a>
+<a id="L266" href="#L266">266</a>
+<a id="L267" href="#L267">267</a>
+<a id="L268" href="#L268">268</a>
+<a id="L269" href="#L269">269</a>
+<a id="L270" href="#L270">270</a>
+<a id="L271" href="#L271">271</a>
+<a id="L272" href="#L272">272</a>
+<a id="L273" href="#L273">273</a>
+<a id="L274" href="#L274">274</a>
+<a id="L275" href="#L275">275</a>
+<a id="L276" href="#L276">276</a>
+<a id="L277" href="#L277">277</a>
+<a id="L278" href="#L278">278</a>
+<a id="L279" href="#L279">279</a>
+<a id="L280" href="#L280">280</a>
+<a id="L281" href="#L281">281</a>
+<a id="L282" href="#L282">282</a>
+<a id="L283" href="#L283">283</a>
+<a id="L284" href="#L284">284</a>
+<a id="L285" href="#L285">285</a>
+<a id="L286" href="#L286">286</a>
+<a id="L287" href="#L287">287</a>
+<a id="L288" href="#L288">288</a>
+<a id="L289" href="#L289">289</a>
+<a id="L290" href="#L290">290</a>
+<a id="L291" href="#L291">291</a></div>
+<pre><code class="language-julia">"""
+Inbound HTTP endpoints, built on the engine event bus.
+
+Self-contained: it only uses the public engine API (`fire_event!`, `Engine.events`) and keeps its single server and
+endpoint registry in module variables. Every endpoint turns an accepted request into the event `"http_&lt;name&gt;"`, so
+apps react with a normal `TrigEvent("http_&lt;name&gt;")`.
+
+The request body is parsed into the event data: JSON objects when the content type is JSON, otherwise
+`application/x-www-form-urlencoded` fields (the format weather stations post). Event data values of form fields are strings.
+
+# Configuration
+```toml
+[integrations.http_listen]
+host = "0.0.0.0"
+port = 5051
+retry = 5.0                    # seconds before the first attempt to bind or restart again, doubles per failure
+retry_max = 60.0               # largest delay in seconds
+retry_stable = 30.0            # seconds the server must run before the delay starts again at retry
+```
+
+A port that is busy at the start, or a server that stops by itself, is retried with that growing delay instead of ending the integration.
+
+# Responses
+`200` accepted (also while the interval gate is active), `400` bad payload, `401` bad token, `404` unknown path,
+`405` wrong method.
+
+# Usage
+An app owns its endpoint: it adds it in `initialize!` and removes it in `terminate!`.
+```julia
+const ENDPOINT = (path = "pwsdata", method = "POST", interval = 60)
+
+function initialize!(app::MyApp)
+    HttpListen.add_endpoint!("pws"; ENDPOINT...)                    # fires "http_pws"
+    add_handle!(app, "pws", TrigEvent("http_pws"), on_pws)          # on_pws(app, data) gets the payload
+end
+terminate!(::MyApp) = HttpListen.delete_endpoint!("pws")
+```
+"""
+module HttpListen
+
+using HTTP
+using JSON3
+
+import ..HA_Core
+import ..Engine, ..fire_event!
+
+# =============================================================================
+# ENDPOINTS
+# =============================================================================
+
+"""
+HTTP endpoint settings and its rate gate. Mutable because the gate keeps its next allowed time.
+
+# Fields
+- `name::String`: Endpoint name, used in the event name.
+- `path::String`: Request path without slashes at the ends.
+- `method::String`: Accepted HTTP method.
+- `token::Union{String,Nothing}`: Required `token` query value; `nothing` = open.
+- `interval::Float64`: Minimum seconds between accepted requests.
+- `next_ts::Float64`: Time of the next accepted request.
+- `lock::ReentrantLock`: Protects `next_ts`.
+"""
+mutable struct _Endpoint
+    name::String
+    path::String
+    method::String
+    token::Union{String,Nothing}
+    interval::Float64
+    next_ts::Float64
+    lock::ReentrantLock
+end
+
+"Registered endpoints by name; every access holds `_LOCK`."
+const _ENDPOINTS = Dict{String,_Endpoint}()
+
+"Lock for every access to `_ENDPOINTS`."
+const _LOCK = ReentrantLock()
+
+"""
+Register endpoint `name`, replacing an earlier registration of the same name (an app reload). Accepted requests fire
+the event `"http_&lt;name&gt;"`.
+
+# Arguments
+- `name::AbstractString`: endpoint name, used in the event name.
+
+# Keywords
+- `path::AbstractString`: request path, with or without a leading slash.
+- `method::AbstractString`: HTTP method, default `"POST"`.
+- `interval::Real`: minimum seconds between accepted requests, default `0`.
+- `token::Union{AbstractString,Nothing}`: when set, must match the `token` query parameter.
+"""
+function add_endpoint!(name::AbstractString; path::AbstractString, method::AbstractString = "POST", interval::Real = 0, token::Union{AbstractString,Nothing} = nothing)
+    p = strip(String(path), '/')
+    isempty(p) &amp;&amp; error("HttpListen endpoint $name requires a non-empty path")
+    interval &gt;= 0 || error("HttpListen endpoint $name interval must not be negative")
+    ep = _Endpoint(String(name), p, uppercase(String(method)), token === nothing ? nothing : String(token), Float64(interval), 0.0, ReentrantLock())
+    lock(_LOCK) do
+        for other in values(_ENDPOINTS)
+            other.name != ep.name &amp;&amp; other.path == ep.path &amp;&amp; other.method == ep.method &amp;&amp;
+                error("HttpListen endpoint $name uses $(ep.method) /$(ep.path), already used by $(other.name)")
+        end
+        _ENDPOINTS[ep.name] = ep
+    end
+    return nothing
+end
+
+"Remove endpoint `name`; unknown names are ignored."
+function delete_endpoint!(name::AbstractString)
+    lock(() -&gt; delete!(_ENDPOINTS, String(name)), _LOCK)
+    return nothing
+end
+
+# =============================================================================
+# REQUEST HANDLING
+# =============================================================================
+
+"Headers of every answer of the server."
+const _JSON_HEADERS = ["Content-Type" =&gt; "application/json"]
+
+"Answer with `status` and the JSON `body`."
+_reply(status::Integer, body::AbstractDict) = HTTP.Response(status, _JSON_HEADERS, JSON3.write(body))
+
+"Answer with `status` and an error `reason`."
+_reply_error(status::Integer, reason::AbstractString) = _reply(status, Dict("status" =&gt; "error", "reason" =&gt; reason))
+
+"Return the payload of a request as a Dict, or `nothing` when the body is empty or not a JSON object or form."
+function _parse_payload(req::HTTP.Request)
+    body = String(req.body)
+    isempty(strip(body)) &amp;&amp; return nothing
+    if occursin("json", lowercase(HTTP.header(req, "Content-Type", "")))
+        try
+            data = JSON3.read(body, Dict{String,Any})
+            return data
+        catch
+            return nothing
+        end
+    end
+    return Dict{String,Any}(k =&gt; v for (k, v) in HTTP.URIs.queryparams(body))
+end
+
+"True and the next allowed time are stored when the endpoint accepts a request at `now`; false while gated."
+function _gate!(ep::_Endpoint, now::Float64)
+    lock(ep.lock) do
+        now &lt; ep.next_ts &amp;&amp; return false
+        ep.next_ts = now + ep.interval
+        return true
+    end
+end
+
+"Route `req` to its endpoint, validate it and fire the endpoint event on the engine bus."
+function _handle(engine::Engine, req::HTTP.Request)
+    uri = HTTP.URI(req.target)
+    path = strip(uri.path, '/')
+    same_path = lock(() -&gt; filter(ep -&gt; ep.path == path, collect(values(_ENDPOINTS))), _LOCK)
+    isempty(same_path) &amp;&amp; return _reply_error(404, "not found")
+    idx = findfirst(ep -&gt; ep.method == req.method, same_path)
+    idx === nothing &amp;&amp; return _reply_error(405, "method not allowed")
+    ep = same_path[idx]
+    if ep.token !== nothing &amp;&amp; get(HTTP.queryparams(uri), "token", nothing) != ep.token
+        @warn "HTTP request rejected: invalid token" endpoint = ep.name
+        return _reply_error(401, "unauthorized")
+    end
+    payload = _parse_payload(req)
+    if payload === nothing
+        @warn "HTTP payload rejected: not a JSON object or form data" endpoint = ep.name
+        return _reply_error(400, "bad payload")
+    end
+    _gate!(ep, time()) || return _reply(200, Dict("status" =&gt; "accepted"))
+    fire_event!(engine, "http_" * ep.name, payload)
+    return _reply(200, Dict("status" =&gt; "accepted"))
+end
+
+# =============================================================================
+# SERVER
+# =============================================================================
+
+"The running server, or `nothing`."
+const SERVER = Ref{Union{HTTP.Server,Nothing}}(nothing)
+
+"True between `start!` and the stop of the server; a restart after `stop!` must not revive the old supervisor."
+const _ACTIVE = Ref(false)
+
+"Generation of the supervisor; a supervisor of an older generation ends."
+const _GEN = Ref(0)
+
+"""
+Start the HTTP server and keep it running: when it cannot bind or stops by itself, bind again with a growing delay. The
+server stops when the engine event bus closes.
+
+# Arguments
+- `engine::Engine`: engine whose event bus receives the endpoint events.
+
+# Keywords
+- `host::AbstractString`: address to listen on.
+- `port::Integer`: port to listen on.
+- `retry::Real`: seconds before the first new attempt, default `5`; the delay doubles per failure.
+- `retry_max::Real`: largest delay in seconds, default `60`.
+- `retry_stable::Real`: seconds the server must run before the delay starts again at `retry`, default `30`.
+
+# Returns
+The server, or `nothing` when the first attempt to bind failed and the retries continue in the background.
+"""
+function start!(engine::Engine; host::AbstractString, port::Integer, retry::Real = 5.0, retry_max::Real = 60.0, retry_stable::Real = 30.0)
+    _ACTIVE[] &amp;&amp; error("HTTP listen server already started")
+    # `host` may be written as a URL (http://0.0.0.0); the server needs the bare address
+    host = replace(strip(String(host)), r"^https?://"i =&gt; "", r"/+$" =&gt; "")
+    isempty(host) &amp;&amp; error("HttpListen requires a non-empty host")
+    backoff = HA_Core.BackoffUtil.Backoff(; initial = retry, max = max(retry_max, retry))
+    _ACTIVE[] = true
+    gen = (_GEN[] += 1)
+    server = _bind(engine, host, Int(port))
+    Threads.@spawn _supervise(engine, host, Int(port), backoff, Float64(retry_stable), gen, server)
+    return server
+end
+
+"Bind the server, or log why not and return `nothing`."
+function _bind(engine::Engine, host::String, port::Int)
+    try
+        server = HTTP.serve!(req -&gt; _handle(engine, req), host, port; verbose = false)
+        SERVER[] = server
+        @info "HTTP listen started" host = host port = port
+        return server
+    catch e
+        @warn "HTTP listen cannot start" host = host port = port exception = e
+        return nothing
+    end
+end
+
+"""
+Watch the server and bind it again with a growing delay until the generation changes or the event bus closes.
+
+# Arguments
+- `engine::Engine`: engine whose event bus keeps the supervisor alive.
+- `host::String`, `port::Int`: address to bind.
+- `backoff`: delay policy between bind attempts.
+- `stable::Float64`: seconds of good service after which the delay starts again.
+- `gen::Int`: generation of this supervisor.
+- `server`: the server that is already running, or `nothing`.
+"""
+function _supervise(engine::Engine, host::String, port::Int, backoff::HA_Core.BackoffUtil.Backoff, stable::Float64, gen::Int, server::Union{HTTP.Server,Nothing})
+    alive() = _GEN[] == gen &amp;&amp; isopen(engine.events)
+    while alive()
+        started = time()
+        server === nothing &amp;&amp; (server = _bind(engine, host, port))
+        if server !== nothing
+            while alive() &amp;&amp; isopen(server)
+                sleep(0.5)
+            end
+            alive() &amp;&amp; @warn "HTTP listen server stopped by itself" host = host port = port
+            SERVER[] === server &amp;&amp; (SERVER[] = nothing)
+            try
+                close(server)
+            catch
+            end
+            server = nothing
+        end
+        alive() || break
+        time() - started &gt;= stable &amp;&amp; HA_Core.BackoffUtil.reset_backoff!(backoff)
+        HA_Core.BackoffUtil.backoff_wait(backoff, alive)
+    end
+    # The engine stopped: release the port and allow a new start.
+    if _GEN[] == gen
+        _GEN[] += 1
+        _ACTIVE[] = false
+    end
+    return nothing
+end
+
+"Close the server and stop the supervisor."
+function stop!(server::HTTP.Server)
+    SERVER[] === server || return nothing
+    SERVER[] = nothing
+    _GEN[] += 1
+    _ACTIVE[] = false
+    close(server)
+    return nothing
+end
+
+"Start the HTTP server from configured integration values."
+function start_integration!(engine, config)
+    haskey(config, "port") || error("Missing required configuration: [integrations.http_listen].port")
+    for key in ("retry", "retry_max", "retry_stable")
+        haskey(config, key) || error("Missing required configuration: [integrations.http_listen].$key")
+    end
+    options = Dict{Symbol,Any}(Symbol(k) =&gt; config[k] for k in ("retry", "retry_max", "retry_stable") if haskey(config, k))
+    start!(engine; host = String(get(config, "host", "0.0.0.0")), port = Int(config["port"]), options...)
+end
+
+HA_Core.register_integration_startup!("http_listen", start_integration!)
+
+end # module HttpListen</code></pre></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+<script>
+hljs.highlightAll();
+const m = location.hash.match(/^#L(\d+)(?:-L(\d+))?$/);
+if (m) {
+  const from = +m[1], to = +(m[2] || m[1]), mark = document.getElementById("mark");
+  mark.style.top = (8 + (from - 1) * 20) + "px";
+  mark.style.height = ((to - from + 1) * 20) + "px";
+  mark.style.display = "block";
+  window.scrollTo(0, Math.max(0, 8 + (from - 1) * 20 - 120));
+}
+</script></body></html>

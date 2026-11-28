@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>base/core/engine.jl — HASSapps_JL</title>
+  <link rel="stylesheet" href="../../../assets/materialdocs.css?v=32af0512">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
+  <meta name="title" content="base/core/engine.jl — HASSapps_JL">
+  <meta property="og:title" content="base/core/engine.jl — HASSapps_JL">
+  <meta property="twitter:title" content="base/core/engine.jl — HASSapps_JL">
+  <meta name="description" content="Documentation for HASSapps_JL.">
+  <meta property="og:description" content="Documentation for HASSapps_JL.">
+  <meta property="twitter:description" content="Documentation for HASSapps_JL.">
+  <link rel="stylesheet" href="../../../assets/custom.css">
+  <script>
+    (function(){
+      document.documentElement.classList.add('no-transition');
+      var t=localStorage.getItem('md-theme');if(t)document.documentElement.setAttribute('data-theme',t);
+      window.addEventListener('load',function(){setTimeout(function(){document.documentElement.classList.remove('no-transition');},50);});
+    })()
+  </script>
+</head>
+<body data-warn-outdated>
+  <header class="md-navbar">
+    <button id="md-hamburger" class="md-icon-btn md-hamburger" aria-label="Toggle navigation" aria-expanded="false"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+    <span class="md-navbar-title">HASSapps_JL</span>
+    <span class="md-navbar-spacer"></span>
+    <button id="md-search-btn" class="md-search-bar" aria-label="Search documentation" aria-expanded="false">
+      <svg class="md-icon md-search-bar-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <span class="md-search-bar-label">Search docs</span>
+      <kbd class="md-search-bar-kbd">Ctrl K</kbd>
+    </button>
+    <div id="md-version" class="md-version" hidden>
+      <button id="md-version-btn" class="md-version-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select documentation version">
+        <span id="md-version-current" class="md-version-current"></span>
+        <svg class="md-icon md-version-caret" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5z"/></svg>
+      </button>
+      <ul id="md-version-menu" class="md-version-menu" role="listbox" hidden></ul>
+    </div>
+    <a class="md-icon-btn md-repo-link" href="https://github.com/DOSprojects/HASSapps_JL" title="View the repository on GitHub" aria-label="View the repository on GitHub" rel="noopener" target="_blank"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0012 .3z"/></svg><span class="md-repo-label">GitHub</span></a>
+    <button id="md-theme-toggle" class="md-icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode"><svg class="md-icon md-icon-light" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg><svg class="md-icon md-icon-dark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
+  </header>
+  <div class="md-layout">
+    <nav class="md-sidebar">
+      <a href="../../../">Home</a>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Functional Description</span>
+        <a href="../../../1_functional_description/system-overview/">System overview</a>
+        <a href="../../../1_functional_description/app-lifecycle/">App lifecycle</a>
+        <a href="../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Development</span>
+        <a href="../../../2_development/dev_setup/">Development setup</a>
+        <a href="../../../2_development/repository-structure/">Repository structure</a>
+        <a href="../../../2_development/local-run/">Local run</a>
+        <a href="../../../2_development/remote-deployment/">Remote deployment</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Configuration</span>
+        <a href="../../../3_install_config/docker-installation/">Docker installation</a>
+        <a href="../../../3_install_config/project-configuration/">Project configuration</a>
+        <a href="../../../3_install_config/secrets/">Secrets</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Use</span>
+        <a href="../../../4_use/examples/">Examples</a>
+      </div>
+      <div class="md-nav-section">
+        <span class="md-nav-section-title">API Reference</span>
+        <a href="../../../5_api_reference/index/">Overview</a>
+        <div class="md-nav-section">
+          <span class="md-nav-section-title">HA_Core</span>
+          <a href="../../../api_files/core/_core/">Module</a>
+          <a href="../../../api_files/core/app_base/">Apps</a>
+          <a href="../../../api_files/core/engine/" class="md-nav-active">Engine</a>
+          <a href="../../../api_files/core/triggers/">Triggers</a>
+          <a href="../../../api_files/core/handle_registry/">Handle registry</a>
+          <a href="../../../api_files/core/lifecycle/">Lifecycle</a>
+          <a href="../../../api_files/core/app_reload/">App reload</a>
+          <a href="../../../api_files/core/app_stats/">App stats</a>
+          <a href="../../../api_files/core/app_health/">App health</a>
+          <a href="../../../api_files/core/callback_watch/">Callback watch</a>
+          <a href="../../../api_files/core/logging/">Logging</a>
+          <a href="../../../api_files/core/project_store/">Project store</a>
+          <a href="../../../api_files/core/integration_registry/">Integration registry</a>
+          <a href="../../../api_files/core/sun_util/">Sun</a>
+          <a href="../../../api_files/core/backoff_util/">Backoff</a>
+          <a href="../../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Procs</span>
+          <a href="../../../api_files/modules/procs/proc_base/">Base</a>
+          <a href="../../../api_files/modules/procs/proc_buffer/">Buffer</a>
+          <a href="../../../api_files/modules/procs/proc_conversion/">Conversion</a>
+          <a href="../../../api_files/modules/procs/proc_regex/">Regex</a>
+          <a href="../../../api_files/modules/procs/proc_stat/">Stat</a>
+          <a href="../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Hass</span>
+          <a href="../../../api_files/integrations/hass/hass/">Module</a>
+          <a href="../../../api_files/integrations/hass/types/">Types</a>
+          <a href="../../../api_files/integrations/hass/connection/">Connection</a>
+          <a href="../../../api_files/integrations/hass/api/">API</a>
+          <a href="../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HassSim</span>
+          <a href="../../../api_files/integrations/hass_sim/hass_sim/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpListen</span>
+          <a href="../../../api_files/integrations/http_listen/http_listen/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpCall</span>
+          <a href="../../../api_files/integrations/http_call/http_call/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modbus</span>
+          <a href="../../../api_files/integrations/modbus/modbus/">Module</a>
+        </div>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Home Assistant Packages</span>
+        <a href="../../../6_hass_packages/hass-packages/">Packages</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Project</span>
+        <a href="../../../7_project/overview/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modules</span>
+          <a href="../../../api_files/project/modules/almanak/almanak/">Almanak</a>
+          <a href="../../../api_files/project/modules/energy/energy/">Energy</a>
+          <a href="../../../api_files/project/modules/energy/solar/">Solar</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Apps</span>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_controller</span>
+            <a href="../../../api_files/project/apps/a_controller/energy_controller/">Energy Controller</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_demo</span>
+            <a href="../../../api_files/project/apps/a_demo/example1/">Example1</a>
+            <a href="../../../api_files/project/apps/a_demo/example2/">Example2</a>
+            <a href="../../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_device</span>
+            <a href="../../../api_files/project/apps/a_device/devices/">Devices</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_http</span>
+            <a href="../../../api_files/project/apps/a_http/openmeteo/">Openmeteo</a>
+            <a href="../../../api_files/project/apps/a_http/pws/">Pws</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_modbus</span>
+            <a href="../../../api_files/project/apps/a_modbus/enovates/">Enovates</a>
+            <a href="../../../api_files/project/apps/a_modbus/solis/">Solis</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_mqtt</span>
+            <a href="../../../api_files/project/apps/a_mqtt/dsmr/">Dsmr</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_nosort</span>
+            <a href="../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
+            <a href="../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
+          </div>
+        </div>
+      </div>
+      <a href="../../../todos/">TODOs</a>
+    </nav>
+    <main class="md-content">
+      <article class="md-article">
+      <div class="md-article-actions"><a class="md-icon-btn md-edit-link" href="https://github.com/DOSprojects/HASSapps_JL/blob/0000000000000000000000000000000000000000/docs/src_final/api_files/core/engine.md" title="View source on GitHub" aria-label="View source on GitHub"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></a></div>
+<h1 id="base/core/engine.jl" class="md-heading"><code class="md-code-inline">base/core/engine.jl</code><a href="#base/core/engine.jl" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<p>Engine runtime and event processing.</p>
+<p>The engine is the hub of the framework: everything that happens is an <code class="md-code-inline">EngineEvent</code> on its bus, and apps and modules react to events through listeners.</p>
+<p>Types:</p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">EngineEvent</code>: message on the bus; <code class="md-code-inline">name</code> selects the listeners and <code class="md-code-inline">data</code> goes to the callback.</p>
+</li>
+<li><p><code class="md-code-inline">Engine</code>: event bus, entity state store, app registry and listener table. Create it with <code class="md-code-inline">Engine()</code>.</p>
+</li>
+<li><p><code class="md-code-inline">_Listener</code>, <code class="md-code-inline">_AppEntry</code>, <code class="md-code-inline">_RunningCallback</code>: listener table row, registered app and queued or running callback.</p>
+</li>
+</ul>
+<p>Functions:</p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">fire_event!</code>: put an event on the bus. Modules such as <code class="md-code-inline">Hass</code> call it for incoming events.</p>
+</li>
+<li><p><code class="md-code-inline">start_engine!</code>: start the file watcher, callback watchdog and supervisor, then process events until the bus closes. It blocks, so run it in a task.</p>
+</li>
+<li><p><code class="md-code-inline">stop_engine!</code>: stop every app and close the bus. The engine cannot be restarted afterwards.</p>
+</li>
+<li><p><code class="md-code-inline">_engine_setting</code>: read a value from the <code class="md-code-inline">[engine]</code> table of the project config.</p>
+</li>
+</ul>
+<div class="md-docstring" id="Main.HA_Core.Engine">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>Main.HA_Core.Engine</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Event bus, state store, app registry and listener table. Create with <code class="md-code-inline">Engine()</code>.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">running::Bool</code>: Engine is currently processing events.</p>
+</li>
+<li><p><code class="md-code-inline">stopping::Bool</code>: <code class="md-code-inline">stop_engine!</code> has begun; new control, restart and auxiliary work is refused.</p>
+</li>
+<li><p><code class="md-code-inline">store::ProjectStore</code>: Paths and parsed configuration shared with apps.</p>
+</li>
+<li><p><code class="md-code-inline">apps::Dict{String,_AppEntry}</code>: Registered applications indexed by app name.</p>
+</li>
+<li><p><code class="md-code-inline">events::Channel{EngineEvent}</code>: Queue containing events waiting to be processed.</p>
+</li>
+<li><p><code class="md-code-inline">listeners::Dict{Int,_Listener}</code>: Active trigger listeners indexed by listener ID.</p>
+</li>
+<li><p><code class="md-code-inline">callbacks::Dict{Int,_RunningCallback}</code>: Callbacks currently running, indexed by ID.</p>
+</li>
+<li><p><code class="md-code-inline">next_id::Int</code>: Next ID assigned to a listener or running callback.</p>
+</li>
+<li><p><code class="md-code-inline">engine_lock::ReentrantLock</code>: Protects shared engine state.</p>
+</li>
+<li><p><code class="md-code-inline">shutdown_lock::ReentrantLock</code>: Serializes shutdown with control and restart operations.</p>
+</li>
+<li><p><code class="md-code-inline">file_watcher::Union{Task,Nothing}</code>: Background task that watches app files for changes.</p>
+</li>
+<li><p><code class="md-code-inline">callback_watch_task::Union{Task,Nothing}</code>: Background task that checks callbacks and watcher tasks.</p>
+</li>
+<li><p><code class="md-code-inline">health_task::Union{Task,Nothing}</code>: Background task that restarts stalled apps and publishes their status.</p>
+</li>
+<li><p><code class="md-code-inline">auxiliary_tasks::Set{Task}</code>: Engine-owned tasks that must finish during shutdown.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/engine.jl.html#L107-L122" target="_blank" rel="noopener">base/core/engine.jl, lines 107-122</a><pre><code class="language-julia">mutable struct Engine &lt;: AbstractEngine
+    running::Bool
+    stopping::Bool
+    store::ProjectStore
+    apps::Dict{String,_AppEntry}
+    events::Channel{EngineEvent}
+    listeners::Dict{Int,_Listener}
+    callbacks::Dict{Int,_RunningCallback}
+    next_id::Int
+    engine_lock::ReentrantLock
+    shutdown_lock::ReentrantLock
+    file_watcher::Union{Task,Nothing}
+    callback_watch_task::Union{Task,Nothing}
+    health_task::Union{Task,Nothing}
+    auxiliary_tasks::Set{Task}
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.EngineEvent">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>Main.HA_Core.EngineEvent</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Message on the engine event bus: <code class="md-code-inline">name</code> selects listeners, <code class="md-code-inline">data</code> is passed to the callback.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">name::String</code>: Event name matched by listeners.</p>
+</li>
+<li><p><code class="md-code-inline">data::Dict{String,Any}</code>: Payload passed to the callback.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/engine.jl.html#L29-L32" target="_blank" rel="noopener">base/core/engine.jl, lines 29-32</a><pre><code class="language-julia">struct EngineEvent
+    name::String
+    data::Dict{String,Any}
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core._AppEntry">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>Main.HA_Core._AppEntry</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Application registration data, including its source file and current runtime instance.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">type::Type</code>: App type.</p>
+</li>
+<li><p><code class="md-code-inline">config::AppConfig</code>: Static app configuration.</p>
+</li>
+<li><p><code class="md-code-inline">file::String</code>: Source file; empty for apps without a file.</p>
+</li>
+<li><p><code class="md-code-inline">mtime::Float64</code>: Modification time seen by the file watcher.</p>
+</li>
+<li><p><code class="md-code-inline">app::Union{AbstractApp,Nothing}</code>: Running instance; <code class="md-code-inline">nothing</code> when stopped.</p>
+</li>
+<li><p><code class="md-code-inline">ctx::Union{AppContext,Nothing}</code>: Context of the running instance.</p>
+</li>
+<li><p><code class="md-code-inline">stats::AppStats</code>: Health data that survives restarts.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/engine.jl.html#L62-L70" target="_blank" rel="noopener">base/core/engine.jl, lines 62-70</a><pre><code class="language-julia">mutable struct _AppEntry
+    type::Type
+    config::AppConfig
+    file::String
+    mtime::Float64
+    app::Union{AbstractApp,Nothing}
+    ctx::Union{AppContext,Nothing}
+    stats::AppStats
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core._Listener">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>Main.HA_Core._Listener</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Registered callback that belongs to an app and reacts to a specific trigger.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">id::Int</code>: Key in <code class="md-code-inline">Engine.listeners</code>.</p>
+</li>
+<li><p><code class="md-code-inline">trig::AbstractTrigger</code>: Trigger that selects events.</p>
+</li>
+<li><p><code class="md-code-inline">app::AbstractApp</code>: Owning app.</p>
+</li>
+<li><p><code class="md-code-inline">cb::Function</code>: Callback to run.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/engine.jl.html#L43-L48" target="_blank" rel="noopener">base/core/engine.jl, lines 43-48</a><pre><code class="language-julia">struct _Listener
+    id::Int
+    trig::AbstractTrigger
+    app::AbstractApp
+    cb::Function
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core._RunningCallback">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>Main.HA_Core._RunningCallback</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Callback that is queued or running, tracked by the watchdog.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app::String</code>: App name.</p>
+</li>
+<li><p><code class="md-code-inline">started::Float64</code>: Start time in seconds.</p>
+</li>
+<li><p><code class="md-code-inline">task::Task</code>: Task running the callback.</p>
+</li>
+<li><p><code class="md-code-inline">warned::Bool</code>: Slow-callback warning already logged.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/engine.jl.html#L81-L86" target="_blank" rel="noopener">base/core/engine.jl, lines 81-86</a><pre><code class="language-julia">mutable struct _RunningCallback
+    app::String
+    started::Float64
+    task::Task
+    warned::Bool
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core._engine_setting-Tuple{Engine, String, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core._engine_setting</code><span class="md-kind">function</span><span class="md-docstring-sig">_engine_setting(engine::Engine, key::String, default)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return a value from the <code class="md-code-inline">[engine]</code> config table, or <code class="md-code-inline">default</code> when unset.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/engine.jl.html#L142-L143" target="_blank" rel="noopener">base/core/engine.jl, lines 142-143</a><pre><code class="language-julia">_engine_setting(engine::Engine, key::String, default) =
+    get(get(engine.store.config, "engine", Dict{String,Any}()), key, default)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core._spawn_auxiliary!-Tuple{Engine, Function}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core._spawn_auxiliary!</code><span class="md-kind">function</span><span class="md-docstring-sig">_spawn_auxiliary!(engine::Engine, f::Function)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Run <code class="md-code-inline">f</code> as a task that <code class="md-code-inline">stop_engine!</code> waits for. Nothing starts once the engine is stopping.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">engine::Engine</code>: engine that owns the task.</p>
+</li>
+<li><p><code class="md-code-inline">f::Function</code>: work of the task.</p>
+</li>
+</ul>
+<p><strong>Returns</strong></p>
+<p>The task, or <code class="md-code-inline">nothing</code> when the engine is stopping.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/engine.jl.html#L155-L170" target="_blank" rel="noopener">base/core/engine.jl, lines 155-170</a><pre><code class="language-julia">function _spawn_auxiliary!(engine::Engine, f::Function)
+    lock(engine.shutdown_lock) do
+        engine.stopping &amp;&amp; return nothing
+        task = Threads.@spawn try
+            f()
+        finally
+            lock(engine.engine_lock) do
+                delete!(engine.auxiliary_tasks, current_task())
+            end
+        end
+        lock(engine.engine_lock) do
+            push!(engine.auxiliary_tasks, task)
+        end
+        return task
+    end
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.fire_event!">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.fire_event!</code><span class="md-kind">function</span><span class="md-docstring-sig">fire_event!(engine::Engine, name::String, data::Dict{String, Any} = Dict{String, Any}())</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Put an event on the bus. Listeners with a matching <code class="md-code-inline">TrigEvent</code> run their callbacks.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">engine::Engine</code>: engine that owns the bus.</p>
+</li>
+<li><p><code class="md-code-inline">name::String</code>: event name.</p>
+</li>
+<li><p><code class="md-code-inline">data::Dict{String,Any}</code>: payload passed to the callbacks.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/engine.jl.html#L184-L185" target="_blank" rel="noopener">base/core/engine.jl, lines 184-185</a><pre><code class="language-julia">fire_event!(engine::Engine, name::String, data::Dict{String,Any} = Dict{String,Any}()) =
+    put!(engine.events, EngineEvent(name, data))</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.start_engine!-Tuple{Engine}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.start_engine!</code><span class="md-kind">function</span><span class="md-docstring-sig">start_engine!(engine::Engine)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Start the file watcher and process events. Blocks until <code class="md-code-inline">stop_engine!</code>; run it in a task to keep the REPL free.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">engine::Engine</code>: engine to run.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/engine.jl.html#L197-L211" target="_blank" rel="noopener">base/core/engine.jl, lines 197-211</a><pre><code class="language-julia">function start_engine!(engine::Engine)
+    engine.running = true
+    engine.file_watcher =        Threads.@spawn _watch_files(engine)
+    engine.callback_watch_task = Threads.@spawn _callback_watch_loop(engine)
+    engine.health_task =         Threads.@spawn _health_loop(engine)
+    @info "Engine running"
+    for ev in engine.events
+        ev.name == "app_control" &amp;&amp; _spawn_auxiliary!(engine, () -&gt; _control_app!(engine, ev.data))
+        listeners = lock(() -&gt; collect(values(engine.listeners)), engine.engine_lock)
+        for l in listeners
+            _matches(l.trig, ev) &amp;&amp; _dispatch(l.app, l.cb, ev.data)
+        end
+    end
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.stop_engine!-Tuple{Engine}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.stop_engine!</code><span class="md-kind">function</span><span class="md-docstring-sig">stop_engine!(engine::Engine)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Wait for the background loops to end, stop all apps and close the event bus. The engine cannot be restarted afterwards.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">engine::Engine</code>: engine to stop.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/engine.jl.html#L219-L245" target="_blank" rel="noopener">base/core/engine.jl, lines 219-245</a><pre><code class="language-julia">function stop_engine!(engine::Engine)
+    lock(engine.shutdown_lock) do
+        engine.stopping = true
+        engine.running = false
+    end
+    # The loops must end first so none of them restarts an app that is being stopped.
+    limit = _engine_setting(engine, "engine_stop_seconds", 10)
+    for task in (engine.file_watcher, engine.callback_watch_task, engine.health_task)
+        task === nothing &amp;&amp; continue
+        timedwait(() -&gt; istaskdone(task), limit) == :timed_out &amp;&amp;
+            @warn "Engine background task did not stop within $(limit)s"
+    end
+    for task in lock(() -&gt; collect(engine.auxiliary_tasks), engine.engine_lock)
+        timedwait(() -&gt; istaskdone(task), limit) == :timed_out &amp;&amp;
+            @warn "Engine auxiliary task did not stop within $(limit)s"
+    end
+    for name in collect(keys(engine.apps))
+        try
+            stop_app!(engine, name)
+        catch e
+            @error "Stopping app $name failed" exception=(e, catch_backtrace())
+        end
+    end
+    @info "Engine shutdown"
+    close(engine.events)
+    return nothing
+end</code></pre></div>
+</div>
+      </article>
+      <footer class="md-footer">
+<p>Built with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and <a href="https://github.com/mthelm85/MaterialDocs.jl">MaterialDocs.jl</a>.</p>
+      </footer>
+    </main>
+    <aside class="md-toc">
+      <div class="md-toc-inner">
+        <p class="md-toc-title">On this page</p>
+      </div>
+    </aside>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia-repl.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script src="../../../siteinfo.js"></script>
+  <script src="../../../../versions.js"></script>
+  <script src="../../../assets/materialdocs.js?v=32af0512"></script>
+</body>
+</html>

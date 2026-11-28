@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>base/integrations/modbus/modbus.jl — HASSapps_JL</title>
+  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=700f2fa4">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
+  <meta name="title" content="base/integrations/modbus/modbus.jl — HASSapps_JL">
+  <meta property="og:title" content="base/integrations/modbus/modbus.jl — HASSapps_JL">
+  <meta property="twitter:title" content="base/integrations/modbus/modbus.jl — HASSapps_JL">
+  <meta name="description" content="Documentation for HASSapps_JL.">
+  <meta property="og:description" content="Documentation for HASSapps_JL.">
+  <meta property="twitter:description" content="Documentation for HASSapps_JL.">
+  <link rel="stylesheet" href="../../../../assets/custom.css">
+  <script>
+    (function(){
+      document.documentElement.classList.add('no-transition');
+      var t=localStorage.getItem('md-theme');if(t)document.documentElement.setAttribute('data-theme',t);
+      window.addEventListener('load',function(){setTimeout(function(){document.documentElement.classList.remove('no-transition');},50);});
+    })()
+  </script>
+</head>
+<body data-warn-outdated>
+  <header class="md-navbar">
+    <button id="md-hamburger" class="md-icon-btn md-hamburger" aria-label="Toggle navigation" aria-expanded="false"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+    <span class="md-navbar-title">HASSapps_JL</span>
+    <span class="md-navbar-spacer"></span>
+    <button id="md-search-btn" class="md-search-bar" aria-label="Search documentation" aria-expanded="false">
+      <svg class="md-icon md-search-bar-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <span class="md-search-bar-label">Search docs</span>
+      <kbd class="md-search-bar-kbd">Ctrl K</kbd>
+    </button>
+    <div id="md-version" class="md-version" hidden>
+      <button id="md-version-btn" class="md-version-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select documentation version">
+        <span id="md-version-current" class="md-version-current"></span>
+        <svg class="md-icon md-version-caret" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5z"/></svg>
+      </button>
+      <ul id="md-version-menu" class="md-version-menu" role="listbox" hidden></ul>
+    </div>
+    <a class="md-icon-btn md-repo-link" href="https://github.com/DOSprojects/HASSapps_JL" title="View the repository on GitHub" aria-label="View the repository on GitHub" rel="noopener" target="_blank"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0012 .3z"/></svg><span class="md-repo-label">GitHub</span></a>
+    <button id="md-theme-toggle" class="md-icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode"><svg class="md-icon md-icon-light" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg><svg class="md-icon md-icon-dark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
+  </header>
+  <div class="md-layout">
+    <nav class="md-sidebar">
+      <a href="../../../../">Home</a>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Functional Description</span>
+        <a href="../../../../1_functional_description/system-overview/">System overview</a>
+        <a href="../../../../1_functional_description/app-lifecycle/">App lifecycle</a>
+        <a href="../../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Development</span>
+        <a href="../../../../2_development/dev_setup/">Development setup</a>
+        <a href="../../../../2_development/repository-structure/">Repository structure</a>
+        <a href="../../../../2_development/local-run/">Local run</a>
+        <a href="../../../../2_development/remote-deployment/">Remote deployment</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Configuration</span>
+        <a href="../../../../3_install_config/docker-installation/">Docker installation</a>
+        <a href="../../../../3_install_config/project-configuration/">Project configuration</a>
+        <a href="../../../../3_install_config/secrets/">Secrets</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Use</span>
+        <a href="../../../../4_use/examples/">Examples</a>
+      </div>
+      <div class="md-nav-section">
+        <span class="md-nav-section-title">API Reference</span>
+        <a href="../../../../5_api_reference/index/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HA_Core</span>
+          <a href="../../../../api_files/core/_core/">Module</a>
+          <a href="../../../../api_files/core/app_base/">Apps</a>
+          <a href="../../../../api_files/core/engine/">Engine</a>
+          <a href="../../../../api_files/core/triggers/">Triggers</a>
+          <a href="../../../../api_files/core/handle_registry/">Handle registry</a>
+          <a href="../../../../api_files/core/lifecycle/">Lifecycle</a>
+          <a href="../../../../api_files/core/app_reload/">App reload</a>
+          <a href="../../../../api_files/core/app_stats/">App stats</a>
+          <a href="../../../../api_files/core/app_health/">App health</a>
+          <a href="../../../../api_files/core/callback_watch/">Callback watch</a>
+          <a href="../../../../api_files/core/logging/">Logging</a>
+          <a href="../../../../api_files/core/project_store/">Project store</a>
+          <a href="../../../../api_files/core/integration_registry/">Integration registry</a>
+          <a href="../../../../api_files/core/sun_util/">Sun</a>
+          <a href="../../../../api_files/core/backoff_util/">Backoff</a>
+          <a href="../../../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Procs</span>
+          <a href="../../../../api_files/modules/procs/proc_base/">Base</a>
+          <a href="../../../../api_files/modules/procs/proc_buffer/">Buffer</a>
+          <a href="../../../../api_files/modules/procs/proc_conversion/">Conversion</a>
+          <a href="../../../../api_files/modules/procs/proc_regex/">Regex</a>
+          <a href="../../../../api_files/modules/procs/proc_stat/">Stat</a>
+          <a href="../../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Hass</span>
+          <a href="../../../../api_files/integrations/hass/hass/">Module</a>
+          <a href="../../../../api_files/integrations/hass/types/">Types</a>
+          <a href="../../../../api_files/integrations/hass/connection/">Connection</a>
+          <a href="../../../../api_files/integrations/hass/api/">API</a>
+          <a href="../../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HassSim</span>
+          <a href="../../../../api_files/integrations/hass_sim/hass_sim/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpListen</span>
+          <a href="../../../../api_files/integrations/http_listen/http_listen/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpCall</span>
+          <a href="../../../../api_files/integrations/http_call/http_call/">Module</a>
+        </div>
+        <div class="md-nav-section">
+          <span class="md-nav-section-title">Modbus</span>
+          <a href="../../../../api_files/integrations/modbus/modbus/" class="md-nav-active">Module</a>
+        </div>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Home Assistant Packages</span>
+        <a href="../../../../6_hass_packages/hass-packages/">Packages</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Project</span>
+        <a href="../../../../7_project/overview/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modules</span>
+          <a href="../../../../api_files/project/modules/almanak/almanak/">Almanak</a>
+          <a href="../../../../api_files/project/modules/energy/energy/">Energy</a>
+          <a href="../../../../api_files/project/modules/energy/solar/">Solar</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Apps</span>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_controller</span>
+            <a href="../../../../api_files/project/apps/a_controller/energy_controller/">Energy Controller</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_demo</span>
+            <a href="../../../../api_files/project/apps/a_demo/example1/">Example1</a>
+            <a href="../../../../api_files/project/apps/a_demo/example2/">Example2</a>
+            <a href="../../../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_device</span>
+            <a href="../../../../api_files/project/apps/a_device/devices/">Devices</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_http</span>
+            <a href="../../../../api_files/project/apps/a_http/openmeteo/">Openmeteo</a>
+            <a href="../../../../api_files/project/apps/a_http/pws/">Pws</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_modbus</span>
+            <a href="../../../../api_files/project/apps/a_modbus/enovates/">Enovates</a>
+            <a href="../../../../api_files/project/apps/a_modbus/solis/">Solis</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_mqtt</span>
+            <a href="../../../../api_files/project/apps/a_mqtt/dsmr/">Dsmr</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_nosort</span>
+            <a href="../../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
+            <a href="../../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../todos/">TODOs</a>
+    </nav>
+    <main class="md-content">
+      <article class="md-article">
+      <div class="md-article-actions"><a class="md-icon-btn md-edit-link" href="https://github.com/DOSprojects/HASSapps_JL/blob/0000000000000000000000000000000000000000/docs/src_final/api_files/integrations/modbus/modbus.md" title="View source on GitHub" aria-label="View source on GitHub"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></a></div>
+<h1 id="base/integrations/modbus/modbus.jl" class="md-heading"><code class="md-code-inline">base/integrations/modbus/modbus.jl</code><a href="#base/integrations/modbus/modbus.jl" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<p>Modbus TCP client for apps, as plain functions and as pipeline input.</p>
+<p>Self-contained apart from <code class="md-code-inline">Procs</code>: it needs no engine and keeps no module state, so it is load-only and has no startup hook. An app owns one <code class="md-code-inline">Connection</code> per device: it creates the connection in <code class="md-code-inline">initialize!</code> and calls <code class="md-code-inline">close!</code> in <code class="md-code-inline">terminate!</code>. The connection opens its socket when it is first used, so an unreachable device never blocks the start.</p>
+<p>A request that fails closes the socket and is tried again on a new connection, up to <code class="md-code-inline">retries</code> extra times, <code class="md-code-inline">retry_delay</code> seconds apart. When <code class="md-code-inline">fail_after</code> rounds in a row failed on all attempts, the link counts as down: the connection waits <code class="md-code-inline">retry</code> seconds before it tries again, and until then every request fails at once. Every further failed round doubles that wait up to <code class="md-code-inline">retry_max</code>. The wait starts again at <code class="md-code-inline">retry</code> after the link has worked for <code class="md-code-inline">retry_stable</code> seconds (<code class="md-code-inline">0</code> = after one successful request). A failed round before the link is down only fails its own request, so one bad answer of the device does not stop the other polls. An answer with another transaction identifier, such as a late answer of an earlier request, is skipped. <code class="md-code-inline">poll_buffer</code> packs the registers of a read as big-endian bytes, ready for the byte steps of <code class="md-code-inline">Procs</code> (<code class="md-code-inline">read_sint16</code>, <code class="md-code-inline">read_uint32_scale</code>, <code class="md-code-inline">move_buffer_pos</code>, ...). Writes go through a queue, so a write that fails is tried again at the next <code class="md-code-inline">process_writes!</code> and is dropped after <code class="md-code-inline">retries</code> failed attempts.</p>
+<p>Keep <code class="md-code-inline">timeout * (retries + 1)</code> short enough for a poll: a request can wait that long.</p>
+<h1 id="Usage" class="md-heading">Usage<a href="#Usage" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<div class="md-code-block">
+<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
+<pre><code class="language-julia">conn = Modbus.Connection(&quot;192.168.0.145&quot;, 502; device_id = 1)
+state = ProcBase.ProcState(Modbus.poll_buffer(conn, 3, 200, 216))        # registers 200..216, function code 3
+Modbus.write_registers(conn, 400, 16000; force = true)               # write one holding register
+Modbus.status(conn)                                                   # (; status, n_retries, n_reconnect)
+Modbus.close!(conn)</code></pre>
+</div>
+<h1 id="Types" class="md-heading">Types<a href="#Types" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">ModbusError</code>: exception for a failed request, a refused request or an invalid answer.</p>
+</li>
+<li><p><code class="md-code-inline">Connection</code>: connection settings, socket, counters and write queue of one device.</p>
+</li>
+</ul>
+<h1 id="Functions" class="md-heading">Functions<a href="#Functions" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">read_registers</code>: read a register range as a <code class="md-code-inline">Vector{UInt16}</code>. <code class="md-code-inline">poll_buffer</code>: the same as big-endian bytes, failing with a <code class="md-code-inline">Procs</code> stop.</p>
+</li>
+<li><p><code class="md-code-inline">write_registers</code>: queue a write of one value (function code 6) or a vector (function code 16). <code class="md-code-inline">process_writes!</code>: send the queue.</p>
+</li>
+<li><p><code class="md-code-inline">encode_value</code>: convert values to register words. <code class="md-code-inline">status</code>: counters for the monitor sensors. <code class="md-code-inline">close!</code>: close the socket.</p>
+</li>
+<li><p><code class="md-code-inline">_request</code>, <code class="md-code-inline">_exchange</code>, <code class="md-code-inline">_attempt</code>, <code class="md-code-inline">_open!</code>, <code class="md-code-inline">_drop!</code>: internal transport helpers.</p>
+</li>
+</ul>
+<div class="md-docstring" id="Modbus">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-module"><code>Modbus</code><span class="md-kind">module</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Modbus TCP client for apps, as plain functions and as pipeline input.</p>
+<p>Self-contained apart from <code class="md-code-inline">Procs</code>: it needs no engine and keeps no module state, so it is load-only and has no startup hook. An app owns one <a href="../../../../api_files/integrations/modbus/modbus/#Main.Modbus.Connection"><code class="md-code-inline">Connection</code></a> per device: it creates the connection in <code class="md-code-inline">initialize!</code> and calls <code class="md-code-inline">close!</code> in <code class="md-code-inline">terminate!</code>. The connection opens its socket when it is first used, so an unreachable device never blocks the start.</p>
+<p>A request that fails closes the socket and is tried again on a new connection, up to <code class="md-code-inline">retries</code> extra times, <code class="md-code-inline">retry_delay</code> seconds apart. When <code class="md-code-inline">fail_after</code> rounds in a row failed on all attempts, the link counts as down: the connection waits <code class="md-code-inline">retry</code> seconds before it tries again, and until then every request fails at once. Every further failed round doubles that wait up to <code class="md-code-inline">retry_max</code>. The wait starts again at <code class="md-code-inline">retry</code> after the link has worked for <code class="md-code-inline">retry_stable</code> seconds (<code class="md-code-inline">0</code> = after one successful request). A failed round before the link is down only fails its own request, so one bad answer of the device does not stop the other polls. An answer with another transaction identifier, such as a late answer of an earlier request, is skipped. <code class="md-code-inline">poll_buffer</code> packs the registers of a read as big-endian bytes, ready for the byte steps of <code class="md-code-inline">Procs</code> (<code class="md-code-inline">read_sint16</code>, <code class="md-code-inline">read_uint32_scale</code>, <code class="md-code-inline">move_buffer_pos</code>, ...). Writes go through a queue, so a write that fails is tried again at the next <a href="../../../../api_files/integrations/modbus/modbus/#Main.Modbus.process_writes!-Tuple{Main.Modbus.Connection}"><code class="md-code-inline">process_writes!</code></a> and is dropped after <code class="md-code-inline">retries</code> failed attempts.</p>
+<p>Keep <code class="md-code-inline">timeout * (retries + 1)</code> short enough for a poll: a request can wait that long.</p>
+<p><strong>Usage</strong></p>
+<div class="md-code-block">
+<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
+<pre><code class="language-julia">conn = Modbus.Connection(&quot;192.168.0.145&quot;, 502; device_id = 1)
+state = ProcBase.ProcState(Modbus.poll_buffer(conn, 3, 200, 216))        # registers 200..216, function code 3
+Modbus.write_registers(conn, 400, 16000; force = true)               # write one holding register
+Modbus.status(conn)                                                   # (; status, n_retries, n_reconnect)
+Modbus.close!(conn)</code></pre>
+</div>
+<p><strong>Types</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">ModbusError</code>: exception for a failed request, a refused request or an invalid answer.</p>
+</li>
+<li><p><code class="md-code-inline">Connection</code>: connection settings, socket, counters and write queue of one device.</p>
+</li>
+</ul>
+<p><strong>Functions</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">read_registers</code>: read a register range as a <code class="md-code-inline">Vector{UInt16}</code>. <code class="md-code-inline">poll_buffer</code>: the same as big-endian bytes, failing with a <code class="md-code-inline">Procs</code> stop.</p>
+</li>
+<li><p><code class="md-code-inline">write_registers</code>: queue a write of one value (function code 6) or a vector (function code 16). <code class="md-code-inline">process_writes!</code>: send the queue.</p>
+</li>
+<li><p><code class="md-code-inline">encode_value</code>: convert values to register words. <code class="md-code-inline">status</code>: counters for the monitor sensors. <code class="md-code-inline">close!</code>: close the socket.</p>
+</li>
+<li><p><code class="md-code-inline">_request</code>, <code class="md-code-inline">_exchange</code>, <code class="md-code-inline">_attempt</code>, <code class="md-code-inline">_open!</code>, <code class="md-code-inline">_drop!</code>: internal transport helpers.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L40-L429" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 40-429</a><pre><code class="language-julia">module Modbus
+
+using Sockets
+
+import ..ProcBase, ..ProcConversion, ..ProcTolerance, ..ProcRegex, ..ProcBuffer
+import ..HA_Core
+export ModbusError, Connection, write_coil
+
+# =============================================================================
+# CONNECTION
+# =============================================================================
+
+"Exception for a failed Modbus request, an exception answer of the device or an invalid answer."
+struct ModbusError &lt;: Exception
+    msg::String
+end
+Base.showerror(io::IO, e::ModbusError) = print(io, "ModbusError: ", e.msg)
+
+"""
+One queued write.
+
+# Fields
+- `addr::Int`: first register address.
+- `value::Union{Int,Vector{UInt16}}`: single register value (function code 6) or register words (function code 16).
+- `tries::Int`: failed attempts so far.
+"""
+mutable struct _Write
+    addr::Int
+    value::Union{Int,Vector{UInt16}}
+    tries::Int
+end
+
+"""
+Connection to one Modbus TCP device. The socket is opened on first use and closed again after a failed request.
+
+# Fields
+- `host::String`: host name or IP address of the device.
+- `port::Int`: TCP port.
+- `device_id::Int`: unit identifier of the device.
+- `timeout::Float64`: seconds to wait for a connect or an answer.
+- `retries::Int`: extra attempts after a failed request, also the number of attempts of a queued write.
+- `retry::Float64`: seconds to wait when the link is down; doubles per further failed round (see `backoff`).
+- `retry_stable::Float64`: seconds the link must work before the wait starts again at `retry`.
+- `backoff::HA_Core.BackoffUtil.Backoff`: wait policy between failed rounds, from `retry` up to `retry_max`.
+- `retry_delay::Float64`: seconds to wait between the attempts of one request.
+- `fail_after::Int`: consecutive failed rounds before the link counts as down.
+- `reconnect_each_request::Bool`: close a successful socket so the next request opens a fresh connection.
+- `sock::Union{TCPSocket,Nothing}`: open socket or `nothing`.
+- `tid::UInt16`: transaction identifier of the last request.
+- `retry_at::Float64`: time before which requests fail at once.
+- `n_retries::Int`: failed attempts since the start.
+- `n_reconnect::Int`: rounds that failed on all attempts since the start.
+- `fails::Int`: consecutive failed rounds.
+- `up_since::Float64`: time of the first successful request after the link was down; 0 = not set.
+- `queue::Vector{_Write}`: writes that wait for [`process_writes!`](@ref).
+- `lock::ReentrantLock`: serialises the requests and protects all fields above.
+"""
+mutable struct Connection
+    host::String
+    port::Int
+    device_id::Int
+    timeout::Float64
+    retries::Int
+    retry::Float64
+    retry_stable::Float64
+    backoff::HA_Core.BackoffUtil.Backoff
+    retry_delay::Float64
+    fail_after::Int
+    reconnect_each_request::Bool
+    sock::Union{TCPSocket,Nothing}
+    tid::UInt16
+    retry_at::Float64
+    n_retries::Int
+    n_reconnect::Int
+    fails::Int
+    up_since::Float64
+    queue::Vector{_Write}
+    lock::ReentrantLock
+end
+
+"""
+Create the connection to a device; nothing is sent before the first request.
+
+# Arguments
+- `host::AbstractString`: host name or IP address.
+- `port::Integer`: TCP port, default `502`.
+
+# Keywords
+- `device_id::Integer`: unit identifier, default `1`.
+- `timeout::Real`: seconds to wait for a connect or an answer, default `2`.
+- `retries::Integer`: extra attempts after a failed request, default `2`.
+- `retry::Real`: seconds to wait when the link is down, default `10`; doubles per further failed round.
+- `retry_max::Real`: largest wait in seconds, default `120` (at least `retry`).
+- `retry_stable::Real`: seconds the link must work before the wait starts again at `retry`, default `0`.
+- `retry_delay::Real`: seconds between the attempts of one request, default `0`.
+- `fail_after::Integer`: consecutive failed rounds before the link counts as down, default `1`.
+- `reconnect_each_request::Bool`: open a fresh connection per request and never wait, default `false`.
+"""
+function Connection(host::AbstractString, port::Integer = 502; device_id::Integer = 1, timeout::Real = 2, retries::Integer = 2, retry::Real = 10, retry_max::Real = 120, retry_stable::Real = 0, retry_delay::Real = 0, fail_after::Integer = 1, reconnect_each_request::Bool = false)
+    isempty(host) &amp;&amp; throw(ArgumentError("Modbus needs a host"))
+    0 &lt; port &lt; 65536 || throw(ArgumentError("Modbus port $port is invalid"))
+    retry_delay &gt;= 0 || throw(ArgumentError("Modbus retry_delay must not be negative"))
+    retry_stable &gt;= 0 || throw(ArgumentError("Modbus retry_stable must not be negative"))
+    fail_after &gt;= 1 || throw(ArgumentError("Modbus fail_after must be at least 1"))
+    return Connection(String(host), Int(port), Int(device_id), Float64(timeout), Int(retries), Float64(retry), Float64(retry_stable), HA_Core.BackoffUtil.Backoff(; initial = retry, max = max(retry_max, retry), jitter = 0), Float64(retry_delay), Int(fail_after), reconnect_each_request, nothing, 0x0000, 0.0, 0, 0, 0, 0.0, _Write[], ReentrantLock())
+end
+
+# =============================================================================
+# TRANSPORT
+# =============================================================================
+
+"Close the socket without waiting; the caller holds the lock."
+function _drop!(c::Connection)
+    sock = c.sock
+    c.sock = nothing
+    sock === nothing || close(sock)
+    return nothing
+end
+
+"Close the socket of the connection."
+function close!(c::Connection)
+    lock(c.lock) do
+        _drop!(c)
+    end
+    return nothing
+end
+
+"Open the socket when it is closed; the connect fails after `timeout` seconds."
+function _open!(c::Connection)
+    c.sock === nothing || return nothing
+    sock = TCPSocket()
+    timer = Timer(_ -&gt; close(sock), c.timeout)
+    try
+        Sockets.connect!(sock, getaddrinfo(c.host), c.port)
+        Sockets.wait_connected(sock)
+    catch e
+        close(sock)
+        throw(ModbusError("cannot connect to $(c.host):$(c.port): $(e isa Exception ? sprint(showerror, e) : e)"))
+    finally
+        close(timer)
+    end
+    c.sock = sock
+    return nothing
+end
+
+"Send one PDU and return the PDU of the answer; a read that takes longer than `timeout` seconds closes the socket and fails. Frames with another transaction identifier are skipped."
+function _exchange(c::Connection, pdu::Vector{UInt8})
+    sock = c.sock::TCPSocket
+    c.tid += 0x0001
+    req = UInt8[c.tid &gt;&gt; 8, c.tid &amp; 0xff, 0, 0, 0, length(pdu) + 1, c.device_id, pdu...]
+    timer = Timer(_ -&gt; close(sock), c.timeout)
+    try
+        write(sock, req)
+        while true
+            head = read(sock, 7)
+            length(head) == 7 || throw(ModbusError("connection closed by the device"))
+            n = Int(head[5]) &lt;&lt; 8 | head[6]
+            n &gt;= 2 || throw(ModbusError("answer too short"))
+            body = read(sock, n - 1)
+            length(body) == n - 1 || throw(ModbusError("connection closed by the device"))
+            (UInt16(head[1]) &lt;&lt; 8 | head[2]) == c.tid &amp;&amp; return body
+        end
+    catch e
+        e isa ModbusError &amp;&amp; rethrow()
+        throw(ModbusError("no answer: $(sprint(showerror, e))"))
+    finally
+        close(timer)
+    end
+end
+
+"One attempt: open when needed, exchange and check the exception answer and the function code; returns the answer body."
+function _attempt(c::Connection, pdu::Vector{UInt8})
+    _open!(c)
+    body = _exchange(c, pdu)
+    if body[1] == pdu[1] | 0x80
+        throw(ModbusError("device answered exception code $(length(body) &gt; 1 ? body[2] : 0) to function $(pdu[1])"))
+    end
+    body[1] == pdu[1] || throw(ModbusError("unexpected function code $(body[1]) in the answer"))
+    return body
+end
+
+"""
+Send one request with `retries` extra attempts, `retry_delay` apart; every failed attempt closes the socket and counts as a retry.
+A round that fails on all attempts counts as one failure; from `fail_after` failures in a row the link counts as down and the
+connection waits, doubling per failed round up to `retry_max`, and requests fail at once meanwhile.
+
+# Arguments
+- `c::Connection`: the connection.
+- `pdu::Vector{UInt8}`: request without the Modbus header.
+
+# Returns
+The answer body.
+"""
+function _request(c::Connection, pdu::Vector{UInt8})
+    lock(c.lock) do
+        now = time()
+        now &lt; c.retry_at &amp;&amp; throw(ModbusError("waiting $(round(c.retry_at - now; digits = 1)) s before the next connection attempt"))
+        last = nothing
+        for attempt in 0:c.retries
+            try
+                body = _attempt(c, pdu)
+                c.fails = 0
+                if c.backoff.failures &gt; 0
+                    t = time()
+                    c.up_since == 0 &amp;&amp; (c.up_since = t)
+                    if t - c.up_since &gt;= c.retry_stable
+                        HA_Core.BackoffUtil.reset_backoff!(c.backoff)
+                        c.up_since = 0.0
+                    end
+                end
+                c.reconnect_each_request &amp;&amp; _drop!(c)
+                return body
+            catch e
+                e isa ModbusError || rethrow()
+                last = e
+                c.n_retries += 1
+                _drop!(c)
+                attempt &lt; c.retries &amp;&amp; c.retry_delay &gt; 0 &amp;&amp; sleep(c.retry_delay)
+            end
+        end
+        c.n_reconnect += 1
+        if c.reconnect_each_request
+            c.retry_at = 0.0
+            throw(last)
+        end
+        c.fails += 1
+        c.up_since = 0.0
+        c.fails &gt;= c.fail_after &amp;&amp; (c.retry_at = time() + HA_Core.BackoffUtil.next_delay!(c.backoff))
+        throw(last)
+    end
+end
+
+# =============================================================================
+# READ AND WRITE
+# =============================================================================
+
+"""
+Read the registers `first` to `last` (both included) of the device.
+
+# Arguments
+- `c::Connection`: connection to the device.
+- `fc::Integer`: function code, `3` holding registers or `4` input registers.
+- `first::Integer`, `last::Integer`: first and last register address.
+
+# Returns
+- `Vector{UInt16}`: the register values.
+"""
+function read_registers(c::Connection, fc::Integer, first::Integer, last::Integer)
+    fc in (3, 4) || throw(ModbusError("invalid function code $fc"))
+    count = last - first + 1
+    1 &lt;= count &lt;= 125 || throw(ModbusError("invalid register range $first..$last"))
+    0 &lt;= first &lt;= 0xffff || throw(ModbusError("invalid register address $first"))
+    body = _request(c, UInt8[fc, first &gt;&gt; 8, first &amp; 0xff, count &gt;&gt; 8, count &amp; 0xff])
+    length(body) == 2 + 2count &amp;&amp; body[2] == 2count || throw(ModbusError("answer has the wrong length for $count registers"))
+    return UInt16[UInt16(body[1+2i]) &lt;&lt; 8 | body[2+2i] for i in 1:count]
+end
+
+"""
+Read a register range like [`read_registers`](@ref) and return the registers as big-endian bytes, for the byte steps
+of `Procs`. A failed read stops the run with `ERROR`.
+"""
+function poll_buffer(c::Connection, fc::Integer, first::Integer, last::Integer)
+    regs = try
+        read_registers(c, fc, first, last)
+    catch e
+        e isa ModbusError || rethrow()
+        throw(ProcBase.PipelineStop("Modbus poll failed fc=$fc $first..$last: $(e.msg)", ProcBase.ERROR))
+    end
+    return collect(reinterpret(UInt8, hton.(regs)))
+end
+
+"""
+Convert values to register words.
+
+# Arguments
+- `value`: one number or a vector of numbers.
+- `datatype::AbstractString`: `"int16"`, `"uint16"`, `"int32"`, `"uint32"` or `"float32"`; 32-bit values take two words, high word first.
+
+# Returns
+- `Vector{UInt16}`: the register words.
+"""
+function encode_value(value, datatype::AbstractString)
+    values = value isa AbstractVector ? value : [value]
+    words = UInt16[]
+    for v in values
+        if datatype == "int16"
+            push!(words, reinterpret(UInt16, Int16(v)))
+        elseif datatype == "uint16"
+            push!(words, UInt16(v))
+        elseif datatype in ("int32", "uint32", "float32")
+            raw = datatype == "int32" ? reinterpret(UInt32, Int32(v)) : datatype == "uint32" ? UInt32(v) : reinterpret(UInt32, Float32(v))
+            push!(words, UInt16(raw &gt;&gt; 16), UInt16(raw &amp; 0xffff))
+        else
+            throw(ArgumentError("unsupported data type for write: $datatype"))
+        end
+    end
+    return words
+end
+
+"""
+Queue a write of one register (an integer, function code 6) or of several registers (a vector of words, function code 16).
+
+# Arguments
+- `c::Connection`: connection to the device.
+- `addr::Integer`: first register address.
+- `value`: an integer or a `Vector{UInt16}`, see [`encode_value`](@ref).
+
+# Keywords
+- `force::Bool`: send the queue at once, default `false`; otherwise [`process_writes!`](@ref) does.
+"""
+function write_registers(c::Connection, addr::Integer, value::Union{Integer,Vector{UInt16}}; force::Bool = false)
+    item = _Write(Int(addr), value isa Integer ? Int(value) : value, 0)
+    lock(c.lock) do
+        push!(c.queue, item)
+    end
+    force &amp;&amp; process_writes!(c)
+    return nothing
+end
+
+"Write one Modbus coil with function code 5; `force=true` sends it immediately."
+function write_coil(c::Connection, addr::Integer, value::Bool; force::Bool = false)
+    0 &lt;= addr &lt;= 0xffff || throw(ModbusError("invalid coil address $addr"))
+    force || throw(ArgumentError("coil writes require force=true"))
+    lock(c.lock) do
+        body = _request(c, UInt8[5, addr &gt;&gt; 8, addr &amp; 0xff, value ? 0xff : 0x00, value ? 0x00 : 0x00])
+        length(body) == 5 || throw(ModbusError("answer to the coil write has the wrong length"))
+    end
+    return nothing
+end
+
+"Send one queued write."
+function _write(c::Connection, w::_Write)
+    a = w.addr
+    if w.value isa Integer
+        v = w.value
+        body = _request(c, UInt8[6, a &gt;&gt; 8, a &amp; 0xff, (v &gt;&gt; 8) &amp; 0xff, v &amp; 0xff])
+        length(body) == 5 || throw(ModbusError("answer to the write has the wrong length"))
+    else
+        n = length(w.value)
+        pdu = UInt8[16, a &gt;&gt; 8, a &amp; 0xff, n &gt;&gt; 8, n &amp; 0xff, 2n]
+        for word in w.value
+            push!(pdu, word &gt;&gt; 8, word &amp; 0xff)
+        end
+        body = _request(c, pdu)
+        length(body) == 5 || throw(ModbusError("answer to the write has the wrong length"))
+    end
+    return nothing
+end
+
+"""
+Send the queued writes in order. A failed write stays in the queue for the next call and is dropped, with an error in the
+log, after `retries` failed attempts (at least one).
+"""
+function process_writes!(c::Connection)
+    pending = lock(c.lock) do
+        items = copy(c.queue)
+        empty!(c.queue)
+        items
+    end
+    keep = _Write[]
+    for w in pending
+        try
+            _write(c, w)
+        catch e
+            e isa ModbusError || rethrow()
+            w.tries += 1
+            if w.tries &lt; max(c.retries, 1)
+                push!(keep, w)
+            else
+                @error "Modbus write dropped" addr = w.addr value = w.value reason = e.msg
+            end
+        end
+    end
+    isempty(keep) || lock(c.lock) do
+        prepend!(c.queue, keep)
+    end
+    return nothing
+end
+
+"Counters of the connection for the monitor sensors: `status` is `1` while the socket is open, else `0`."
+function status(c::Connection)
+    lock(c.lock) do
+        return (; status = c.sock === nothing ? 0 : 1, n_retries = c.n_retries, n_reconnect = c.n_reconnect)
+    end
+end
+
+"Retry and reconnect counters without taking the lock, so the health loop never waits for a running request."
+counters(c::Connection) = (; retry = c.n_retries, reconn = c.n_reconnect)
+
+end # module Modbus</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus.Connection">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>Main.Modbus.Connection</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Connection to one Modbus TCP device. The socket is opened on first use and closed again after a failed request.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">host::String</code>: host name or IP address of the device.</p>
+</li>
+<li><p><code class="md-code-inline">port::Int</code>: TCP port.</p>
+</li>
+<li><p><code class="md-code-inline">device_id::Int</code>: unit identifier of the device.</p>
+</li>
+<li><p><code class="md-code-inline">timeout::Float64</code>: seconds to wait for a connect or an answer.</p>
+</li>
+<li><p><code class="md-code-inline">retries::Int</code>: extra attempts after a failed request, also the number of attempts of a queued write.</p>
+</li>
+<li><p><code class="md-code-inline">retry::Float64</code>: seconds to wait when the link is down; doubles per further failed round (see <code class="md-code-inline">backoff</code>).</p>
+</li>
+<li><p><code class="md-code-inline">retry_stable::Float64</code>: seconds the link must work before the wait starts again at <code class="md-code-inline">retry</code>.</p>
+</li>
+<li><p><code class="md-code-inline">backoff::HA_Core.BackoffUtil.Backoff</code>: wait policy between failed rounds, from <code class="md-code-inline">retry</code> up to <code class="md-code-inline">retry_max</code>.</p>
+</li>
+<li><p><code class="md-code-inline">retry_delay::Float64</code>: seconds to wait between the attempts of one request.</p>
+</li>
+<li><p><code class="md-code-inline">fail_after::Int</code>: consecutive failed rounds before the link counts as down.</p>
+</li>
+<li><p><code class="md-code-inline">reconnect_each_request::Bool</code>: close a successful socket so the next request opens a fresh connection.</p>
+</li>
+<li><p><code class="md-code-inline">sock::Union{TCPSocket,Nothing}</code>: open socket or <code class="md-code-inline">nothing</code>.</p>
+</li>
+<li><p><code class="md-code-inline">tid::UInt16</code>: transaction identifier of the last request.</p>
+</li>
+<li><p><code class="md-code-inline">retry_at::Float64</code>: time before which requests fail at once.</p>
+</li>
+<li><p><code class="md-code-inline">n_retries::Int</code>: failed attempts since the start.</p>
+</li>
+<li><p><code class="md-code-inline">n_reconnect::Int</code>: rounds that failed on all attempts since the start.</p>
+</li>
+<li><p><code class="md-code-inline">fails::Int</code>: consecutive failed rounds.</p>
+</li>
+<li><p><code class="md-code-inline">up_since::Float64</code>: time of the first successful request after the link was down; 0 = not set.</p>
+</li>
+<li><p><code class="md-code-inline">queue::Vector{_Write}</code>: writes that wait for <a href="../../../../api_files/integrations/modbus/modbus/#Main.Modbus.process_writes!-Tuple{Main.Modbus.Connection}"><code class="md-code-inline">process_writes!</code></a>.</p>
+</li>
+<li><p><code class="md-code-inline">lock::ReentrantLock</code>: serialises the requests and protects all fields above.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L97-L118" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 97-118</a><pre><code class="language-julia">mutable struct Connection
+    host::String
+    port::Int
+    device_id::Int
+    timeout::Float64
+    retries::Int
+    retry::Float64
+    retry_stable::Float64
+    backoff::HA_Core.BackoffUtil.Backoff
+    retry_delay::Float64
+    fail_after::Int
+    reconnect_each_request::Bool
+    sock::Union{TCPSocket,Nothing}
+    tid::UInt16
+    retry_at::Float64
+    n_retries::Int
+    n_reconnect::Int
+    fails::Int
+    up_since::Float64
+    queue::Vector{_Write}
+    lock::ReentrantLock
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus.Connection-2">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Modbus.Connection</code><span class="md-kind">function</span><span class="md-docstring-sig">Connection(host::AbstractString, port::Integer = 502; device_id::Integer = 1, timeout::Real = 2, retries::Integer = 2, retry::Real = 10, retry_max::Real = 120, retry_stable::Real = 0, retry_delay::Real = 0, fail_after::Integer = 1, reconnect_each_request::Bool = false)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Create the connection to a device; nothing is sent before the first request.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">host::AbstractString</code>: host name or IP address.</p>
+</li>
+<li><p><code class="md-code-inline">port::Integer</code>: TCP port, default <code class="md-code-inline">502</code>.</p>
+</li>
+</ul>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">device_id::Integer</code>: unit identifier, default <code class="md-code-inline">1</code>.</p>
+</li>
+<li><p><code class="md-code-inline">timeout::Real</code>: seconds to wait for a connect or an answer, default <code class="md-code-inline">2</code>.</p>
+</li>
+<li><p><code class="md-code-inline">retries::Integer</code>: extra attempts after a failed request, default <code class="md-code-inline">2</code>.</p>
+</li>
+<li><p><code class="md-code-inline">retry::Real</code>: seconds to wait when the link is down, default <code class="md-code-inline">10</code>; doubles per further failed round.</p>
+</li>
+<li><p><code class="md-code-inline">retry_max::Real</code>: largest wait in seconds, default <code class="md-code-inline">120</code> (at least <code class="md-code-inline">retry</code>).</p>
+</li>
+<li><p><code class="md-code-inline">retry_stable::Real</code>: seconds the link must work before the wait starts again at <code class="md-code-inline">retry</code>, default <code class="md-code-inline">0</code>.</p>
+</li>
+<li><p><code class="md-code-inline">retry_delay::Real</code>: seconds between the attempts of one request, default <code class="md-code-inline">0</code>.</p>
+</li>
+<li><p><code class="md-code-inline">fail_after::Integer</code>: consecutive failed rounds before the link counts as down, default <code class="md-code-inline">1</code>.</p>
+</li>
+<li><p><code class="md-code-inline">reconnect_each_request::Bool</code>: open a fresh connection per request and never wait, default <code class="md-code-inline">false</code>.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L138-L145" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 138-145</a><pre><code class="language-julia">function Connection(host::AbstractString, port::Integer = 502; device_id::Integer = 1, timeout::Real = 2, retries::Integer = 2, retry::Real = 10, retry_max::Real = 120, retry_stable::Real = 0, retry_delay::Real = 0, fail_after::Integer = 1, reconnect_each_request::Bool = false)
+    isempty(host) &amp;&amp; throw(ArgumentError("Modbus needs a host"))
+    0 &lt; port &lt; 65536 || throw(ArgumentError("Modbus port $port is invalid"))
+    retry_delay &gt;= 0 || throw(ArgumentError("Modbus retry_delay must not be negative"))
+    retry_stable &gt;= 0 || throw(ArgumentError("Modbus retry_stable must not be negative"))
+    fail_after &gt;= 1 || throw(ArgumentError("Modbus fail_after must be at least 1"))
+    return Connection(String(host), Int(port), Int(device_id), Float64(timeout), Int(retries), Float64(retry), Float64(retry_stable), HA_Core.BackoffUtil.Backoff(; initial = retry, max = max(retry_max, retry), jitter = 0), Float64(retry_delay), Int(fail_after), reconnect_each_request, nothing, 0x0000, 0.0, 0, 0, 0, 0.0, _Write[], ReentrantLock())
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus.ModbusError">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>Main.Modbus.ModbusError</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Exception for a failed Modbus request, an exception answer of the device or an invalid answer.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L53-L55" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 53-55</a><pre><code class="language-julia">struct ModbusError &lt;: Exception
+    msg::String
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus._Write">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>Main.Modbus._Write</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>One queued write.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">addr::Int</code>: first register address.</p>
+</li>
+<li><p><code class="md-code-inline">value::Union{Int,Vector{UInt16}}</code>: single register value (function code 6) or register words (function code 16).</p>
+</li>
+<li><p><code class="md-code-inline">tries::Int</code>: failed attempts so far.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L66-L70" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 66-70</a><pre><code class="language-julia">mutable struct _Write
+    addr::Int
+    value::Union{Int,Vector{UInt16}}
+    tries::Int
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus._attempt-Tuple{Main.Modbus.Connection, Vector{UInt8}}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Modbus._attempt</code><span class="md-kind">function</span><span class="md-docstring-sig">_attempt(c::Connection, pdu::Vector{UInt8})</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>One attempt: open when needed, exchange and check the exception answer and the function code; returns the answer body.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L211-L219" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 211-219</a><pre><code class="language-julia">function _attempt(c::Connection, pdu::Vector{UInt8})
+    _open!(c)
+    body = _exchange(c, pdu)
+    if body[1] == pdu[1] | 0x80
+        throw(ModbusError("device answered exception code $(length(body) &gt; 1 ? body[2] : 0) to function $(pdu[1])"))
+    end
+    body[1] == pdu[1] || throw(ModbusError("unexpected function code $(body[1]) in the answer"))
+    return body
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus._drop!-Tuple{Main.Modbus.Connection}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Modbus._drop!</code><span class="md-kind">function</span><span class="md-docstring-sig">_drop!(c::Connection)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Close the socket without waiting; the caller holds the lock.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L152-L157" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 152-157</a><pre><code class="language-julia">function _drop!(c::Connection)
+    sock = c.sock
+    c.sock = nothing
+    sock === nothing || close(sock)
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus._exchange-Tuple{Main.Modbus.Connection, Vector{UInt8}}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Modbus._exchange</code><span class="md-kind">function</span><span class="md-docstring-sig">_exchange(c::Connection, pdu::Vector{UInt8})</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Send one PDU and return the PDU of the answer; a read that takes longer than <code class="md-code-inline">timeout</code> seconds closes the socket and fails. Frames with another transaction identifier are skipped.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L186-L208" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 186-208</a><pre><code class="language-julia">function _exchange(c::Connection, pdu::Vector{UInt8})
+    sock = c.sock::TCPSocket
+    c.tid += 0x0001
+    req = UInt8[c.tid &gt;&gt; 8, c.tid &amp; 0xff, 0, 0, 0, length(pdu) + 1, c.device_id, pdu...]
+    timer = Timer(_ -&gt; close(sock), c.timeout)
+    try
+        write(sock, req)
+        while true
+            head = read(sock, 7)
+            length(head) == 7 || throw(ModbusError("connection closed by the device"))
+            n = Int(head[5]) &lt;&lt; 8 | head[6]
+            n &gt;= 2 || throw(ModbusError("answer too short"))
+            body = read(sock, n - 1)
+            length(body) == n - 1 || throw(ModbusError("connection closed by the device"))
+            (UInt16(head[1]) &lt;&lt; 8 | head[2]) == c.tid &amp;&amp; return body
+        end
+    catch e
+        e isa ModbusError &amp;&amp; rethrow()
+        throw(ModbusError("no answer: $(sprint(showerror, e))"))
+    finally
+        close(timer)
+    end
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus._open!-Tuple{Main.Modbus.Connection}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Modbus._open!</code><span class="md-kind">function</span><span class="md-docstring-sig">_open!(c::Connection)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Open the socket when it is closed; the connect fails after <code class="md-code-inline">timeout</code> seconds.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L168-L183" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 168-183</a><pre><code class="language-julia">function _open!(c::Connection)
+    c.sock === nothing || return nothing
+    sock = TCPSocket()
+    timer = Timer(_ -&gt; close(sock), c.timeout)
+    try
+        Sockets.connect!(sock, getaddrinfo(c.host), c.port)
+        Sockets.wait_connected(sock)
+    catch e
+        close(sock)
+        throw(ModbusError("cannot connect to $(c.host):$(c.port): $(e isa Exception ? sprint(showerror, e) : e)"))
+    finally
+        close(timer)
+    end
+    c.sock = sock
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus._request-Tuple{Main.Modbus.Connection, Vector{UInt8}}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Modbus._request</code><span class="md-kind">function</span><span class="md-docstring-sig">_request(c::Connection, pdu::Vector{UInt8})</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Send one request with <code class="md-code-inline">retries</code> extra attempts, <code class="md-code-inline">retry_delay</code> apart; every failed attempt closes the socket and counts as a retry. A round that fails on all attempts counts as one failure; from <code class="md-code-inline">fail_after</code> failures in a row the link counts as down and the connection waits, doubling per failed round up to <code class="md-code-inline">retry_max</code>, and requests fail at once meanwhile.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Connection</code>: the connection.</p>
+</li>
+<li><p><code class="md-code-inline">pdu::Vector{UInt8}</code>: request without the Modbus header.</p>
+</li>
+</ul>
+<p><strong>Returns</strong></p>
+<p>The answer body.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L233-L270" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 233-270</a><pre><code class="language-julia">function _request(c::Connection, pdu::Vector{UInt8})
+    lock(c.lock) do
+        now = time()
+        now &lt; c.retry_at &amp;&amp; throw(ModbusError("waiting $(round(c.retry_at - now; digits = 1)) s before the next connection attempt"))
+        last = nothing
+        for attempt in 0:c.retries
+            try
+                body = _attempt(c, pdu)
+                c.fails = 0
+                if c.backoff.failures &gt; 0
+                    t = time()
+                    c.up_since == 0 &amp;&amp; (c.up_since = t)
+                    if t - c.up_since &gt;= c.retry_stable
+                        HA_Core.BackoffUtil.reset_backoff!(c.backoff)
+                        c.up_since = 0.0
+                    end
+                end
+                c.reconnect_each_request &amp;&amp; _drop!(c)
+                return body
+            catch e
+                e isa ModbusError || rethrow()
+                last = e
+                c.n_retries += 1
+                _drop!(c)
+                attempt &lt; c.retries &amp;&amp; c.retry_delay &gt; 0 &amp;&amp; sleep(c.retry_delay)
+            end
+        end
+        c.n_reconnect += 1
+        if c.reconnect_each_request
+            c.retry_at = 0.0
+            throw(last)
+        end
+        c.fails += 1
+        c.up_since = 0.0
+        c.fails &gt;= c.fail_after &amp;&amp; (c.retry_at = time() + HA_Core.BackoffUtil.next_delay!(c.backoff))
+        throw(last)
+    end
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus._write-Tuple{Main.Modbus.Connection, Main.Modbus._Write}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Modbus._write</code><span class="md-kind">function</span><span class="md-docstring-sig">_write(c::Connection, w::_Write)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Send one queued write.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L371-L387" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 371-387</a><pre><code class="language-julia">function _write(c::Connection, w::_Write)
+    a = w.addr
+    if w.value isa Integer
+        v = w.value
+        body = _request(c, UInt8[6, a &gt;&gt; 8, a &amp; 0xff, (v &gt;&gt; 8) &amp; 0xff, v &amp; 0xff])
+        length(body) == 5 || throw(ModbusError("answer to the write has the wrong length"))
+    else
+        n = length(w.value)
+        pdu = UInt8[16, a &gt;&gt; 8, a &amp; 0xff, n &gt;&gt; 8, n &amp; 0xff, 2n]
+        for word in w.value
+            push!(pdu, word &gt;&gt; 8, word &amp; 0xff)
+        end
+        body = _request(c, pdu)
+        length(body) == 5 || throw(ModbusError("answer to the write has the wrong length"))
+    end
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus.close!-Tuple{Main.Modbus.Connection}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Modbus.close!</code><span class="md-kind">function</span><span class="md-docstring-sig">close!(c::Connection)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Close the socket of the connection.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L160-L165" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 160-165</a><pre><code class="language-julia">function close!(c::Connection)
+    lock(c.lock) do
+        _drop!(c)
+    end
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus.counters-Tuple{Main.Modbus.Connection}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Modbus.counters</code><span class="md-kind">function</span><span class="md-docstring-sig">counters(c::Connection)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Retry and reconnect counters without taking the lock, so the health loop never waits for a running request.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L427-L427" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 427-427</a><pre><code class="language-julia">counters(c::Connection) = (; retry = c.n_retries, reconn = c.n_reconnect)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus.encode_value-Tuple{Any, AbstractString}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Modbus.encode_value</code><span class="md-kind">function</span><span class="md-docstring-sig">encode_value(value, datatype::AbstractString)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Convert values to register words.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">value</code>: one number or a vector of numbers.</p>
+</li>
+<li><p><code class="md-code-inline">datatype::AbstractString</code>: <code class="md-code-inline">&quot;int16&quot;</code>, <code class="md-code-inline">&quot;uint16&quot;</code>, <code class="md-code-inline">&quot;int32&quot;</code>, <code class="md-code-inline">&quot;uint32&quot;</code> or <code class="md-code-inline">&quot;float32&quot;</code>; 32-bit values take two words, high word first.</p>
+</li>
+</ul>
+<p><strong>Returns</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">Vector{UInt16}</code>: the register words.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L321-L337" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 321-337</a><pre><code class="language-julia">function encode_value(value, datatype::AbstractString)
+    values = value isa AbstractVector ? value : [value]
+    words = UInt16[]
+    for v in values
+        if datatype == "int16"
+            push!(words, reinterpret(UInt16, Int16(v)))
+        elseif datatype == "uint16"
+            push!(words, UInt16(v))
+        elseif datatype in ("int32", "uint32", "float32")
+            raw = datatype == "int32" ? reinterpret(UInt32, Int32(v)) : datatype == "uint32" ? UInt32(v) : reinterpret(UInt32, Float32(v))
+            push!(words, UInt16(raw &gt;&gt; 16), UInt16(raw &amp; 0xffff))
+        else
+            throw(ArgumentError("unsupported data type for write: $datatype"))
+        end
+    end
+    return words
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus.poll_buffer-Tuple{Main.Modbus.Connection, Integer, Integer, Integer}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Modbus.poll_buffer</code><span class="md-kind">function</span><span class="md-docstring-sig">poll_buffer(c::Connection, fc::Integer, first::Integer, last::Integer)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Read a register range like <a href="../../../../api_files/integrations/modbus/modbus/#Main.Modbus.read_registers-Tuple{Main.Modbus.Connection, Integer, Integer, Integer}"><code class="md-code-inline">read_registers</code></a> and return the registers as big-endian bytes, for the byte steps of <code class="md-code-inline">Procs</code>. A failed read stops the run with <code class="md-code-inline">ERROR</code>.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L301-L309" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 301-309</a><pre><code class="language-julia">function poll_buffer(c::Connection, fc::Integer, first::Integer, last::Integer)
+    regs = try
+        read_registers(c, fc, first, last)
+    catch e
+        e isa ModbusError || rethrow()
+        throw(ProcBase.PipelineStop("Modbus poll failed fc=$fc $first..$last: $(e.msg)", ProcBase.ERROR))
+    end
+    return collect(reinterpret(UInt8, hton.(regs)))
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus.process_writes!-Tuple{Main.Modbus.Connection}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Modbus.process_writes!</code><span class="md-kind">function</span><span class="md-docstring-sig">process_writes!(c::Connection)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Send the queued writes in order. A failed write stays in the queue for the next call and is dropped, with an error in the log, after <code class="md-code-inline">retries</code> failed attempts (at least one).</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L393-L417" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 393-417</a><pre><code class="language-julia">function process_writes!(c::Connection)
+    pending = lock(c.lock) do
+        items = copy(c.queue)
+        empty!(c.queue)
+        items
+    end
+    keep = _Write[]
+    for w in pending
+        try
+            _write(c, w)
+        catch e
+            e isa ModbusError || rethrow()
+            w.tries += 1
+            if w.tries &lt; max(c.retries, 1)
+                push!(keep, w)
+            else
+                @error "Modbus write dropped" addr = w.addr value = w.value reason = e.msg
+            end
+        end
+    end
+    isempty(keep) || lock(c.lock) do
+        prepend!(c.queue, keep)
+    end
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus.read_registers-Tuple{Main.Modbus.Connection, Integer, Integer, Integer}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Modbus.read_registers</code><span class="md-kind">function</span><span class="md-docstring-sig">read_registers(c::Connection, fc::Integer, first::Integer, last::Integer)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Read the registers <code class="md-code-inline">first</code> to <code class="md-code-inline">last</code> (both included) of the device.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Connection</code>: connection to the device.</p>
+</li>
+<li><p><code class="md-code-inline">fc::Integer</code>: function code, <code class="md-code-inline">3</code> holding registers or <code class="md-code-inline">4</code> input registers.</p>
+</li>
+<li><p><code class="md-code-inline">first::Integer</code>, <code class="md-code-inline">last::Integer</code>: first and last register address.</p>
+</li>
+</ul>
+<p><strong>Returns</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">Vector{UInt16}</code>: the register values.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L287-L295" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 287-295</a><pre><code class="language-julia">function read_registers(c::Connection, fc::Integer, first::Integer, last::Integer)
+    fc in (3, 4) || throw(ModbusError("invalid function code $fc"))
+    count = last - first + 1
+    1 &lt;= count &lt;= 125 || throw(ModbusError("invalid register range $first..$last"))
+    0 &lt;= first &lt;= 0xffff || throw(ModbusError("invalid register address $first"))
+    body = _request(c, UInt8[fc, first &gt;&gt; 8, first &amp; 0xff, count &gt;&gt; 8, count &amp; 0xff])
+    length(body) == 2 + 2count &amp;&amp; body[2] == 2count || throw(ModbusError("answer has the wrong length for $count registers"))
+    return UInt16[UInt16(body[1+2i]) &lt;&lt; 8 | body[2+2i] for i in 1:count]
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus.status-Tuple{Main.Modbus.Connection}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Modbus.status</code><span class="md-kind">function</span><span class="md-docstring-sig">status(c::Connection)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Counters of the connection for the monitor sensors: <code class="md-code-inline">status</code> is <code class="md-code-inline">1</code> while the socket is open, else <code class="md-code-inline">0</code>.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L420-L424" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 420-424</a><pre><code class="language-julia">function status(c::Connection)
+    lock(c.lock) do
+        return (; status = c.sock === nothing ? 0 : 1, n_retries = c.n_retries, n_reconnect = c.n_reconnect)
+    end
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus.write_coil-Tuple{Main.Modbus.Connection, Integer, Bool}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Modbus.write_coil</code><span class="md-kind">function</span><span class="md-docstring-sig">write_coil(c::Connection, addr::Integer, value::Bool; force::Bool = false)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Write one Modbus coil with function code 5; <code class="md-code-inline">force=true</code> sends it immediately.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L360-L368" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 360-368</a><pre><code class="language-julia">function write_coil(c::Connection, addr::Integer, value::Bool; force::Bool = false)
+    0 &lt;= addr &lt;= 0xffff || throw(ModbusError("invalid coil address $addr"))
+    force || throw(ArgumentError("coil writes require force=true"))
+    lock(c.lock) do
+        body = _request(c, UInt8[5, addr &gt;&gt; 8, addr &amp; 0xff, value ? 0xff : 0x00, value ? 0x00 : 0x00])
+        length(body) == 5 || throw(ModbusError("answer to the coil write has the wrong length"))
+    end
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Modbus.write_registers-Tuple{Main.Modbus.Connection, Integer, Union{Integer, Vector{UInt16}}}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Modbus.write_registers</code><span class="md-kind">function</span><span class="md-docstring-sig">write_registers(c::Connection, addr::Integer, value::Union{Integer, Vector{UInt16}}; force::Bool = false)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Queue a write of one register (an integer, function code 6) or of several registers (a vector of words, function code 16).</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Connection</code>: connection to the device.</p>
+</li>
+<li><p><code class="md-code-inline">addr::Integer</code>: first register address.</p>
+</li>
+<li><p><code class="md-code-inline">value</code>: an integer or a <code class="md-code-inline">Vector{UInt16}</code>, see <a href="../../../../api_files/integrations/modbus/modbus/#Main.Modbus.encode_value-Tuple{Any, AbstractString}"><code class="md-code-inline">encode_value</code></a>.</p>
+</li>
+</ul>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">force::Bool</code>: send the queue at once, default <code class="md-code-inline">false</code>; otherwise <a href="../../../../api_files/integrations/modbus/modbus/#Main.Modbus.process_writes!-Tuple{Main.Modbus.Connection}"><code class="md-code-inline">process_writes!</code></a> does.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/modbus/modbus.jl.html#L350-L357" target="_blank" rel="noopener">base/integrations/modbus/modbus.jl, lines 350-357</a><pre><code class="language-julia">function write_registers(c::Connection, addr::Integer, value::Union{Integer,Vector{UInt16}}; force::Bool = false)
+    item = _Write(Int(addr), value isa Integer ? Int(value) : value, 0)
+    lock(c.lock) do
+        push!(c.queue, item)
+    end
+    force &amp;&amp; process_writes!(c)
+    return nothing
+end</code></pre></div>
+</div>
+      </article>
+      <footer class="md-footer">
+<p>Built with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and <a href="https://github.com/mthelm85/MaterialDocs.jl">MaterialDocs.jl</a>.</p>
+      </footer>
+    </main>
+    <aside class="md-toc">
+      <div class="md-toc-inner">
+        <p class="md-toc-title">On this page</p>
+      </div>
+    </aside>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia-repl.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script src="../../../../siteinfo.js"></script>
+  <script src="../../../../../versions.js"></script>
+  <script src="../../../../assets/materialdocs.js?v=700f2fa4"></script>
+</body>
+</html>

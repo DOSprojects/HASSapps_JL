@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>project/apps/a_mqtt/dsmr.jl — HASSapps_JL</title>
+  <link rel="stylesheet" href="../../../../../assets/materialdocs.css?v=151410b0">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
+  <meta name="title" content="project/apps/a_mqtt/dsmr.jl — HASSapps_JL">
+  <meta property="og:title" content="project/apps/a_mqtt/dsmr.jl — HASSapps_JL">
+  <meta property="twitter:title" content="project/apps/a_mqtt/dsmr.jl — HASSapps_JL">
+  <meta name="description" content="Documentation for HASSapps_JL.">
+  <meta property="og:description" content="Documentation for HASSapps_JL.">
+  <meta property="twitter:description" content="Documentation for HASSapps_JL.">
+  <link rel="stylesheet" href="../../../../../assets/custom.css">
+  <script>
+    (function(){
+      document.documentElement.classList.add('no-transition');
+      var t=localStorage.getItem('md-theme');if(t)document.documentElement.setAttribute('data-theme',t);
+      window.addEventListener('load',function(){setTimeout(function(){document.documentElement.classList.remove('no-transition');},50);});
+    })()
+  </script>
+</head>
+<body data-warn-outdated>
+  <header class="md-navbar">
+    <button id="md-hamburger" class="md-icon-btn md-hamburger" aria-label="Toggle navigation" aria-expanded="false"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+    <span class="md-navbar-title">HASSapps_JL</span>
+    <span class="md-navbar-spacer"></span>
+    <button id="md-search-btn" class="md-search-bar" aria-label="Search documentation" aria-expanded="false">
+      <svg class="md-icon md-search-bar-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <span class="md-search-bar-label">Search docs</span>
+      <kbd class="md-search-bar-kbd">Ctrl K</kbd>
+    </button>
+    <div id="md-version" class="md-version" hidden>
+      <button id="md-version-btn" class="md-version-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select documentation version">
+        <span id="md-version-current" class="md-version-current"></span>
+        <svg class="md-icon md-version-caret" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5z"/></svg>
+      </button>
+      <ul id="md-version-menu" class="md-version-menu" role="listbox" hidden></ul>
+    </div>
+    <a class="md-icon-btn md-repo-link" href="https://github.com/DOSprojects/HASSapps_JL" title="View the repository on GitHub" aria-label="View the repository on GitHub" rel="noopener" target="_blank"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0012 .3z"/></svg><span class="md-repo-label">GitHub</span></a>
+    <button id="md-theme-toggle" class="md-icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode"><svg class="md-icon md-icon-light" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg><svg class="md-icon md-icon-dark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
+  </header>
+  <div class="md-layout">
+    <nav class="md-sidebar">
+      <a href="../../../../../">Home</a>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Functional Description</span>
+        <a href="../../../../../1_functional_description/system-overview/">System overview</a>
+        <a href="../../../../../1_functional_description/app-lifecycle/">App lifecycle</a>
+        <a href="../../../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Development</span>
+        <a href="../../../../../2_development/dev_setup/">Development setup</a>
+        <a href="../../../../../2_development/repository-structure/">Repository structure</a>
+        <a href="../../../../../2_development/local-run/">Local run</a>
+        <a href="../../../../../2_development/remote-deployment/">Remote deployment</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Configuration</span>
+        <a href="../../../../../3_install_config/docker-installation/">Docker installation</a>
+        <a href="../../../../../3_install_config/project-configuration/">Project configuration</a>
+        <a href="../../../../../3_install_config/secrets/">Secrets</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Use</span>
+        <a href="../../../../../4_use/examples/">Examples</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">API Reference</span>
+        <a href="../../../../../5_api_reference/index/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HA_Core</span>
+          <a href="../../../../../api_files/core/_core/">Module</a>
+          <a href="../../../../../api_files/core/app_base/">Apps</a>
+          <a href="../../../../../api_files/core/engine/">Engine</a>
+          <a href="../../../../../api_files/core/triggers/">Triggers</a>
+          <a href="../../../../../api_files/core/handle_registry/">Handle registry</a>
+          <a href="../../../../../api_files/core/lifecycle/">Lifecycle</a>
+          <a href="../../../../../api_files/core/app_reload/">App reload</a>
+          <a href="../../../../../api_files/core/app_stats/">App stats</a>
+          <a href="../../../../../api_files/core/app_health/">App health</a>
+          <a href="../../../../../api_files/core/callback_watch/">Callback watch</a>
+          <a href="../../../../../api_files/core/logging/">Logging</a>
+          <a href="../../../../../api_files/core/project_store/">Project store</a>
+          <a href="../../../../../api_files/core/integration_registry/">Integration registry</a>
+          <a href="../../../../../api_files/core/sun_util/">Sun</a>
+          <a href="../../../../../api_files/core/backoff_util/">Backoff</a>
+          <a href="../../../../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Procs</span>
+          <a href="../../../../../api_files/modules/procs/proc_base/">Base</a>
+          <a href="../../../../../api_files/modules/procs/proc_buffer/">Buffer</a>
+          <a href="../../../../../api_files/modules/procs/proc_conversion/">Conversion</a>
+          <a href="../../../../../api_files/modules/procs/proc_regex/">Regex</a>
+          <a href="../../../../../api_files/modules/procs/proc_stat/">Stat</a>
+          <a href="../../../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Hass</span>
+          <a href="../../../../../api_files/integrations/hass/hass/">Module</a>
+          <a href="../../../../../api_files/integrations/hass/types/">Types</a>
+          <a href="../../../../../api_files/integrations/hass/connection/">Connection</a>
+          <a href="../../../../../api_files/integrations/hass/api/">API</a>
+          <a href="../../../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HassSim</span>
+          <a href="../../../../../api_files/integrations/hass_sim/hass_sim/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpListen</span>
+          <a href="../../../../../api_files/integrations/http_listen/http_listen/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpCall</span>
+          <a href="../../../../../api_files/integrations/http_call/http_call/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modbus</span>
+          <a href="../../../../../api_files/integrations/modbus/modbus/">Module</a>
+        </div>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Home Assistant Packages</span>
+        <a href="../../../../../6_hass_packages/hass-packages/">Packages</a>
+      </div>
+      <div class="md-nav-section">
+        <span class="md-nav-section-title">Project</span>
+        <a href="../../../../../7_project/overview/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modules</span>
+          <a href="../../../../../api_files/project/modules/almanak/almanak/">Almanak</a>
+          <a href="../../../../../api_files/project/modules/energy/energy/">Energy</a>
+          <a href="../../../../../api_files/project/modules/energy/solar/">Solar</a>
+        </div>
+        <div class="md-nav-section">
+          <span class="md-nav-section-title">Apps</span>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_controller</span>
+            <a href="../../../../../api_files/project/apps/a_controller/energy_controller/">Energy Controller</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_demo</span>
+            <a href="../../../../../api_files/project/apps/a_demo/example1/">Example1</a>
+            <a href="../../../../../api_files/project/apps/a_demo/example2/">Example2</a>
+            <a href="../../../../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_device</span>
+            <a href="../../../../../api_files/project/apps/a_device/devices/">Devices</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_http</span>
+            <a href="../../../../../api_files/project/apps/a_http/openmeteo/">Openmeteo</a>
+            <a href="../../../../../api_files/project/apps/a_http/pws/">Pws</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_modbus</span>
+            <a href="../../../../../api_files/project/apps/a_modbus/enovates/">Enovates</a>
+            <a href="../../../../../api_files/project/apps/a_modbus/solis/">Solis</a>
+          </div>
+          <div class="md-nav-section">
+            <span class="md-nav-section-title">a_mqtt</span>
+            <a href="../../../../../api_files/project/apps/a_mqtt/dsmr/" class="md-nav-active">Dsmr</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_nosort</span>
+            <a href="../../../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
+            <a href="../../../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../../todos/">TODOs</a>
+    </nav>
+    <main class="md-content">
+      <article class="md-article">
+      <div class="md-article-actions"><a class="md-icon-btn md-edit-link" href="https://github.com/DOSprojects/HASSapps_JL/blob/0000000000000000000000000000000000000000/docs/src_final/api_files/project/apps/a_mqtt/dsmr.md" title="View source on GitHub" aria-label="View source on GitHub"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></a></div>
+<h1 id="project/apps/a_mqtt/dsmr.jl" class="md-heading"><code class="md-code-inline">project/apps/a_mqtt/dsmr.jl</code><a href="#project/apps/a_mqtt/dsmr.jl" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<p>DSMR smart-meter MQTT app.</p>
+<p>Subscribes to P1, water, and uptime topics, validates and parses telegram fields, applies conversion and tolerance gates, and publishes the resulting readings to Home Assistant. Topic definitions, tolerances, CRC policy, and timestamp parsing are kept in the app configuration and helpers; termination removes all registered MQTT topics.</p>
+<h1 id="Main-helpers" class="md-heading">Main helpers<a href="#Main-helpers" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">dsmr_accept_p1</code>: validate telegram shape, timestamp, CRC policy, and rate limits.</p>
+</li>
+<li><p><code class="md-code-inline">on_p1</code>: parse consumption, production, power, voltage, current, and monthly peaks.</p>
+</li>
+<li><p><code class="md-code-inline">initialize!</code>: create per-signal tolerance state retained across telegrams.</p>
+</li>
+</ul>
+<div class="md-docstring" id="DSMR_CALC_CRC">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-const"><code>DSMR_CALC_CRC</code><span class="md-kind">const</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Calculate the CRC of the telegram, as in the AppDaemon configuration: off.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L82-L82" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 82-82</a><pre><code class="language-julia">const DSMR_CALC_CRC = false</code></pre></div>
+</div>
+<div class="md-docstring" id="DSMR_CHECK_CRC">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-const"><code>DSMR_CHECK_CRC</code><span class="md-kind">const</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Check the CRC of the telegram against the CRC part sent by the meter reader, as in the AppDaemon configuration: off.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L79-L79" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 79-79</a><pre><code class="language-julia">const DSMR_CHECK_CRC = false</code></pre></div>
+</div>
+<div class="md-docstring" id="DSMR_CLOCK">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-const"><code>DSMR_CLOCK</code><span class="md-kind">const</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Current time of a time zone; replaced in tests.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L107-L107" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 107-107</a><pre><code class="language-julia">const DSMR_CLOCK = Ref{Function}(zone -&gt; Dates.now(zone))</code></pre></div>
+</div>
+<div class="md-docstring" id="DSMR_CRC16">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-const"><code>DSMR_CRC16</code><span class="md-kind">const</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>CRC-16 (polynomial 0xA001) lookup table.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L110-L116" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 110-116</a><pre><code class="language-julia">const DSMR_CRC16 = map(0:255) do i
+    crc = UInt16(i)
+    for _ in 1:8
+        crc = iseven(crc) ? crc &gt;&gt; 1 : (crc &gt;&gt; 1) ⊻ 0xa001
+    end
+    crc
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="DSMR_TOLERANCE">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-const"><code>DSMR_TOLERANCE</code><span class="md-kind">const</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Largest change between two readings of a signal that is not a spike.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L92-L104" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 92-104</a><pre><code class="language-julia">const DSMR_TOLERANCE = (
+    cons_t1 = 5, 
+    cons_t2 = 5, 
+    prod_t1 = 5, 
+    prod_t2 = 5, 
+    quart_run = 5, 
+    power_cons = 5, 
+    power_prod = 5, 
+    current = 10, 
+    voltage = 250, 
+    sw_tariff = 1, 
+    sw_pos = 1
+)</code></pre></div>
+</div>
+<div class="md-docstring" id="DSMR_TOPICS">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-const"><code>DSMR_TOPICS</code><span class="md-kind">const</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>MQTT topics: topic filter and minimum seconds between two accepted messages.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L85-L89" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 85-89</a><pre><code class="language-julia">const DSMR_TOPICS = (
+    p1 = (topic = "emon01/dev/p1_raw", interval = 15),
+    water = (topic = "emon01/dev/water_cons", interval = 60),
+    uptime = (topic = "emon01/info/up_time", interval = 60),
+)</code></pre></div>
+</div>
+<div class="md-docstring" id="AppDsmr">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>AppDsmr</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>App that handles the DSMR messages.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">ctx::AppContext</code>: Runtime context created by the core; the app never builds it.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L128-L130" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 128-130</a><pre><code class="language-julia">mutable struct AppDsmr &lt;: AbstractApp
+    ctx::AppContext
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.app_config-Tuple{Type{AppDsmr}}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.app_config</code><span class="md-kind">function</span><span class="md-docstring-sig">app_config(::Type{AppDsmr})</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Static configuration of the app: log file and level. The topics, the CRC policy and the spike tolerances are the <code class="md-code-inline">DSMR_*</code> constants.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L135-L138" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 135-138</a><pre><code class="language-julia">app_config(::Type{AppDsmr}) = AppConfig(
+    log_file="/applog/dsmr.log",
+    log_level="INFO",
+)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.initialize!-Tuple{AppDsmr}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.initialize!</code><span class="md-kind">function</span><span class="md-docstring-sig">initialize!(app::AppDsmr)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Create the tolerance gates, subscribe the three topics and register a handler per topic.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L141-L152" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 141-152</a><pre><code class="language-julia">function initialize!(app::AppDsmr)
+    context(app).state[:gates] = Dict{Symbol,Any}(
+        key =&gt; ProcTolerance.in_tolerance(; tolerance)
+        for (key, tolerance) in pairs(DSMR_TOLERANCE)
+    )
+    Mqtt.add_topic!("dsmr_p1"; DSMR_TOPICS.p1..., accept = dsmr_accept_p1)
+    Mqtt.add_topic!("dsmr_water"; DSMR_TOPICS.water...)
+    Mqtt.add_topic!("dsmr_uptime"; DSMR_TOPICS.uptime...)
+    add_handle!(app, "p1", TrigEvent("mqtt_dsmr_p1"), on_p1)
+    add_handle!(app, "water", TrigEvent("mqtt_dsmr_water"), on_water)
+    add_handle!(app, "uptime", TrigEvent("mqtt_dsmr_uptime"), on_uptime)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.terminate!-Tuple{AppDsmr}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.terminate!</code><span class="md-kind">function</span><span class="md-docstring-sig">terminate!(::AppDsmr)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Unsubscribe the three topics.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L155-L159" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 155-159</a><pre><code class="language-julia">function terminate!(::AppDsmr)
+    for name in ("dsmr_p1", "dsmr_water", "dsmr_uptime")
+        Mqtt.delete_topic!(name)
+    end
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="_proc_dsmr_month_peaks!-Tuple{ProcState, Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>_proc_dsmr_month_peaks!</code><span class="md-kind">function</span><span class="md-docstring-sig">_proc_dsmr_month_peaks!(s::ProcBase.ProcState, to_tstamp, zone)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Parse the 13 month peaks from the telegram buffer and store them in <code class="md-code-inline">state.data</code> as <code class="md-code-inline">[Dict(&quot;m&quot; =&gt; month, &quot;t&quot; =&gt; time, &quot;v&quot; =&gt; peak), ...]</code>.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">to_tstamp</code>: timestamp parser, see <code class="md-code-inline">dsmr_tstamp_parser</code>.</p>
+</li>
+<li><p><code class="md-code-inline">zone</code>: time zone of the meter.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L232-L254" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 232-254</a><pre><code class="language-julia">function _proc_dsmr_month_peaks!(s::ProcBase.ProcState, to_tstamp, zone)
+    payload = s.buffer isa AbstractString ? s.buffer : s.data isa AbstractString ? s.data : nothing
+    payload === nothing &amp;&amp; dsmr_fail("Payload is not a string for month peak parsing")
+    found = match(r"0-0:98.1.0\(13\)\(1-0:1.6.0\)\(1-0:1.6.0\)((\((\d{12}[SW])\)\((\d{12}[SW])\)\((\d{2}\.\d{3})\*kW\))*)", payload)
+    found === nothing &amp;&amp; dsmr_fail("Month peak section not found in payload")
+    items = collect(eachmatch(r"\((\d{12}[SW])\)\((\d{12}[SW])\)\((\d{2}\.\d{3})\*kW\)", found.captures[1]))
+    isempty(items) &amp;&amp; dsmr_fail("Month peak items not found in payload")
+    length(items) == 13 || dsmr_fail("Month peak item count invalid: $(length(items))")
+    # accepted peak times: from 13 months before to one month after the start of this month
+    now_local = DSMR_CLOCK[](zone)
+    month_start = datetime2unix(DateTime(now_local - Day(day(now_local) - 1), UTC))
+    from, until = month_start - 31 * 13 * 86400, month_start + 31 * 86400
+    peaks = Dict{String,Any}[]
+    for item in items
+        month = Base.parse(Int, item.captures[1][1:4])
+        month -= month % 100 == 1 ? 89 : 1
+        t = trunc(Int, to_tstamp(item.captures[2]))
+        from &lt;= t &lt; until || dsmr_fail("monthpeak $month timestamp $t out of range")
+        push!(peaks, Dict{String,Any}("m" =&gt; month, "t" =&gt; t, "v" =&gt; round(Base.parse(Float64, item.captures[3]); digits = 3)))
+    end
+    s.data = peaks
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="_proc_dsmr_sensor_peak!-Tuple{ProcState, AbstractString, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>_proc_dsmr_sensor_peak!</code><span class="md-kind">function</span><span class="md-docstring-sig">_proc_dsmr_sensor_peak!(s::ProcBase.ProcState, id::AbstractString, zone)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Write the current month peak in <code class="md-code-inline">state.data</code> (<code class="md-code-inline">&quot;t&quot;</code> and <code class="md-code-inline">&quot;v&quot;</code>) to entity <code class="md-code-inline">id</code>, with the peaks and their means as attributes.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">id</code>: entity ID.</p>
+</li>
+<li><p><code class="md-code-inline">zone</code>: time zone of the meter.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L263-L278" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 263-278</a><pre><code class="language-julia">function _proc_dsmr_sensor_peak!(s::ProcBase.ProcState, id::AbstractString, zone)
+    value = s.data
+    value isa AbstractDict &amp;&amp; haskey(value, "t") &amp;&amp; haskey(value, "v") || dsmr_fail("Missing timestamp/value payload for peak sensor update")
+    ha = Hass.client()
+    Hass.entity_exists(ha, id) || dsmr_fail("Entity $id not found for sensor update")
+    month = Base.parse(Int, Dates.format(ZonedDateTime(unix2datetime(value["t"]), zone; from_utc = true), "yymm"))
+    qpeaks = get!(() -&gt; Dict{String,Any}[], s.state, :qpeak)
+    n = length(qpeaks)
+    meanpeak = n == 13 ? sum(p["v"] for p in qpeaks) / 13 : nothing
+    meanpeak === nothing || (s.state[:meanpeak] = meanpeak)
+    push!(qpeaks, Dict{String,Any}("m" =&gt; month, "t" =&gt; value["t"], "v" =&gt; value["v"]))
+    runmeanpeak = n == 13 ? sum(p["v"] for p in qpeaks[2:end]) / 13 : nothing
+    runmeanpeak === nothing || (s.state[:runmeanpeak] = runmeanpeak)
+    Hass.set_state(ha, id, value["v"]; attributes = Dict{String,Any}("time" =&gt; value["t"], "peaks" =&gt; qpeaks, "mpeak" =&gt; meanpeak, "rpeak" =&gt; runmeanpeak))
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="dsmr_accept_p1-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>dsmr_accept_p1</code><span class="md-kind">function</span><span class="md-docstring-sig">dsmr_accept_p1(topic, payload)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Accept a message only when it is a complete telegram: longer than 1100 characters and in four parts split at <code class="md-code-inline">!</code> (text, CRC, CRC of the ESP and rest); the CRC is checked when <code class="md-code-inline">DSMR_CHECK_CRC</code> is on.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">topic</code>: MQTT topic of the message.</p>
+</li>
+<li><p><code class="md-code-inline">payload</code>: text of the message.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L182-L190" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 182-190</a><pre><code class="language-julia">function dsmr_accept_p1(topic, payload)
+    length(payload) &gt; 1100 || return false
+    parts = split(payload, '!')
+    length(parts) == 4 || return false
+    crc_in = strip(parts[2])
+    crc_calc = DSMR_CALC_CRC ? dsmr_crc16(replace(strip(parts[1]) * "\n!", "\n" =&gt; "\r\n")) : ""
+    DSMR_CHECK_CRC &amp;&amp; (crc_in != strip(parts[3]) || crc_in != crc_calc) &amp;&amp; return false
+    return true
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="dsmr_crc16-Tuple{AbstractString}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>dsmr_crc16</code><span class="md-kind">function</span><span class="md-docstring-sig">dsmr_crc16(txt::AbstractString)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the CRC-16 of <code class="md-code-inline">txt</code> as upper case hex text.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L166-L172" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 166-172</a><pre><code class="language-julia">function dsmr_crc16(txt::AbstractString)
+    crc = 0x0000
+    for b in codeunits(txt)
+        crc = (DSMR_CRC16[(crc ⊻ b) &amp; 0xff + 1] ⊻ (crc &gt;&gt; 8)) &amp; 0xffff
+    end
+    return uppercase(string(crc; base = 16))
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="dsmr_fail-Tuple{Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>dsmr_fail</code><span class="md-kind">function</span><span class="md-docstring-sig">dsmr_fail(msg)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Throw a pipeline stop with the type <code class="md-code-inline">ERROR</code> and the message <code class="md-code-inline">msg</code>.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L197-L197" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 197-197</a><pre><code class="language-julia">dsmr_fail(msg) = throw(ProcBase.PipelineStop(msg, ProcBase.ERROR))</code></pre></div>
+</div>
+<div class="md-docstring" id="dsmr_tstamp_parser-Tuple{Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>dsmr_tstamp_parser</code><span class="md-kind">function</span><span class="md-docstring-sig">dsmr_tstamp_parser(zone)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return a parser for timestamps like <code class="md-code-inline">251002214330S</code>: local time of <code class="md-code-inline">zone</code>, with the S or W letter settling the repeated hour when the clock goes back. The parser gives a Unix timestamp.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">zone</code>: time zone of the meter.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L206-L218" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 206-218</a><pre><code class="language-julia">function dsmr_tstamp_parser(zone)
+    fmt = DateFormat("yymmddHHMMSS")
+    return function (text)
+        local_time = DateTime(text[1:12], fmt) + Year(2000)
+        zoned = try
+            ZonedDateTime(local_time, zone)
+        catch e
+            e isa AmbiguousTimeError || rethrow()
+            ZonedDateTime(local_time, zone, endswith(text, "S") ? 1 : 2)
+        end
+        return datetime2unix(DateTime(zoned, UTC))
+    end
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_p1-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_p1</code><span class="md-kind">function</span><span class="md-docstring-sig">on_p1(app, data)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Parse one P1 telegram: timestamp, consumption and production per tariff with their totals, power, current, voltage, tariff and switch position, the quarter-hour run, the month peaks with their means and the gas meter. Readings that are missing or spikes are skipped.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app.</p>
+</li>
+<li><p><code class="md-code-inline">data</code>: event with the telegram in <code class="md-code-inline">data[&quot;payload&quot;]</code>.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L293-L413" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 293-413</a><pre><code class="language-julia">function on_p1(app, data)
+    ctx = context(app)
+    gates = ctx.state[:gates]
+    zone = localtime_tz(ctx.store.local_time)
+    to_tstamp = dsmr_tstamp_parser(zone)
+    s = ProcBase.ProcState(data["payload"]; trig = "dsmr_p1")
+    ProcBuffer.init_buffer(; state = s)
+    # timestamp
+    ProcBase.section(s; log = true) do
+        ProcRegex.tstamp_re(; state = s, pattern = r"0-0:1.0.0\((\d{12}[SW])\)", parse = to_tstamp)
+        s.data = string(ZonedDateTime(unix2datetime(s.data), zone; from_utc = true))
+        Hass.ProcHass.set_timestamp("sensor.dsmr")(s)
+    end
+    # consumption T1, T2 and total
+    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
+        ProcRegex.float_re(; state = s, pattern = r"1-0:1.8.1\((\d{6}\.\d{3})\*kWh\)", digits = 3)
+        gates[:cons_t1](s)
+        s.state[:cons_t1] = s.data
+        Hass.ProcHass.set_sensor("sensor.dsmr_elek_cons_t1")(s)
+    end
+    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
+        ProcRegex.float_re(; state = s, pattern = r"1-0:1.8.2\((\d{6}\.\d{3})\*kWh\)", digits = 3)
+        gates[:cons_t2](s)
+        s.state[:cons_t2] = s.data
+        Hass.ProcHass.set_sensor("sensor.dsmr_elek_cons_t2")(s)
+    end
+    ProcBase.section(s; log = true) do
+        haskey(s.state, :cons_t1) &amp;&amp; haskey(s.state, :cons_t2) ||
+            throw(ProcBase.PipelineStop("cons_t1 and cons_t2 readings missing", ProcBase.SILENT))
+        s.data = round(s.state[:cons_t1] + s.state[:cons_t2]; digits = 3)
+        Hass.ProcHass.set_sensor("sensor.dsmr_elek_cons")(s)
+    end
+    # production T1, T2 and total
+    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
+        ProcRegex.float_re(; state = s, pattern = r"1-0:2.8.1\((\d{6}\.\d{3})\*kWh\)", digits = 3)
+        gates[:prod_t1](s)
+        s.state[:prod_t1] = s.data
+        Hass.ProcHass.set_sensor("sensor.dsmr_elek_prod_t1")(s)
+    end
+    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
+        ProcRegex.float_re(; state = s, pattern = r"1-0:2.8.2\((\d{6}\.\d{3})\*kWh\)", digits = 3)
+        gates[:prod_t2](s)
+        s.state[:prod_t2] = s.data
+        Hass.ProcHass.set_sensor("sensor.dsmr_elek_prod_t2")(s)
+    end
+    ProcBase.section(s; log = true) do
+        haskey(s.state, :prod_t1) &amp;&amp; haskey(s.state, :prod_t2) ||
+            throw(ProcBase.PipelineStop("prod_t1 and prod_t2 readings missing", ProcBase.SILENT))
+        s.data = round(s.state[:prod_t1] + s.state[:prod_t2]; digits = 3)
+        Hass.ProcHass.set_sensor("sensor.dsmr_elek_prod")(s)
+    end
+    # immediate readings: tariff, power, current, voltage, switch position
+    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
+        ProcRegex.int_re(; state = s, pattern = r"0-0:96.14.0\((000[12])\)")
+        gates[:sw_tariff](s)
+        Hass.ProcHass.set_sensor("sensor.dsmr_elek_sw_tariff")(s)
+    end
+    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
+        ProcRegex.float_re(; state = s, pattern = r"1-0:1.7.0\((\d{2}\.\d{3})\*kW\)", digits = 3)
+        gates[:power_cons](s)
+        Hass.ProcHass.set_sensor("sensor.dsmr_power_cons")(s)
+    end
+    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
+        ProcRegex.float_re(; state = s, pattern = r"1-0:2.7.0\((\d{2}\.\d{3})\*kW\)", digits = 3)
+        gates[:power_prod](s)
+        Hass.ProcHass.set_sensor("sensor.dsmr_power_prod")(s)
+    end
+    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
+        ProcRegex.float_re(; state = s, pattern = r"1-0:31.7.0\((\d{3}\.\d{2})\*A\)", digits = 3)
+        gates[:current](s)
+        Hass.ProcHass.set_sensor("sensor.dsmr_elek_current")(s)
+    end
+    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
+        ProcRegex.float_re(; state = s, pattern = r"1-0:32.7.0\((\d{3}\.\d{1})\*V\)", digits = 3)
+        gates[:voltage](s)
+        Hass.ProcHass.set_sensor("sensor.dsmr_elek_voltage")(s)
+    end
+    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
+        ProcRegex.int_re(; state = s, pattern = r"0-0:96.3.10\(([012])\)")
+        gates[:sw_pos](s)
+        Hass.ProcHass.set_sensor("sensor.dsmr_elek_sw_pos")(s)
+    end
+    # quarter-hourly run and peaks
+    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
+        ProcRegex.float_re(; state = s, pattern = r"1-0:1.4.0\((\d{2}\.\d{3})\*kW\)", digits = 3)
+        gates[:quart_run](s)
+        Hass.ProcHass.set_sensor("sensor.dsmr_elek_quart_run")(s)
+    end
+    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
+        _proc_dsmr_month_peaks!(s, to_tstamp, zone)
+        s.state[:qpeak] = s.data
+    end
+    ProcBase.section(s; log = true) do
+        ProcRegex.float_and_tstamp_re(; state = s, pattern = r"1-0:1.6.0\((\d{12}[SW])\)\((\d{2}\.\d{3})\*kW\)", digits = 3, parse = to_tstamp)
+        _proc_dsmr_sensor_peak!(s, "sensor.dsmr_elek_quart_month", zone)
+    end
+    ProcBase.section(s; log = true) do
+        value = get(s.state, :meanpeak, nothing)
+        value === nothing &amp;&amp; throw(ProcBase.PipelineStop("meanpeak not available", ProcBase.SILENT))
+        s.data = value
+        Hass.ProcHass.set_sensor("sensor.dsmr_elek_quart_mean")(s)
+    end
+    ProcBase.section(s; log = true) do
+        value = get(s.state, :runmeanpeak, nothing)
+        value === nothing &amp;&amp; throw(ProcBase.PipelineStop("runmeanpeak not available", ProcBase.SILENT))
+        s.data = value
+        Hass.ProcHass.set_sensor("sensor.dsmr_elek_quart_rmean")(s)
+    end
+    # gas meter reading
+    ProcBase.section(s; log = true) do
+        ProcRegex.float_and_tstamp_re(; state = s, pattern = r"0-1:24.2.3\((\d{12}[SW])\)\(([\d.]+)\*m3\)", digits = 3, parse = to_tstamp)
+        value = s.data
+        value isa AbstractDict &amp;&amp; haskey(value, "v") &amp;&amp; haskey(value, "t") ||
+            dsmr_fail("Missing value/time payload for sensor update")
+        ha = Hass.client()
+        Hass.entity_exists(ha, "sensor.dsmr_gas_cons") ||
+            dsmr_fail("Entity sensor.dsmr_gas_cons not found for sensor update")
+        Hass.set_state(ha, "sensor.dsmr_gas_cons", value["v"]; attributes = Dict{String,Any}("time" =&gt; value["t"]))
+    end
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_uptime-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_uptime</code><span class="md-kind">function</span><span class="md-docstring-sig">on_uptime(app, data)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Publish the uptime of the meter reader (<code class="md-code-inline">data[&quot;payload&quot;]</code>).</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L425-L431" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 425-431</a><pre><code class="language-julia">function on_uptime(app, data)
+    state = ProcBase.ProcState(data["payload"]; trig = "dsmr_uptime")
+    ProcBase.section(state; log = true) do
+        ProcConversion.to_int(; state, value = state.data)
+        Hass.ProcHass.set_sensor("sensor.dsmr_uptime")(state)
+    end
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_water-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_water</code><span class="md-kind">function</span><span class="md-docstring-sig">on_water(app, data)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Publish the water meter reading (<code class="md-code-inline">data[&quot;payload&quot;]</code>).</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L416-L422" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 416-422</a><pre><code class="language-julia">function on_water(app, data)
+    state = ProcBase.ProcState(data["payload"]; trig = "dsmr_water")
+    ProcBase.section(state; log = true) do
+        ProcConversion.to_int(; state, value = state.data)
+        Hass.ProcHass.set_sensor("sensor.dsmr_water_cons")(state)
+    end
+end</code></pre></div>
+</div>
+      </article>
+      <footer class="md-footer">
+<p>Built with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and <a href="https://github.com/mthelm85/MaterialDocs.jl">MaterialDocs.jl</a>.</p>
+      </footer>
+    </main>
+    <aside class="md-toc">
+      <div class="md-toc-inner">
+        <p class="md-toc-title">On this page</p>
+      </div>
+    </aside>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia-repl.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script src="../../../../../siteinfo.js"></script>
+  <script src="../../../../../../versions.js"></script>
+  <script src="../../../../../assets/materialdocs.js?v=151410b0"></script>
+</body>
+</html>

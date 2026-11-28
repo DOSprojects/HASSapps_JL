@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>project/apps/a_device/devices.jl — HASSapps_JL</title>
+  <link rel="stylesheet" href="../../../../../assets/materialdocs.css?v=7be23a48">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
+  <meta name="title" content="project/apps/a_device/devices.jl — HASSapps_JL">
+  <meta property="og:title" content="project/apps/a_device/devices.jl — HASSapps_JL">
+  <meta property="twitter:title" content="project/apps/a_device/devices.jl — HASSapps_JL">
+  <meta name="description" content="Documentation for HASSapps_JL.">
+  <meta property="og:description" content="Documentation for HASSapps_JL.">
+  <meta property="twitter:description" content="Documentation for HASSapps_JL.">
+  <link rel="stylesheet" href="../../../../../assets/custom.css">
+  <script>
+    (function(){
+      document.documentElement.classList.add('no-transition');
+      var t=localStorage.getItem('md-theme');if(t)document.documentElement.setAttribute('data-theme',t);
+      window.addEventListener('load',function(){setTimeout(function(){document.documentElement.classList.remove('no-transition');},50);});
+    })()
+  </script>
+</head>
+<body data-warn-outdated>
+  <header class="md-navbar">
+    <button id="md-hamburger" class="md-icon-btn md-hamburger" aria-label="Toggle navigation" aria-expanded="false"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+    <span class="md-navbar-title">HASSapps_JL</span>
+    <span class="md-navbar-spacer"></span>
+    <button id="md-search-btn" class="md-search-bar" aria-label="Search documentation" aria-expanded="false">
+      <svg class="md-icon md-search-bar-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <span class="md-search-bar-label">Search docs</span>
+      <kbd class="md-search-bar-kbd">Ctrl K</kbd>
+    </button>
+    <div id="md-version" class="md-version" hidden>
+      <button id="md-version-btn" class="md-version-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select documentation version">
+        <span id="md-version-current" class="md-version-current"></span>
+        <svg class="md-icon md-version-caret" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5z"/></svg>
+      </button>
+      <ul id="md-version-menu" class="md-version-menu" role="listbox" hidden></ul>
+    </div>
+    <a class="md-icon-btn md-repo-link" href="https://github.com/DOSprojects/HASSapps_JL" title="View the repository on GitHub" aria-label="View the repository on GitHub" rel="noopener" target="_blank"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0012 .3z"/></svg><span class="md-repo-label">GitHub</span></a>
+    <button id="md-theme-toggle" class="md-icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode"><svg class="md-icon md-icon-light" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg><svg class="md-icon md-icon-dark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
+  </header>
+  <div class="md-layout">
+    <nav class="md-sidebar">
+      <a href="../../../../../">Home</a>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Functional Description</span>
+        <a href="../../../../../1_functional_description/system-overview/">System overview</a>
+        <a href="../../../../../1_functional_description/app-lifecycle/">App lifecycle</a>
+        <a href="../../../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Development</span>
+        <a href="../../../../../2_development/dev_setup/">Development setup</a>
+        <a href="../../../../../2_development/repository-structure/">Repository structure</a>
+        <a href="../../../../../2_development/local-run/">Local run</a>
+        <a href="../../../../../2_development/remote-deployment/">Remote deployment</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Configuration</span>
+        <a href="../../../../../3_install_config/docker-installation/">Docker installation</a>
+        <a href="../../../../../3_install_config/project-configuration/">Project configuration</a>
+        <a href="../../../../../3_install_config/secrets/">Secrets</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Use</span>
+        <a href="../../../../../4_use/examples/">Examples</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">API Reference</span>
+        <a href="../../../../../5_api_reference/index/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HA_Core</span>
+          <a href="../../../../../api_files/core/_core/">Module</a>
+          <a href="../../../../../api_files/core/app_base/">Apps</a>
+          <a href="../../../../../api_files/core/engine/">Engine</a>
+          <a href="../../../../../api_files/core/triggers/">Triggers</a>
+          <a href="../../../../../api_files/core/handle_registry/">Handle registry</a>
+          <a href="../../../../../api_files/core/lifecycle/">Lifecycle</a>
+          <a href="../../../../../api_files/core/app_reload/">App reload</a>
+          <a href="../../../../../api_files/core/app_stats/">App stats</a>
+          <a href="../../../../../api_files/core/app_health/">App health</a>
+          <a href="../../../../../api_files/core/callback_watch/">Callback watch</a>
+          <a href="../../../../../api_files/core/logging/">Logging</a>
+          <a href="../../../../../api_files/core/project_store/">Project store</a>
+          <a href="../../../../../api_files/core/integration_registry/">Integration registry</a>
+          <a href="../../../../../api_files/core/sun_util/">Sun</a>
+          <a href="../../../../../api_files/core/backoff_util/">Backoff</a>
+          <a href="../../../../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Procs</span>
+          <a href="../../../../../api_files/modules/procs/proc_base/">Base</a>
+          <a href="../../../../../api_files/modules/procs/proc_buffer/">Buffer</a>
+          <a href="../../../../../api_files/modules/procs/proc_conversion/">Conversion</a>
+          <a href="../../../../../api_files/modules/procs/proc_regex/">Regex</a>
+          <a href="../../../../../api_files/modules/procs/proc_stat/">Stat</a>
+          <a href="../../../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Hass</span>
+          <a href="../../../../../api_files/integrations/hass/hass/">Module</a>
+          <a href="../../../../../api_files/integrations/hass/types/">Types</a>
+          <a href="../../../../../api_files/integrations/hass/connection/">Connection</a>
+          <a href="../../../../../api_files/integrations/hass/api/">API</a>
+          <a href="../../../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HassSim</span>
+          <a href="../../../../../api_files/integrations/hass_sim/hass_sim/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpListen</span>
+          <a href="../../../../../api_files/integrations/http_listen/http_listen/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpCall</span>
+          <a href="../../../../../api_files/integrations/http_call/http_call/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modbus</span>
+          <a href="../../../../../api_files/integrations/modbus/modbus/">Module</a>
+        </div>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Home Assistant Packages</span>
+        <a href="../../../../../6_hass_packages/hass-packages/">Packages</a>
+      </div>
+      <div class="md-nav-section">
+        <span class="md-nav-section-title">Project</span>
+        <a href="../../../../../7_project/overview/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modules</span>
+          <a href="../../../../../api_files/project/modules/almanak/almanak/">Almanak</a>
+          <a href="../../../../../api_files/project/modules/energy/energy/">Energy</a>
+          <a href="../../../../../api_files/project/modules/energy/solar/">Solar</a>
+        </div>
+        <div class="md-nav-section">
+          <span class="md-nav-section-title">Apps</span>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_controller</span>
+            <a href="../../../../../api_files/project/apps/a_controller/energy_controller/">Energy Controller</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_demo</span>
+            <a href="../../../../../api_files/project/apps/a_demo/example1/">Example1</a>
+            <a href="../../../../../api_files/project/apps/a_demo/example2/">Example2</a>
+            <a href="../../../../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+          </div>
+          <div class="md-nav-section">
+            <span class="md-nav-section-title">a_device</span>
+            <a href="../../../../../api_files/project/apps/a_device/devices/" class="md-nav-active">Devices</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_http</span>
+            <a href="../../../../../api_files/project/apps/a_http/openmeteo/">Openmeteo</a>
+            <a href="../../../../../api_files/project/apps/a_http/pws/">Pws</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_modbus</span>
+            <a href="../../../../../api_files/project/apps/a_modbus/enovates/">Enovates</a>
+            <a href="../../../../../api_files/project/apps/a_modbus/solis/">Solis</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_mqtt</span>
+            <a href="../../../../../api_files/project/apps/a_mqtt/dsmr/">Dsmr</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_nosort</span>
+            <a href="../../../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
+            <a href="../../../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../../todos/">TODOs</a>
+    </nav>
+    <main class="md-content">
+      <article class="md-article">
+      <div class="md-article-actions"><a class="md-icon-btn md-edit-link" href="https://github.com/DOSprojects/HASSapps_JL/blob/0000000000000000000000000000000000000000/docs/src_final/api_files/project/apps/a_device/devices.md" title="View source on GitHub" aria-label="View source on GitHub"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></a></div>
+<h1 id="project/apps/a_device/devices.jl" class="md-heading"><code class="md-code-inline">project/apps/a_device/devices.jl</code><a href="#project/apps/a_device/devices.jl" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<p>Configured pond devices and wind-based controller.</p>
+<p>Builds RF-backed pond devices from <code class="md-code-inline">AppConfig.settings</code>, routes their command helpers to the shared <code class="md-code-inline">Device</code> module, publishes device state after Home Assistant connects, and evaluates PWS/Open-Meteo wind thresholds for automatic pump, UV-lamp, and air-device requests. Controller commands update operating mode and schedule times.</p>
+<h1 id="Configuration-groups" class="md-heading">Configuration groups<a href="#Configuration-groups" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">devices</code>: RF command payloads, entities, initial state, and refresh intervals.</p>
+</li>
+<li><p><code class="md-code-inline">hass_retry</code>: timer that publishes the devices again until Home Assistant accepted them.</p>
+</li>
+<li><p><code class="md-code-inline">controller</code>: controlled app names, schedules, wind entities, hysteresis, and delays.</p>
+</li>
+<li><p><code class="md-code-inline">on_controller_update</code>: read wind inputs, calculate automatic requests, and publish controller attributes.</p>
+</li>
+</ul>
+<div class="md-docstring" id="AppDevices">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>AppDevices</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>App that runs the pond devices and their wind controller.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">ctx::AppContext</code>: Runtime context created by the core; the app never builds it.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L30-L32" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 30-32</a><pre><code class="language-julia">mutable struct AppDevices &lt;: AbstractApp
+    ctx::AppContext
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.app_config-Tuple{Type{AppDevices}}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.app_config</code><span class="md-kind">function</span><span class="md-docstring-sig">app_config(::Type{AppDevices})</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Static configuration of the app: log file and level, the controller command entity (<code class="md-code-inline">commands.controller</code>) and the settings: <code class="md-code-inline">devices</code> (name, entities, RF payloads, initial state and refresh timer of each device), <code class="md-code-inline">hass_retry</code> (timer that publishes the devices until Home Assistant accepted them) and <code class="md-code-inline">controller</code> (timer, entity, controlled devices, day schedules in HHMM and the wind thresholds with their on and off delays in seconds).</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L40-L63" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 40-63</a><pre><code class="language-julia">app_config(::Type{AppDevices}) = AppConfig(
+    log_file = "/applog/device.log",
+    log_level = "INFO",
+    commands = (; controller = "input_text.dev_controller_cmd"),
+    settings = (; devices = (
+        (; name = "dev_vijverpomp", entity = "binary_sensor.dev_vijver_pomp", command = "input_number.dev_vijver_pomp_cmd",
+            init_out = false, init_mode = true, interval = 3600, offset = 3,
+            rf_on = (device_id = "tristate_02a2aa_1", command = "ON"), rf_off = (device_id = "tristate_02a2aa_2", command = "ON")),
+        (; name = "dev_vijverlamp", entity = "binary_sensor.dev_vijver_uvlamp", command = "input_number.dev_vijver_uvlamp_cmd",
+            init_out = false, init_mode = true, interval = 3600, offset = 3,
+            rf_on = (device_id = "tristate_02a8aa_1", command = "ON"), rf_off = (device_id = "tristate_02a8aa_2", command = "ON")),
+        (; name = "dev_vijverlucht", entity = "binary_sensor.dev_vijver_lucht", command = "input_number.dev_vijver_lucht_cmd",
+            init_out = false, init_mode = true, interval = 3600, offset = 3,
+            rf_on = (device_id = "tristate_0a2a2a_1", command = "ON"), rf_off = (device_id = "tristate_0a2a2a_2", command = "ON")),
+    ), hass_retry = (; offset = 1, interval = 5), controller = (
+        interval = 180, offset = 1, entity = "sensor.dev_controller",
+        pump = "dev_vijverpomp", uv = "dev_vijverlamp", air = "dev_vijverlucht",
+        pump_start = 730, pump_end = 2200, air_start = 1, air_end = 730,
+        pws_speed = (; entity = "sensor.pws_out_windspeed_mean", min = 12, max = 15, on = 3600, off = 300),
+        pws_gust = (; entity = "sensor.pws_out_windgust_mean", min = 14, max = 17, on = 3600, off = 300),
+        meteo_speed = (; entity = "sensor.ometeo_windspeed", min = 18, max = 20, on = 3600, off = 300),
+        meteo_gust = (; entity = "sensor.ometeo_windgust", min = 30, max = 35, on = 3600, off = 300),
+    )),
+)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.initialize!-Tuple{AppDevices}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.initialize!</code><span class="md-kind">function</span><span class="md-docstring-sig">initialize!(app::AppDevices)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Build the devices and keep them in <code class="md-code-inline">ctx.state</code>, register a command and an update handler per device, the Home Assistant start and retry handlers, and the controller command and timer.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L78-L95" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 78-95</a><pre><code class="language-julia">function initialize!(app::AppDevices)
+    cfg = context(app).config.settings
+    devices = Dict{String,Any}()
+    for spec in cfg.devices
+        devices[spec.name] = DeviceRF(spec.name, spec.entity, spec.command, spec.rf_on, spec.rf_off;
+            init_out = spec.init_out, init_mode = spec.init_mode)
+        add_handle!(app, "$(spec.name)_command", TrigState(spec.command), (a, data) -&gt; on_device_command(a, spec.name, data))
+        add_handle!(app, "$(spec.name)_update", TrigEvery(spec.offset, spec.interval), (a, _) -&gt; on_device_update(a, spec.name))
+    end
+    context(app).state[:devices] = devices
+    context(app).state[:controller] = Dict{Symbol,Any}(
+        :state =&gt; :auto, :thresholds =&gt; Dict{Symbol,Any}(), :pump_auto =&gt; nothing, :air_auto =&gt; nothing)
+    ccfg = cfg.controller
+    add_handle!(app, "hass_started", TrigEvent("plugin_started"), on_hass_started)
+    add_handle!(app, "hass_retry", TrigEvery(cfg.hass_retry.offset, cfg.hass_retry.interval), on_hass_retry)
+    add_handle!(app, "controller_command", TrigState(context(app).config.commands.controller), on_controller_command)
+    add_handle!(app, "controller_update", TrigEvery(ccfg.offset, ccfg.interval), on_controller_update)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.terminate!-Tuple{AppDevices}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.terminate!</code><span class="md-kind">function</span><span class="md-docstring-sig">terminate!(app::AppDevices)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Close the Modbus connections of the devices.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L98-L102" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 98-102</a><pre><code class="language-julia">function terminate!(app::AppDevices)
+    for device in values(get(context(app).state, :devices, Dict{String,Any}()))
+        device isa DeviceModbus &amp;&amp; Modbus.close!(device.connection)
+    end
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="_between-Tuple{Any, Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>_between</code><span class="md-kind">function</span><span class="md-docstring-sig">_between(now_time, start_time, end_time)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return whether <code class="md-code-inline">now_time</code> is in the range from <code class="md-code-inline">start_time</code> up to <code class="md-code-inline">end_time</code>; a range may cross midnight.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L158-L160" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 158-160</a><pre><code class="language-julia">function _between(now_time, start_time, end_time)
+    start_time &lt;= end_time ? start_time &lt;= now_time &lt; end_time : now_time &gt;= start_time || now_time &lt; end_time
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="_sensor_value-Tuple{Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>_sensor_value</code><span class="md-kind">function</span><span class="md-docstring-sig">_sensor_value(entity)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the state of <code class="md-code-inline">entity</code> as a number, or <code class="md-code-inline">0.0</code> when it is missing or no number.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L194-L202" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 194-202</a><pre><code class="language-julia">function _sensor_value(entity)
+    value = Hass.state(Hass.client(), entity)
+    value === nothing &amp;&amp; return 0.0
+    try
+        Float64(value.state)
+    catch
+        0.0
+    end
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="_wind_gate!-NTuple{4, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>_wind_gate!</code><span class="md-kind">function</span><span class="md-docstring-sig">_wind_gate!(app, key, value, cfg)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Hysteresis gate of one wind threshold: it opens after the value stayed above <code class="md-code-inline">cfg.max</code> for <code class="md-code-inline">cfg.on</code> seconds and closes after it stayed below <code class="md-code-inline">cfg.min</code> for <code class="md-code-inline">cfg.off</code> seconds.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app; the gate state is kept in its controller state.</p>
+</li>
+<li><p><code class="md-code-inline">key</code>: name of the threshold, e.g. <code class="md-code-inline">:pws_speed</code>.</p>
+</li>
+<li><p><code class="md-code-inline">value</code>: current wind value.</p>
+</li>
+<li><p><code class="md-code-inline">cfg</code>: threshold settings (<code class="md-code-inline">min</code>, <code class="md-code-inline">max</code>, <code class="md-code-inline">on</code>, <code class="md-code-inline">off</code>).</p>
+</li>
+</ul>
+<p><strong>Returns</strong></p>
+<p><code class="md-code-inline">true</code> while the gate is open.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L175-L191" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 175-191</a><pre><code class="language-julia">function _wind_gate!(app, key, value, cfg)
+    state = get!(context(app).state[:controller][:thresholds], key) do
+        (; active = false, candidate = nothing, since = 0.0)
+    end
+    now_seconds = time()
+    if state.active
+        value &lt; cfg.min || return true
+        state.candidate === nothing &amp;&amp; (state = (; active = true, candidate = false, since = now_seconds); context(app).state[:controller][:thresholds][key] = state)
+        now_seconds - state.since &gt;= cfg.off &amp;&amp; (state = (; active = false, candidate = nothing, since = now_seconds); context(app).state[:controller][:thresholds][key] = state)
+    elseif value &gt; cfg.max
+        state.candidate === nothing &amp;&amp; (state = (; active = false, candidate = true, since = now_seconds); context(app).state[:controller][:thresholds][key] = state)
+        now_seconds - state.since &gt;= cfg.on &amp;&amp; (state = (; active = true, candidate = nothing, since = now_seconds); context(app).state[:controller][:thresholds][key] = state)
+    else
+        state.candidate === nothing || (state = (; active = state.active, candidate = nothing, since = now_seconds); context(app).state[:controller][:thresholds][key] = state)
+    end
+    state.active
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="device_by_name-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>device_by_name</code><span class="md-kind">function</span><span class="md-docstring-sig">device_by_name(app, name)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the device <code class="md-code-inline">name</code> of the app.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app.</p>
+</li>
+<li><p><code class="md-code-inline">name</code>: device name from <code class="md-code-inline">settings.devices</code>.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L72-L72" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 72-72</a><pre><code class="language-julia">device_by_name(app, name) = context(app).state[:devices][name]::Union{DeviceRF,DeviceModbus}</code></pre></div>
+</div>
+<div class="md-docstring" id="on_controller_command-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_controller_command</code><span class="md-kind">function</span><span class="md-docstring-sig">on_controller_command(app, data)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Apply a controller command: <code class="md-code-inline">state:off|manual|auto</code> or one of <code class="md-code-inline">pump_start</code>, <code class="md-code-inline">pump_end</code>, <code class="md-code-inline">air_start</code>, <code class="md-code-inline">air_end</code> with a HHMM value (for example <code class="md-code-inline">pump_start:730</code>), then update the controller.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app.</p>
+</li>
+<li><p><code class="md-code-inline">data</code>: state change of the controller command entity.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L212-L224" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 212-224</a><pre><code class="language-julia">function on_controller_command(app, data)
+    command = get(data, "new", nothing)
+    command isa AbstractString &amp;&amp; occursin(':', command) || return nothing
+    name, raw = split(command, ':'; limit = 2)
+    state = context(app).state[:controller]
+    if name == "state"
+        raw in ("off", "manual", "auto") || return nothing
+        state[:state] = Symbol(raw)
+    elseif name in ("pump_start", "pump_end", "air_start", "air_end")
+        state[Symbol(name)] = parse(Int, raw)
+    end
+    on_controller_update(app, nothing)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_controller_update-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_controller_update</code><span class="md-kind">function</span><span class="md-docstring-sig">on_controller_update(app, _)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Evaluate the wind gates and the day schedules, switch the pump, UV lamp and air device automatically when the request changed, and publish the controller state with its attributes.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app.</p>
+</li>
+<li><p><code class="md-code-inline">_</code>: unused timer payload.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L234-L260" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 234-260</a><pre><code class="language-julia">function on_controller_update(app, _)
+    cfg = context(app).config.settings.controller
+    runtime = context(app).state[:controller]
+    values = (
+        pws_speed = _wind_gate!(app, :pws_speed, _sensor_value(cfg.pws_speed.entity), cfg.pws_speed),
+        pws_gust = _wind_gate!(app, :pws_gust, _sensor_value(cfg.pws_gust.entity), cfg.pws_gust),
+        meteo_speed = _wind_gate!(app, :meteo_speed, _sensor_value(cfg.meteo_speed.entity), cfg.meteo_speed),
+        meteo_gust = _wind_gate!(app, :meteo_gust, _sensor_value(cfg.meteo_gust.entity), cfg.meteo_gust),
+    )
+    wind_ok = all(values)
+    current_time = Time(now())
+    pump_auto = runtime[:state] == :off ? false : runtime[:state] == :manual ? true : wind_ok &amp;&amp; _between(current_time, hhmm_to_time(get(runtime, :pump_start, cfg.pump_start)), hhmm_to_time(get(runtime, :pump_end, cfg.pump_end)))
+    air_auto = runtime[:state] == :off ? false : runtime[:state] == :manual ? true : wind_ok &amp;&amp; _between(current_time, hhmm_to_time(get(runtime, :air_start, cfg.air_start)), hhmm_to_time(get(runtime, :air_end, cfg.air_end)))
+    pump_auto != runtime[:pump_auto] &amp;&amp; (runtime[:pump_auto] = pump_auto; Device.set_auto!(device_by_name(app, cfg.pump), pump_auto); Device.set_auto!(device_by_name(app, cfg.uv), pump_auto))
+    air_auto != runtime[:air_auto] &amp;&amp; (runtime[:air_auto] = air_auto; Device.set_auto!(device_by_name(app, cfg.air), air_auto))
+    state_value = Dict(:off =&gt; 0, :manual =&gt; 1, :auto =&gt; 2)[runtime[:state]]
+    pump_start = get(runtime, :pump_start, cfg.pump_start)
+    pump_end = get(runtime, :pump_end, cfg.pump_end)
+    air_start = get(runtime, :air_start, cfg.air_start)
+    air_end = get(runtime, :air_end, cfg.air_end)
+    attrs = Dict("day_regime" =&gt; Int(_between(current_time, hhmm_to_time(pump_start), hhmm_to_time(pump_end))),
+        "wind_ok" =&gt; Int(wind_ok), "pws_windspeed" =&gt; values.pws_speed, "pws_windgust" =&gt; values.pws_gust,
+        "meteo_windspeed" =&gt; values.meteo_speed, "meteo_windgust" =&gt; values.meteo_gust,
+        "pump_uv_auto" =&gt; Int(pump_auto), "air_auto" =&gt; Int(air_auto),
+        "pump_start" =&gt; pump_start, "pump_end" =&gt; pump_end, "air_start" =&gt; air_start, "air_end" =&gt; air_end)
+    Hass.set_state(Hass.client(), cfg.entity, state_value; attributes = attrs)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_device_command-Tuple{Any, Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_device_command</code><span class="md-kind">function</span><span class="md-docstring-sig">on_device_command(app, name, data)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Pass a command from the command entity of a device to the device.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app.</p>
+</li>
+<li><p><code class="md-code-inline">name</code>: device name.</p>
+</li>
+<li><p><code class="md-code-inline">data</code>: state change of the command entity, or the command itself.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L152-L155" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 152-155</a><pre><code class="language-julia">function on_device_command(app, name, data)
+    command = get(data, "entity", nothing) == context(app).config.settings.devices[findfirst(x -&gt; x.name == name, context(app).config.settings.devices)].command ? get(data, "new", nothing) : data
+    Device.process_command!(device_by_name(app, name), command)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_device_update-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_device_update</code><span class="md-kind">function</span><span class="md-docstring-sig">on_device_update(app, name)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Publish the state of one device; a failure is logged.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app.</p>
+</li>
+<li><p><code class="md-code-inline">name</code>: device name.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L136-L142" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 136-142</a><pre><code class="language-julia">function on_device_update(app, name)
+    try
+        Device.publish!(device_by_name(app, name))
+    catch error
+        @warn("Device publication failed", device = name, reason = sprint(showerror, error))
+    end
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_hass_retry-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_hass_retry</code><span class="md-kind">function</span><span class="md-docstring-sig">on_hass_retry(app, _)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Publish the devices again until the first publication succeeded.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L125-L127" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 125-127</a><pre><code class="language-julia">function on_hass_retry(app, _)
+    get(context(app).state, :hass_published, false) || on_hass_started(app, nothing)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_hass_started-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_hass_started</code><span class="md-kind">function</span><span class="md-docstring-sig">on_hass_started(app, _)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Publish all devices and the controller once Home Assistant is up; a failure is logged and <code class="md-code-inline">on_hass_retry</code> tries again.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app.</p>
+</li>
+<li><p><code class="md-code-inline">_</code>: unused event payload.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L111-L122" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 111-122</a><pre><code class="language-julia">function on_hass_started(app, _)
+    try
+        for device in values(context(app).state[:devices])
+            Device.publish!(device)
+        end
+        on_controller_update(app, nothing)
+        context(app).state[:hass_published] = true
+    catch error
+        context(app).state[:hass_published] = false
+        @warn("Device publication waiting for Home Assistant", reason = sprint(showerror, error))
+    end
+end</code></pre></div>
+</div>
+      </article>
+      <footer class="md-footer">
+<p>Built with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and <a href="https://github.com/mthelm85/MaterialDocs.jl">MaterialDocs.jl</a>.</p>
+      </footer>
+    </main>
+    <aside class="md-toc">
+      <div class="md-toc-inner">
+        <p class="md-toc-title">On this page</p>
+      </div>
+    </aside>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia-repl.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script src="../../../../../siteinfo.js"></script>
+  <script src="../../../../../../versions.js"></script>
+  <script src="../../../../../assets/materialdocs.js?v=7be23a48"></script>
+</body>
+</html>

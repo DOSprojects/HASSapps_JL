@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>base/integrations/hass_sim/hass_sim.jl — HASSapps_JL</title>
+  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=ddc7dd1b">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
+  <meta name="title" content="base/integrations/hass_sim/hass_sim.jl — HASSapps_JL">
+  <meta property="og:title" content="base/integrations/hass_sim/hass_sim.jl — HASSapps_JL">
+  <meta property="twitter:title" content="base/integrations/hass_sim/hass_sim.jl — HASSapps_JL">
+  <meta name="description" content="Documentation for HASSapps_JL.">
+  <meta property="og:description" content="Documentation for HASSapps_JL.">
+  <meta property="twitter:description" content="Documentation for HASSapps_JL.">
+  <link rel="stylesheet" href="../../../../assets/custom.css">
+  <script>
+    (function(){
+      document.documentElement.classList.add('no-transition');
+      var t=localStorage.getItem('md-theme');if(t)document.documentElement.setAttribute('data-theme',t);
+      window.addEventListener('load',function(){setTimeout(function(){document.documentElement.classList.remove('no-transition');},50);});
+    })()
+  </script>
+</head>
+<body data-warn-outdated>
+  <header class="md-navbar">
+    <button id="md-hamburger" class="md-icon-btn md-hamburger" aria-label="Toggle navigation" aria-expanded="false"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+    <span class="md-navbar-title">HASSapps_JL</span>
+    <span class="md-navbar-spacer"></span>
+    <button id="md-search-btn" class="md-search-bar" aria-label="Search documentation" aria-expanded="false">
+      <svg class="md-icon md-search-bar-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <span class="md-search-bar-label">Search docs</span>
+      <kbd class="md-search-bar-kbd">Ctrl K</kbd>
+    </button>
+    <div id="md-version" class="md-version" hidden>
+      <button id="md-version-btn" class="md-version-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select documentation version">
+        <span id="md-version-current" class="md-version-current"></span>
+        <svg class="md-icon md-version-caret" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5z"/></svg>
+      </button>
+      <ul id="md-version-menu" class="md-version-menu" role="listbox" hidden></ul>
+    </div>
+    <a class="md-icon-btn md-repo-link" href="https://github.com/DOSprojects/HASSapps_JL" title="View the repository on GitHub" aria-label="View the repository on GitHub" rel="noopener" target="_blank"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0012 .3z"/></svg><span class="md-repo-label">GitHub</span></a>
+    <button id="md-theme-toggle" class="md-icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode"><svg class="md-icon md-icon-light" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg><svg class="md-icon md-icon-dark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
+  </header>
+  <div class="md-layout">
+    <nav class="md-sidebar">
+      <a href="../../../../">Home</a>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Functional Description</span>
+        <a href="../../../../1_functional_description/system-overview/">System overview</a>
+        <a href="../../../../1_functional_description/app-lifecycle/">App lifecycle</a>
+        <a href="../../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Development</span>
+        <a href="../../../../2_development/dev_setup/">Development setup</a>
+        <a href="../../../../2_development/repository-structure/">Repository structure</a>
+        <a href="../../../../2_development/local-run/">Local run</a>
+        <a href="../../../../2_development/remote-deployment/">Remote deployment</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Configuration</span>
+        <a href="../../../../3_install_config/docker-installation/">Docker installation</a>
+        <a href="../../../../3_install_config/project-configuration/">Project configuration</a>
+        <a href="../../../../3_install_config/secrets/">Secrets</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Use</span>
+        <a href="../../../../4_use/examples/">Examples</a>
+      </div>
+      <div class="md-nav-section">
+        <span class="md-nav-section-title">API Reference</span>
+        <a href="../../../../5_api_reference/index/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HA_Core</span>
+          <a href="../../../../api_files/core/_core/">Module</a>
+          <a href="../../../../api_files/core/app_base/">Apps</a>
+          <a href="../../../../api_files/core/engine/">Engine</a>
+          <a href="../../../../api_files/core/triggers/">Triggers</a>
+          <a href="../../../../api_files/core/handle_registry/">Handle registry</a>
+          <a href="../../../../api_files/core/lifecycle/">Lifecycle</a>
+          <a href="../../../../api_files/core/app_reload/">App reload</a>
+          <a href="../../../../api_files/core/app_stats/">App stats</a>
+          <a href="../../../../api_files/core/app_health/">App health</a>
+          <a href="../../../../api_files/core/callback_watch/">Callback watch</a>
+          <a href="../../../../api_files/core/logging/">Logging</a>
+          <a href="../../../../api_files/core/project_store/">Project store</a>
+          <a href="../../../../api_files/core/integration_registry/">Integration registry</a>
+          <a href="../../../../api_files/core/sun_util/">Sun</a>
+          <a href="../../../../api_files/core/backoff_util/">Backoff</a>
+          <a href="../../../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Procs</span>
+          <a href="../../../../api_files/modules/procs/proc_base/">Base</a>
+          <a href="../../../../api_files/modules/procs/proc_buffer/">Buffer</a>
+          <a href="../../../../api_files/modules/procs/proc_conversion/">Conversion</a>
+          <a href="../../../../api_files/modules/procs/proc_regex/">Regex</a>
+          <a href="../../../../api_files/modules/procs/proc_stat/">Stat</a>
+          <a href="../../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Hass</span>
+          <a href="../../../../api_files/integrations/hass/hass/">Module</a>
+          <a href="../../../../api_files/integrations/hass/types/">Types</a>
+          <a href="../../../../api_files/integrations/hass/connection/">Connection</a>
+          <a href="../../../../api_files/integrations/hass/api/">API</a>
+          <a href="../../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+        </div>
+        <div class="md-nav-section">
+          <span class="md-nav-section-title">HassSim</span>
+          <a href="../../../../api_files/integrations/hass_sim/hass_sim/" class="md-nav-active">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpListen</span>
+          <a href="../../../../api_files/integrations/http_listen/http_listen/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpCall</span>
+          <a href="../../../../api_files/integrations/http_call/http_call/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modbus</span>
+          <a href="../../../../api_files/integrations/modbus/modbus/">Module</a>
+        </div>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Home Assistant Packages</span>
+        <a href="../../../../6_hass_packages/hass-packages/">Packages</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Project</span>
+        <a href="../../../../7_project/overview/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modules</span>
+          <a href="../../../../api_files/project/modules/almanak/almanak/">Almanak</a>
+          <a href="../../../../api_files/project/modules/energy/energy/">Energy</a>
+          <a href="../../../../api_files/project/modules/energy/solar/">Solar</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Apps</span>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_controller</span>
+            <a href="../../../../api_files/project/apps/a_controller/energy_controller/">Energy Controller</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_demo</span>
+            <a href="../../../../api_files/project/apps/a_demo/example1/">Example1</a>
+            <a href="../../../../api_files/project/apps/a_demo/example2/">Example2</a>
+            <a href="../../../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_device</span>
+            <a href="../../../../api_files/project/apps/a_device/devices/">Devices</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_http</span>
+            <a href="../../../../api_files/project/apps/a_http/openmeteo/">Openmeteo</a>
+            <a href="../../../../api_files/project/apps/a_http/pws/">Pws</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_modbus</span>
+            <a href="../../../../api_files/project/apps/a_modbus/enovates/">Enovates</a>
+            <a href="../../../../api_files/project/apps/a_modbus/solis/">Solis</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_mqtt</span>
+            <a href="../../../../api_files/project/apps/a_mqtt/dsmr/">Dsmr</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_nosort</span>
+            <a href="../../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
+            <a href="../../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../todos/">TODOs</a>
+    </nav>
+    <main class="md-content">
+      <article class="md-article">
+      <div class="md-article-actions"><a class="md-icon-btn md-edit-link" href="https://github.com/DOSprojects/HASSapps_JL/blob/0000000000000000000000000000000000000000/docs/src_final/api_files/integrations/hass_sim/hass_sim.md" title="View source on GitHub" aria-label="View source on GitHub"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></a></div>
+<h1 id="base/integrations/hass_sim/hass_sim.jl" class="md-heading"><code class="md-code-inline">base/integrations/hass_sim/hass_sim.jl</code><a href="#base/integrations/hass_sim/hass_sim.jl" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<p>Dummy Home Assistant connector.</p>
+<p>An in-memory stand-in for Home Assistant, for tests and for apps that run without a real connection (see <code class="md-code-inline">example2.jl</code>). It keeps states and attributes for configured entities and can produce random values for them.</p>
+<p>Contents:</p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">LibHassSim</code>: the connector with its entities, states, attributes, random number generator and connection state.</p>
+</li>
+<li><p><code class="md-code-inline">get_state</code>, <code class="md-code-inline">get_states</code>: read the state of one entity or of all.</p>
+</li>
+<li><p><code class="md-code-inline">set_state!</code>: write a state with optional attributes; the <code class="md-code-inline">on_change</code> callback gets <code class="md-code-inline">(entity, old, new, attrs)</code>.</p>
+</li>
+<li><p><code class="md-code-inline">randomize!</code>: give every configured entity a new random value that fits its domain (<code class="md-code-inline">random_value</code>).</p>
+</li>
+<li><p><code class="md-code-inline">connect!</code>, <code class="md-code-inline">disconnect!</code>, <code class="md-code-inline">isconnected</code>: simulate the connection; the <code class="md-code-inline">on_connection</code> callback gets <code class="md-code-inline">up</code>.</p>
+</li>
+<li><p><code class="md-code-inline">configured_entities</code>: the entity IDs the connector knows.</p>
+</li>
+</ul>
+<p>Requests to an entity that is not configured, or while disconnected, are explicit errors.</p>
+<div class="md-docstring" id="HassSim">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-module"><code>HassSim</code><span class="md-kind">module</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Dummy Home Assistant connector.</p>
+<p>An in-memory stand-in for Home Assistant, for tests and for apps that run without a real connection (see <code class="md-code-inline">example2.jl</code>). It keeps states and attributes for configured entities and can produce random values for them.</p>
+<p>Contents:</p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">LibHassSim</code>: the connector with its entities, states, attributes, random number generator and connection state.</p>
+</li>
+<li><p><code class="md-code-inline">get_state</code>, <code class="md-code-inline">get_states</code>: read the state of one entity or of all.</p>
+</li>
+<li><p><code class="md-code-inline">set_state!</code>: write a state with optional attributes; the <code class="md-code-inline">on_change</code> callback gets <code class="md-code-inline">(entity, old, new, attrs)</code>.</p>
+</li>
+<li><p><code class="md-code-inline">randomize!</code>: give every configured entity a new random value that fits its domain (<code class="md-code-inline">random_value</code>).</p>
+</li>
+<li><p><code class="md-code-inline">connect!</code>, <code class="md-code-inline">disconnect!</code>, <code class="md-code-inline">isconnected</code>: simulate the connection; the <code class="md-code-inline">on_connection</code> callback gets <code class="md-code-inline">up</code>.</p>
+</li>
+<li><p><code class="md-code-inline">configured_entities</code>: the entity IDs the connector knows.</p>
+</li>
+</ul>
+<p>Requests to an entity that is not configured, or while disconnected, are explicit errors.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass_sim/hass_sim.jl.html#L16-L214" target="_blank" rel="noopener">base/integrations/hass_sim/hass_sim.jl, lines 16-214</a><pre><code class="language-julia">module HassSim
+
+using Random
+
+export LibHassSim,
+    get_state,
+    get_states,
+    set_state!,
+    randomize!,
+    configured_entities,
+    isconnected,
+    connect!,
+    disconnect!
+
+# =============================================================================
+# TYPES
+# =============================================================================
+
+"""
+In-memory Home Assistant connector used by tests and simulation apps.
+
+# Fields
+- `entities::Dict{String,Symbol}`: Entity ID =&gt; domain.
+- `states::Dict{String,Any}`: Current values by entity ID.
+- `attributes::Dict{String,Dict{String,Any}}`: Attributes by entity ID.
+- `rng::AbstractRNG`: Source of random values.
+- `on_change::Union{Nothing,Function}`: Called as `on_change(entity, old, new, attrs)`.
+- `connected::Bool`: Whether requests are served.
+- `on_connection::Union{Nothing,Function}`: Called as `on_connection(up)` on a change.
+"""
+mutable struct LibHassSim
+    entities::Dict{String,Symbol}
+    states::Dict{String,Any}
+    attributes::Dict{String,Dict{String,Any}}
+    rng::AbstractRNG
+    on_change::Union{Nothing,Function}
+    connected::Bool
+    on_connection::Union{Nothing,Function}
+end
+
+"""
+Create a dummy connector for configured Home Assistant entities.
+
+`entities` maps entity IDs to Home Assistant domains:
+
+```julia
+Dict(
+    "sensor.temperature" =&gt; :sensor,
+    "binary_sensor.motion" =&gt; :binary_sensor,
+    "light.living_room" =&gt; :light,
+)
+```
+
+With `connected=false` the connector starts down, like Home Assistant that is not reachable yet.
+`get_state` and `set_state!` then throw until `connect!`. `on_connection(up::Bool)` is called on every
+change, not at construction, so an app can turn it into an event and read initial state on connect.
+
+`on_change(entity, old, new, attrs)` is called when a value changes. `attrs` are the entity's attributes,
+set with `set_state!(...; attrs=...)`. An attribute-only change updates `get_state` but calls nothing.
+
+# Arguments
+- `entities::AbstractDict`: entity ID =&gt; domain.
+
+# Keywords
+- `rng::AbstractRNG=Random.default_rng()`: source of random values.
+- `on_change::Union{Nothing,Function}=nothing`: called when a value changes.
+- `connected::Bool=true`: initial connection state.
+- `on_connection::Union{Nothing,Function}=nothing`: called as `on_connection(up)` on a connection change.
+"""
+function LibHassSim(entities::AbstractDict; rng::AbstractRNG = Random.default_rng(), on_change::Union{Nothing,Function} = nothing, connected::Bool = true, on_connection::Union{Nothing,Function} = nothing)
+    configured = Dict{String,Symbol}(
+        string(entity_id) =&gt; Symbol(replace(string(domain), "-" =&gt; "_")) for
+        (entity_id, domain) in entities
+    )
+    return LibHassSim(
+        configured,
+        Dict{String,Any}(),
+        Dict{String,Dict{String,Any}}(),
+        rng,
+        on_change,
+        connected,
+        on_connection,
+    )
+end
+
+LibHassSim(; rng::AbstractRNG = Random.default_rng()) =
+    LibHassSim(Dict{String,Symbol}(); rng = rng)
+
+"Return whether the connector can serve requests."
+isconnected(connector::LibHassSim) = connector.connected
+
+"Mark the connector connected and call `on_connection(true)` when that is a change."
+connect!(connector::LibHassSim) = set_connected!(connector, true)
+
+"Mark the connector disconnected and call `on_connection(false)` when that is a change."
+disconnect!(connector::LibHassSim) = set_connected!(connector, false)
+
+"Set the connected flag and call `on_connection(up)` when it changed."
+function set_connected!(connector::LibHassSim, up::Bool)
+    connector.connected == up &amp;&amp; return nothing
+    connector.connected = up
+    connector.on_connection === nothing || connector.on_connection(up)
+    return nothing
+end
+
+"Throw an error when the connector is not connected."
+require_connected(connector::LibHassSim) =
+    connector.connected || error("Home Assistant is not connected")
+
+"Return the configured entity IDs in sorted order."
+configured_entities(connector::LibHassSim) = sort!(collect(keys(connector.entities)))
+
+"""Return a random value appropriate for a Home Assistant domain."""
+function random_value(connector::LibHassSim, domain::Symbol)
+    domain == :binary_sensor &amp;&amp; return rand(connector.rng, Bool) ? "on" : "off"
+    domain == :sensor &amp;&amp; return round(rand(connector.rng) * 100; digits = 2)
+    domain in (:light, :switch, :input_boolean, :fan, :lock) &amp;&amp;
+        return rand(connector.rng, ("on", "off"))
+    domain == :cover &amp;&amp; return rand(connector.rng, ("open", "closed"))
+    domain == :number &amp;&amp; return rand(connector.rng) * 100
+    domain == :input_number &amp;&amp; return rand(connector.rng) * 100
+    domain == :input_select &amp;&amp;
+        return rand(connector.rng, ("option_a", "option_b", "option_c"))
+    domain == :climate &amp;&amp; return rand(connector.rng, 16.0:0.5:28.0)
+    domain == :media_player &amp;&amp; return rand(connector.rng, ("playing", "paused", "off"))
+    return rand(connector.rng, ("on", "off"))
+end
+
+"""
+Return a random state dictionary for one configured entity.
+
+# Arguments
+- `connector::LibHassSim`: connector to read.
+- `entity_id::AbstractString`: configured entity ID.
+"""
+function get_state(connector::LibHassSim, entity_id::AbstractString)
+    require_connected(connector)
+    id = String(entity_id)
+    domain = get(connector.entities, id) do
+        error("Entity '$id' is not configured")
+    end
+    value = get!(connector.states, id) do
+        random_value(connector, domain)
+    end
+    return Dict{String,Any}(
+        "entity_id" =&gt; id,
+        "domain" =&gt; String(domain),
+        "state" =&gt; value,
+        "attributes" =&gt; copy(get(connector.attributes, id, Dict{String,Any}())),
+    )
+end
+
+"""Return random state dictionaries for all configured entities."""
+function get_states(connector::LibHassSim)
+    Dict(
+        entity_id =&gt; get_state(connector, entity_id) for
+        entity_id in configured_entities(connector)
+    )
+end
+
+"""
+Set an entity value, and its attributes when `attrs` is given, and notify the state-change callback.
+
+# Arguments
+- `connector::LibHassSim`: connector to change.
+- `entity_id::AbstractString`: configured entity ID.
+- `value`: new value.
+
+# Keywords
+- `attrs::Union{Nothing,AbstractDict}=nothing`: new attributes; `nothing` keeps the old ones.
+"""
+function set_state!(connector::LibHassSim, entity_id::AbstractString, value; attrs::Union{Nothing,AbstractDict} = nothing)
+    require_connected(connector)
+    id = String(entity_id)
+    haskey(connector.entities, id) || error("Entity '$id' is not configured")
+    old = get(connector.states, id, nothing)
+    connector.states[id] = value
+    attrs === nothing ||
+        (connector.attributes[id] = Dict{String,Any}(string(k) =&gt; v for (k, v) in attrs))
+    old == value ||
+        connector.on_change === nothing ||
+        connector.on_change(
+            id,
+            old,
+            value,
+            copy(get(connector.attributes, id, Dict{String,Any}())),
+        )
+    return nothing
+end
+
+"""Generate and publish new random values for all configured entities."""
+function randomize!(connector::LibHassSim)
+    for (entity_id, domain) in connector.entities
+        set_state!(connector, entity_id, random_value(connector, domain))
+    end
+    return get_states(connector)
+end
+
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HassSim.LibHassSim">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>Main.HassSim.LibHassSim</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>In-memory Home Assistant connector used by tests and simulation apps.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">entities::Dict{String,Symbol}</code>: Entity ID =&gt; domain.</p>
+</li>
+<li><p><code class="md-code-inline">states::Dict{String,Any}</code>: Current values by entity ID.</p>
+</li>
+<li><p><code class="md-code-inline">attributes::Dict{String,Dict{String,Any}}</code>: Attributes by entity ID.</p>
+</li>
+<li><p><code class="md-code-inline">rng::AbstractRNG</code>: Source of random values.</p>
+</li>
+<li><p><code class="md-code-inline">on_change::Union{Nothing,Function}</code>: Called as <code class="md-code-inline">on_change(entity, old, new, attrs)</code>.</p>
+</li>
+<li><p><code class="md-code-inline">connected::Bool</code>: Whether requests are served.</p>
+</li>
+<li><p><code class="md-code-inline">on_connection::Union{Nothing,Function}</code>: Called as <code class="md-code-inline">on_connection(up)</code> on a change.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass_sim/hass_sim.jl.html#L46-L54" target="_blank" rel="noopener">base/integrations/hass_sim/hass_sim.jl, lines 46-54</a><pre><code class="language-julia">mutable struct LibHassSim
+    entities::Dict{String,Symbol}
+    states::Dict{String,Any}
+    attributes::Dict{String,Dict{String,Any}}
+    rng::AbstractRNG
+    on_change::Union{Nothing,Function}
+    connected::Bool
+    on_connection::Union{Nothing,Function}
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HassSim.LibHassSim-Tuple{AbstractDict}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HassSim.LibHassSim</code><span class="md-kind">function</span><span class="md-docstring-sig">LibHassSim(entities::AbstractDict; rng::AbstractRNG = Random.default_rng(), on_change::Union{Nothing, Function} = nothing, connected::Bool = true, on_connection::Union{Nothing, Function} = nothing)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Create a dummy connector for configured Home Assistant entities.</p>
+<p><code class="md-code-inline">entities</code> maps entity IDs to Home Assistant domains:</p>
+<div class="md-code-block">
+<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
+<pre><code class="language-julia">Dict(
+    &quot;sensor.temperature&quot; =&gt; :sensor,
+    &quot;binary_sensor.motion&quot; =&gt; :binary_sensor,
+    &quot;light.living_room&quot; =&gt; :light,
+)</code></pre>
+</div>
+<p>With <code class="md-code-inline">connected=false</code> the connector starts down, like Home Assistant that is not reachable yet. <code class="md-code-inline">get_state</code> and <code class="md-code-inline">set_state!</code> then throw until <code class="md-code-inline">connect!</code>. <code class="md-code-inline">on_connection(up::Bool)</code> is called on every change, not at construction, so an app can turn it into an event and read initial state on connect.</p>
+<p><code class="md-code-inline">on_change(entity, old, new, attrs)</code> is called when a value changes. <code class="md-code-inline">attrs</code> are the entity&#39;s attributes, set with <code class="md-code-inline">set_state!(...; attrs=...)</code>. An attribute-only change updates <code class="md-code-inline">get_state</code> but calls nothing.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">entities::AbstractDict</code>: entity ID =&gt; domain.</p>
+</li>
+</ul>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">rng::AbstractRNG=Random.default_rng()</code>: source of random values.</p>
+</li>
+<li><p><code class="md-code-inline">on_change::Union{Nothing,Function}=nothing</code>: called when a value changes.</p>
+</li>
+<li><p><code class="md-code-inline">connected::Bool=true</code>: initial connection state.</p>
+</li>
+<li><p><code class="md-code-inline">on_connection::Union{Nothing,Function}=nothing</code>: called as <code class="md-code-inline">on_connection(up)</code> on a connection change.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass_sim/hass_sim.jl.html#L85-L99" target="_blank" rel="noopener">base/integrations/hass_sim/hass_sim.jl, lines 85-99</a><pre><code class="language-julia">function LibHassSim(entities::AbstractDict; rng::AbstractRNG = Random.default_rng(), on_change::Union{Nothing,Function} = nothing, connected::Bool = true, on_connection::Union{Nothing,Function} = nothing)
+    configured = Dict{String,Symbol}(
+        string(entity_id) =&gt; Symbol(replace(string(domain), "-" =&gt; "_")) for
+        (entity_id, domain) in entities
+    )
+    return LibHassSim(
+        configured,
+        Dict{String,Any}(),
+        Dict{String,Dict{String,Any}}(),
+        rng,
+        on_change,
+        connected,
+        on_connection,
+    )
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HassSim.configured_entities-Tuple{LibHassSim}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HassSim.configured_entities</code><span class="md-kind">function</span><span class="md-docstring-sig">configured_entities(connector::LibHassSim)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the configured entity IDs in sorted order.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass_sim/hass_sim.jl.html#L126-L126" target="_blank" rel="noopener">base/integrations/hass_sim/hass_sim.jl, lines 126-126</a><pre><code class="language-julia">configured_entities(connector::LibHassSim) = sort!(collect(keys(connector.entities)))</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HassSim.connect!-Tuple{LibHassSim}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HassSim.connect!</code><span class="md-kind">function</span><span class="md-docstring-sig">connect!(connector::LibHassSim)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Mark the connector connected and call <code class="md-code-inline">on_connection(true)</code> when that is a change.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass_sim/hass_sim.jl.html#L108-L108" target="_blank" rel="noopener">base/integrations/hass_sim/hass_sim.jl, lines 108-108</a><pre><code class="language-julia">connect!(connector::LibHassSim) = set_connected!(connector, true)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HassSim.disconnect!-Tuple{LibHassSim}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HassSim.disconnect!</code><span class="md-kind">function</span><span class="md-docstring-sig">disconnect!(connector::LibHassSim)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Mark the connector disconnected and call <code class="md-code-inline">on_connection(false)</code> when that is a change.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass_sim/hass_sim.jl.html#L111-L111" target="_blank" rel="noopener">base/integrations/hass_sim/hass_sim.jl, lines 111-111</a><pre><code class="language-julia">disconnect!(connector::LibHassSim) = set_connected!(connector, false)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HassSim.get_state-Tuple{LibHassSim, AbstractString}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HassSim.get_state</code><span class="md-kind">function</span><span class="md-docstring-sig">get_state(connector::LibHassSim, entity_id::AbstractString)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return a random state dictionary for one configured entity.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">connector::LibHassSim</code>: connector to read.</p>
+</li>
+<li><p><code class="md-code-inline">entity_id::AbstractString</code>: configured entity ID.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass_sim/hass_sim.jl.html#L151-L166" target="_blank" rel="noopener">base/integrations/hass_sim/hass_sim.jl, lines 151-166</a><pre><code class="language-julia">function get_state(connector::LibHassSim, entity_id::AbstractString)
+    require_connected(connector)
+    id = String(entity_id)
+    domain = get(connector.entities, id) do
+        error("Entity '$id' is not configured")
+    end
+    value = get!(connector.states, id) do
+        random_value(connector, domain)
+    end
+    return Dict{String,Any}(
+        "entity_id" =&gt; id,
+        "domain" =&gt; String(domain),
+        "state" =&gt; value,
+        "attributes" =&gt; copy(get(connector.attributes, id, Dict{String,Any}())),
+    )
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HassSim.get_states-Tuple{LibHassSim}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HassSim.get_states</code><span class="md-kind">function</span><span class="md-docstring-sig">get_states(connector::LibHassSim)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return random state dictionaries for all configured entities.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass_sim/hass_sim.jl.html#L169-L174" target="_blank" rel="noopener">base/integrations/hass_sim/hass_sim.jl, lines 169-174</a><pre><code class="language-julia">function get_states(connector::LibHassSim)
+    Dict(
+        entity_id =&gt; get_state(connector, entity_id) for
+        entity_id in configured_entities(connector)
+    )
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HassSim.isconnected-Tuple{LibHassSim}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HassSim.isconnected</code><span class="md-kind">function</span><span class="md-docstring-sig">isconnected(connector::LibHassSim)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return whether the connector can serve requests.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass_sim/hass_sim.jl.html#L105-L105" target="_blank" rel="noopener">base/integrations/hass_sim/hass_sim.jl, lines 105-105</a><pre><code class="language-julia">isconnected(connector::LibHassSim) = connector.connected</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HassSim.random_value-Tuple{LibHassSim, Symbol}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HassSim.random_value</code><span class="md-kind">function</span><span class="md-docstring-sig">random_value(connector::LibHassSim, domain::Symbol)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return a random value appropriate for a Home Assistant domain.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass_sim/hass_sim.jl.html#L129-L142" target="_blank" rel="noopener">base/integrations/hass_sim/hass_sim.jl, lines 129-142</a><pre><code class="language-julia">function random_value(connector::LibHassSim, domain::Symbol)
+    domain == :binary_sensor &amp;&amp; return rand(connector.rng, Bool) ? "on" : "off"
+    domain == :sensor &amp;&amp; return round(rand(connector.rng) * 100; digits = 2)
+    domain in (:light, :switch, :input_boolean, :fan, :lock) &amp;&amp;
+        return rand(connector.rng, ("on", "off"))
+    domain == :cover &amp;&amp; return rand(connector.rng, ("open", "closed"))
+    domain == :number &amp;&amp; return rand(connector.rng) * 100
+    domain == :input_number &amp;&amp; return rand(connector.rng) * 100
+    domain == :input_select &amp;&amp;
+        return rand(connector.rng, ("option_a", "option_b", "option_c"))
+    domain == :climate &amp;&amp; return rand(connector.rng, 16.0:0.5:28.0)
+    domain == :media_player &amp;&amp; return rand(connector.rng, ("playing", "paused", "off"))
+    return rand(connector.rng, ("on", "off"))
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HassSim.randomize!-Tuple{LibHassSim}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HassSim.randomize!</code><span class="md-kind">function</span><span class="md-docstring-sig">randomize!(connector::LibHassSim)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Generate and publish new random values for all configured entities.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass_sim/hass_sim.jl.html#L207-L212" target="_blank" rel="noopener">base/integrations/hass_sim/hass_sim.jl, lines 207-212</a><pre><code class="language-julia">function randomize!(connector::LibHassSim)
+    for (entity_id, domain) in connector.entities
+        set_state!(connector, entity_id, random_value(connector, domain))
+    end
+    return get_states(connector)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HassSim.require_connected-Tuple{LibHassSim}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HassSim.require_connected</code><span class="md-kind">function</span><span class="md-docstring-sig">require_connected(connector::LibHassSim)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Throw an error when the connector is not connected.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass_sim/hass_sim.jl.html#L122-L123" target="_blank" rel="noopener">base/integrations/hass_sim/hass_sim.jl, lines 122-123</a><pre><code class="language-julia">require_connected(connector::LibHassSim) =
+    connector.connected || error("Home Assistant is not connected")</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HassSim.set_connected!-Tuple{LibHassSim, Bool}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HassSim.set_connected!</code><span class="md-kind">function</span><span class="md-docstring-sig">set_connected!(connector::LibHassSim, up::Bool)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Set the connected flag and call <code class="md-code-inline">on_connection(up)</code> when it changed.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass_sim/hass_sim.jl.html#L114-L119" target="_blank" rel="noopener">base/integrations/hass_sim/hass_sim.jl, lines 114-119</a><pre><code class="language-julia">function set_connected!(connector::LibHassSim, up::Bool)
+    connector.connected == up &amp;&amp; return nothing
+    connector.connected = up
+    connector.on_connection === nothing || connector.on_connection(up)
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HassSim.set_state!-Tuple{LibHassSim, AbstractString, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HassSim.set_state!</code><span class="md-kind">function</span><span class="md-docstring-sig">set_state!(connector::LibHassSim, entity_id::AbstractString, value; attrs::Union{Nothing, AbstractDict} = nothing)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Set an entity value, and its attributes when <code class="md-code-inline">attrs</code> is given, and notify the state-change callback.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">connector::LibHassSim</code>: connector to change.</p>
+</li>
+<li><p><code class="md-code-inline">entity_id::AbstractString</code>: configured entity ID.</p>
+</li>
+<li><p><code class="md-code-inline">value</code>: new value.</p>
+</li>
+</ul>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">attrs::Union{Nothing,AbstractDict}=nothing</code>: new attributes; <code class="md-code-inline">nothing</code> keeps the old ones.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass_sim/hass_sim.jl.html#L187-L204" target="_blank" rel="noopener">base/integrations/hass_sim/hass_sim.jl, lines 187-204</a><pre><code class="language-julia">function set_state!(connector::LibHassSim, entity_id::AbstractString, value; attrs::Union{Nothing,AbstractDict} = nothing)
+    require_connected(connector)
+    id = String(entity_id)
+    haskey(connector.entities, id) || error("Entity '$id' is not configured")
+    old = get(connector.states, id, nothing)
+    connector.states[id] = value
+    attrs === nothing ||
+        (connector.attributes[id] = Dict{String,Any}(string(k) =&gt; v for (k, v) in attrs))
+    old == value ||
+        connector.on_change === nothing ||
+        connector.on_change(
+            id,
+            old,
+            value,
+            copy(get(connector.attributes, id, Dict{String,Any}())),
+        )
+    return nothing
+end</code></pre></div>
+</div>
+      </article>
+      <footer class="md-footer">
+<p>Built with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and <a href="https://github.com/mthelm85/MaterialDocs.jl">MaterialDocs.jl</a>.</p>
+      </footer>
+    </main>
+    <aside class="md-toc">
+      <div class="md-toc-inner">
+        <p class="md-toc-title">On this page</p>
+      </div>
+    </aside>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia-repl.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script src="../../../../siteinfo.js"></script>
+  <script src="../../../../../versions.js"></script>
+  <script src="../../../../assets/materialdocs.js?v=ddc7dd1b"></script>
+</body>
+</html>

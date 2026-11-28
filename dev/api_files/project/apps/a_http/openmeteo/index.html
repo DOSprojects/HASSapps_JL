@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>project/apps/a_http/openmeteo.jl — HASSapps_JL</title>
+  <link rel="stylesheet" href="../../../../../assets/materialdocs.css?v=8b572f63">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
+  <meta name="title" content="project/apps/a_http/openmeteo.jl — HASSapps_JL">
+  <meta property="og:title" content="project/apps/a_http/openmeteo.jl — HASSapps_JL">
+  <meta property="twitter:title" content="project/apps/a_http/openmeteo.jl — HASSapps_JL">
+  <meta name="description" content="Documentation for HASSapps_JL.">
+  <meta property="og:description" content="Documentation for HASSapps_JL.">
+  <meta property="twitter:description" content="Documentation for HASSapps_JL.">
+  <link rel="stylesheet" href="../../../../../assets/custom.css">
+  <script>
+    (function(){
+      document.documentElement.classList.add('no-transition');
+      var t=localStorage.getItem('md-theme');if(t)document.documentElement.setAttribute('data-theme',t);
+      window.addEventListener('load',function(){setTimeout(function(){document.documentElement.classList.remove('no-transition');},50);});
+    })()
+  </script>
+</head>
+<body data-warn-outdated>
+  <header class="md-navbar">
+    <button id="md-hamburger" class="md-icon-btn md-hamburger" aria-label="Toggle navigation" aria-expanded="false"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+    <span class="md-navbar-title">HASSapps_JL</span>
+    <span class="md-navbar-spacer"></span>
+    <button id="md-search-btn" class="md-search-bar" aria-label="Search documentation" aria-expanded="false">
+      <svg class="md-icon md-search-bar-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <span class="md-search-bar-label">Search docs</span>
+      <kbd class="md-search-bar-kbd">Ctrl K</kbd>
+    </button>
+    <div id="md-version" class="md-version" hidden>
+      <button id="md-version-btn" class="md-version-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select documentation version">
+        <span id="md-version-current" class="md-version-current"></span>
+        <svg class="md-icon md-version-caret" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5z"/></svg>
+      </button>
+      <ul id="md-version-menu" class="md-version-menu" role="listbox" hidden></ul>
+    </div>
+    <a class="md-icon-btn md-repo-link" href="https://github.com/DOSprojects/HASSapps_JL" title="View the repository on GitHub" aria-label="View the repository on GitHub" rel="noopener" target="_blank"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0012 .3z"/></svg><span class="md-repo-label">GitHub</span></a>
+    <button id="md-theme-toggle" class="md-icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode"><svg class="md-icon md-icon-light" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg><svg class="md-icon md-icon-dark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
+  </header>
+  <div class="md-layout">
+    <nav class="md-sidebar">
+      <a href="../../../../../">Home</a>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Functional Description</span>
+        <a href="../../../../../1_functional_description/system-overview/">System overview</a>
+        <a href="../../../../../1_functional_description/app-lifecycle/">App lifecycle</a>
+        <a href="../../../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Development</span>
+        <a href="../../../../../2_development/dev_setup/">Development setup</a>
+        <a href="../../../../../2_development/repository-structure/">Repository structure</a>
+        <a href="../../../../../2_development/local-run/">Local run</a>
+        <a href="../../../../../2_development/remote-deployment/">Remote deployment</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Configuration</span>
+        <a href="../../../../../3_install_config/docker-installation/">Docker installation</a>
+        <a href="../../../../../3_install_config/project-configuration/">Project configuration</a>
+        <a href="../../../../../3_install_config/secrets/">Secrets</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Use</span>
+        <a href="../../../../../4_use/examples/">Examples</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">API Reference</span>
+        <a href="../../../../../5_api_reference/index/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HA_Core</span>
+          <a href="../../../../../api_files/core/_core/">Module</a>
+          <a href="../../../../../api_files/core/app_base/">Apps</a>
+          <a href="../../../../../api_files/core/engine/">Engine</a>
+          <a href="../../../../../api_files/core/triggers/">Triggers</a>
+          <a href="../../../../../api_files/core/handle_registry/">Handle registry</a>
+          <a href="../../../../../api_files/core/lifecycle/">Lifecycle</a>
+          <a href="../../../../../api_files/core/app_reload/">App reload</a>
+          <a href="../../../../../api_files/core/app_stats/">App stats</a>
+          <a href="../../../../../api_files/core/app_health/">App health</a>
+          <a href="../../../../../api_files/core/callback_watch/">Callback watch</a>
+          <a href="../../../../../api_files/core/logging/">Logging</a>
+          <a href="../../../../../api_files/core/project_store/">Project store</a>
+          <a href="../../../../../api_files/core/integration_registry/">Integration registry</a>
+          <a href="../../../../../api_files/core/sun_util/">Sun</a>
+          <a href="../../../../../api_files/core/backoff_util/">Backoff</a>
+          <a href="../../../../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Procs</span>
+          <a href="../../../../../api_files/modules/procs/proc_base/">Base</a>
+          <a href="../../../../../api_files/modules/procs/proc_buffer/">Buffer</a>
+          <a href="../../../../../api_files/modules/procs/proc_conversion/">Conversion</a>
+          <a href="../../../../../api_files/modules/procs/proc_regex/">Regex</a>
+          <a href="../../../../../api_files/modules/procs/proc_stat/">Stat</a>
+          <a href="../../../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Hass</span>
+          <a href="../../../../../api_files/integrations/hass/hass/">Module</a>
+          <a href="../../../../../api_files/integrations/hass/types/">Types</a>
+          <a href="../../../../../api_files/integrations/hass/connection/">Connection</a>
+          <a href="../../../../../api_files/integrations/hass/api/">API</a>
+          <a href="../../../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HassSim</span>
+          <a href="../../../../../api_files/integrations/hass_sim/hass_sim/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpListen</span>
+          <a href="../../../../../api_files/integrations/http_listen/http_listen/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpCall</span>
+          <a href="../../../../../api_files/integrations/http_call/http_call/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modbus</span>
+          <a href="../../../../../api_files/integrations/modbus/modbus/">Module</a>
+        </div>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Home Assistant Packages</span>
+        <a href="../../../../../6_hass_packages/hass-packages/">Packages</a>
+      </div>
+      <div class="md-nav-section">
+        <span class="md-nav-section-title">Project</span>
+        <a href="../../../../../7_project/overview/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modules</span>
+          <a href="../../../../../api_files/project/modules/almanak/almanak/">Almanak</a>
+          <a href="../../../../../api_files/project/modules/energy/energy/">Energy</a>
+          <a href="../../../../../api_files/project/modules/energy/solar/">Solar</a>
+        </div>
+        <div class="md-nav-section">
+          <span class="md-nav-section-title">Apps</span>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_controller</span>
+            <a href="../../../../../api_files/project/apps/a_controller/energy_controller/">Energy Controller</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_demo</span>
+            <a href="../../../../../api_files/project/apps/a_demo/example1/">Example1</a>
+            <a href="../../../../../api_files/project/apps/a_demo/example2/">Example2</a>
+            <a href="../../../../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_device</span>
+            <a href="../../../../../api_files/project/apps/a_device/devices/">Devices</a>
+          </div>
+          <div class="md-nav-section">
+            <span class="md-nav-section-title">a_http</span>
+            <a href="../../../../../api_files/project/apps/a_http/openmeteo/" class="md-nav-active">Openmeteo</a>
+            <a href="../../../../../api_files/project/apps/a_http/pws/">Pws</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_modbus</span>
+            <a href="../../../../../api_files/project/apps/a_modbus/enovates/">Enovates</a>
+            <a href="../../../../../api_files/project/apps/a_modbus/solis/">Solis</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_mqtt</span>
+            <a href="../../../../../api_files/project/apps/a_mqtt/dsmr/">Dsmr</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_nosort</span>
+            <a href="../../../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
+            <a href="../../../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../../todos/">TODOs</a>
+    </nav>
+    <main class="md-content">
+      <article class="md-article">
+      <div class="md-article-actions"><a class="md-icon-btn md-edit-link" href="https://github.com/DOSprojects/HASSapps_JL/blob/0000000000000000000000000000000000000000/docs/src_final/api_files/project/apps/a_http/openmeteo.md" title="View source on GitHub" aria-label="View source on GitHub"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></a></div>
+<h1 id="project/apps/a_http/openmeteo.jl" class="md-heading"><code class="md-code-inline">project/apps/a_http/openmeteo.jl</code><a href="#project/apps/a_http/openmeteo.jl" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<p>Open-Meteo weather and air-quality app.</p>
+<p>Polls the configured Open-Meteo endpoints for the project location and publishes mapped weather, radiation, and air-quality values. Timer handlers fetch each service independently; missing response fields leave their existing Home Assistant state unchanged. Static endpoint, sensor, and conversion tables define the output contract.</p>
+<h1 id="Lifecycle" class="md-heading">Lifecycle<a href="#Lifecycle" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">initialize!</code>: build the queries into <code class="md-code-inline">ctx.state</code> and register weather and air-quality timers.</p>
+</li>
+<li><p><code class="md-code-inline">on_weather</code> and <code class="md-code-inline">on_air</code>: fetch, decode, and publish each service response.</p>
+</li>
+</ul>
+<h1 id="Configuration" class="md-heading">Configuration<a href="#Configuration" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app_config</code>: log file, the <code class="md-code-inline">panel</code> orientation (<code class="md-code-inline">tilt</code>, <code class="md-code-inline">azimuth</code>) and the <code class="md-code-inline">http</code> settings (<code class="md-code-inline">timeout</code>, <code class="md-code-inline">retries</code>, <code class="md-code-inline">retry_delay</code>, <code class="md-code-inline">fail_after</code>, <code class="md-code-inline">retry</code>, <code class="md-code-inline">retry_max</code>) passed to <code class="md-code-inline">HttpCall</code>.</p>
+</li>
+<li><p><code class="md-code-inline">OMETEO_ENDPOINTS</code>: service URLs.</p>
+</li>
+<li><p><code class="md-code-inline">OMETEO_WEATHER_FIELDS</code>, <code class="md-code-inline">OMETEO_WEATHER_SENSORS</code> and <code class="md-code-inline">OMETEO_AIR_SENSORS</code>: requested fields and the sensor each field is written to.</p>
+</li>
+</ul>
+<h1 id="Helpers" class="md-heading">Helpers<a href="#Helpers" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">ometeo_fetch</code>: fetch one service into a pipeline run.</p>
+</li>
+<li><p><code class="md-code-inline">_proc_ometeo_cloud</code>: the hourly cloud cover attributes.</p>
+</li>
+</ul>
+<div class="md-docstring" id="OMETEO_AIR_SENSORS">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-const"><code>OMETEO_AIR_SENSORS</code><span class="md-kind">const</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Air quality field to request and of the answer =&gt; sensor that gets it.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/openmeteo.jl.html#L108-L129" target="_blank" rel="noopener">project/apps/a_http/openmeteo.jl, lines 108-129</a><pre><code class="language-julia">const OMETEO_AIR_SENSORS = (
+    "european_aqi" =&gt; "sensor.oairq_quality",
+    "european_aqi_pm10" =&gt; "sensor.oairq_quality_pm10",
+    "european_aqi_pm2_5" =&gt; "sensor.oairq_quality_pm2_5",
+    "european_aqi_nitrogen_dioxide" =&gt; "sensor.oairq_quality_no2",
+    "european_aqi_sulphur_dioxide" =&gt; "sensor.oairq_quality_so2",
+    "european_aqi_ozone" =&gt; "sensor.oairq_quality_o3",
+    "pm10" =&gt; "sensor.oairq_pm10",
+    "pm2_5" =&gt; "sensor.oairq_pm2_5",
+    "carbon_monoxide" =&gt; "sensor.oairq_co",
+    "carbon_dioxide" =&gt; "sensor.oairq_co2",
+    "nitrogen_dioxide" =&gt; "sensor.oairq_no2",
+    "sulphur_dioxide" =&gt; "sensor.oairq_so2",
+    "ammonia" =&gt; "sensor.oairq_nh3",
+    "ozone" =&gt; "sensor.oairq_o3",
+    "aerosol_optical_depth" =&gt; "sensor.oairq_od_aerosol",
+    "dust" =&gt; "sensor.oairq_dust",
+    "alder_pollen" =&gt; "sensor.oairq_p_els",
+    "birch_pollen" =&gt; "sensor.oairq_p_berk",
+    "grass_pollen" =&gt; "sensor.oairq_p_gras",
+    "mugwort_pollen" =&gt; "sensor.oairq_p_bijvoet",
+)</code></pre></div>
+</div>
+<div class="md-docstring" id="OMETEO_ENDPOINTS">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-const"><code>OMETEO_ENDPOINTS</code><span class="md-kind">const</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Services to poll; replaced in tests.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/openmeteo.jl.html#L44-L45" target="_blank" rel="noopener">project/apps/a_http/openmeteo.jl, lines 44-45</a><pre><code class="language-julia">const OMETEO_ENDPOINTS =
+    Ref((weather = "https://api.open-meteo.com/v1/forecast", air = "https://air-quality-api.open-meteo.com/v1/air-quality"))</code></pre></div>
+</div>
+<div class="md-docstring" id="OMETEO_WEATHER_FIELDS">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-const"><code>OMETEO_WEATHER_FIELDS</code><span class="md-kind">const</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Current weather fields to request.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/openmeteo.jl.html#L48-L77" target="_blank" rel="noopener">project/apps/a_http/openmeteo.jl, lines 48-77</a><pre><code class="language-julia">const OMETEO_WEATHER_FIELDS = (
+    "temperature_2m",
+    "relative_humidity_2m",
+    "dew_point_2m",
+    "apparent_temperature",
+    "precipitation_probability",
+    "precipitation",
+    "weather_code",
+    "pressure_msl",
+    "surface_pressure",
+    "cloud_cover",
+    "visibility",
+    "evapotranspiration",
+    "et0_fao_evapotranspiration",
+    "wind_speed_10m",
+    "wind_direction_10m",
+    "wind_gusts_10m",
+    "soil_temperature_0cm",
+    "soil_moisture_0_to_1cm",
+    "uv_index",
+    "uv_index_clear_sky",
+    "cape",
+    "freezing_level_height",
+    "shortwave_radiation",
+    "direct_radiation",
+    "diffuse_radiation",
+    "direct_normal_irradiance",
+    "global_tilted_irradiance",
+    "terrestrial_radiation",
+)</code></pre></div>
+</div>
+<div class="md-docstring" id="OMETEO_WEATHER_SENSORS">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-const"><code>OMETEO_WEATHER_SENSORS</code><span class="md-kind">const</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Weather field of the answer =&gt; sensor that gets it.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/openmeteo.jl.html#L80-L105" target="_blank" rel="noopener">project/apps/a_http/openmeteo.jl, lines 80-105</a><pre><code class="language-julia">const OMETEO_WEATHER_SENSORS = (
+    "temperature_2m" =&gt; "sensor.ometeo_temp",
+    "relative_humidity_2m" =&gt; "sensor.ometeo_humidity",
+    "dew_point_2m" =&gt; "sensor.ometeo_dewpoint",
+    "apparent_temperature" =&gt; "sensor.ometeo_tempf",
+    "precipitation_probability" =&gt; "sensor.ometeo_precipitation_prob",
+    "precipitation" =&gt; "sensor.ometeo_precipitation",
+    "weather_code" =&gt; "sensor.ometeo_wid",
+    "pressure_msl" =&gt; "sensor.ometeo_pressure",
+    "visibility" =&gt; "sensor.ometeo_visibility",
+    "evapotranspiration" =&gt; "sensor.ometeo_evapotransp",
+    "et0_fao_evapotranspiration" =&gt; "sensor.ometeo_evapotransp_et0",
+    "wind_speed_10m" =&gt; "sensor.ometeo_windspeed",
+    "wind_gusts_10m" =&gt; "sensor.ometeo_windgust",
+    "soil_temperature_0cm" =&gt; "sensor.ometeo_temperature_soil0",
+    "soil_moisture_0_to_1cm" =&gt; "sensor.ometeo_moisture_soil01",
+    "uv_index" =&gt; "sensor.ometeo_uvi",
+    "cape" =&gt; "sensor.ometeo_cape",
+    "freezing_level_height" =&gt; "sensor.ometeo_height_freeze",
+    "shortwave_radiation" =&gt; "sensor.ometeo_shortwave_radiation",
+    "direct_radiation" =&gt; "sensor.ometeo_direct_radiation",
+    "diffuse_radiation" =&gt; "sensor.ometeo_diffuse_radiation",
+    "direct_normal_irradiance" =&gt; "sensor.ometeo_direct_normal_irradiance",
+    "global_tilted_irradiance" =&gt; "sensor.ometeo_global_tilted_irradiance",
+    "terrestrial_radiation" =&gt; "sensor.ometeo_terrestrial_radiation",
+)</code></pre></div>
+</div>
+<div class="md-docstring" id="AppOpenMeteo">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>AppOpenMeteo</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>App that polls Open-Meteo.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">ctx::AppContext</code>: Runtime context created by the core; the app never builds it.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/openmeteo.jl.html#L141-L143" target="_blank" rel="noopener">project/apps/a_http/openmeteo.jl, lines 141-143</a><pre><code class="language-julia">mutable struct AppOpenMeteo &lt;: AbstractApp
+    ctx::AppContext
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.app_config-Tuple{Type{AppOpenMeteo}}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.app_config</code><span class="md-kind">function</span><span class="md-docstring-sig">app_config(::Type{AppOpenMeteo})</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Static configuration of the app: log file and level, the solar panel orientation in degrees (<code class="md-code-inline">settings.panel</code>: <code class="md-code-inline">tilt</code> and <code class="md-code-inline">azimuth</code>, used for the tilted irradiance), and the settings of the HTTP calls (<code class="md-code-inline">settings.http</code>): <code class="md-code-inline">timeout</code> and <code class="md-code-inline">retries</code> with <code class="md-code-inline">retry_delay</code> per request, and <code class="md-code-inline">fail_after</code>, <code class="md-code-inline">retry</code> and <code class="md-code-inline">retry_max</code> for the host window.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/openmeteo.jl.html#L150-L158" target="_blank" rel="noopener">project/apps/a_http/openmeteo.jl, lines 150-158</a><pre><code class="language-julia">app_config(::Type{AppOpenMeteo}) = AppConfig(
+    log_file = "/applog/openmeteo.log",
+    log_level = "INFO",
+    # HTTP call: timeout and pause between extra GET attempts in s, extra attempts, and the host window (calls in a row without an answer, first and largest skip time in s).
+    settings = (;
+        panel = (; tilt = 47, azimuth = 60),
+        http = (; timeout = 8, retries = 1, retry_delay = 2, fail_after = 3, retry = 5, retry_max = 120),
+    ),
+)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.initialize!-Tuple{AppOpenMeteo}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.initialize!</code><span class="md-kind">function</span><span class="md-docstring-sig">initialize!(app::AppOpenMeteo)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Build the weather and air-quality queries from the project location and the panel settings into <code class="md-code-inline">ctx.state</code> (<code class="md-code-inline">:weather_query</code>, <code class="md-code-inline">:air_query</code>),  then register the weather timer (every 661 s) and the air-quality timer (every 662 s, one second later). A missing <code class="md-code-inline">[location]</code> table or key throws a <code class="md-code-inline">KeyError</code>.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/openmeteo.jl.html#L165-L180" target="_blank" rel="noopener">project/apps/a_http/openmeteo.jl, lines 165-180</a><pre><code class="language-julia">function initialize!(app::AppOpenMeteo)
+    ctx = context(app)
+    location = ctx.store.config["location"]
+    where_ = ["latitude" =&gt; location["latitude"], "longitude" =&gt; location["longitude"]]
+    panel = ctx.config.settings.panel
+    ctx.state[:weather_query] = [
+        where_...,
+        "tilt" =&gt; panel.tilt,
+        "azimuth" =&gt; panel.azimuth,
+        "current" =&gt; join(OMETEO_WEATHER_FIELDS, ","),
+        "hourly" =&gt; "cloud_cover",
+    ]
+    ctx.state[:air_query] = [where_..., "current" =&gt; join(first.(OMETEO_AIR_SENSORS), ",")]
+    add_handle!(app, "weather", TrigEvery(0, 661), on_weather)
+    add_handle!(app, "air", TrigEvery(1, 662), on_air)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="_proc_ometeo_cloud-Tuple{ProcState}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>_proc_ometeo_cloud</code><span class="md-kind">function</span><span class="md-docstring-sig">_proc_ometeo_cloud(s::ProcBase.ProcState)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Proc: the cloud cover in <code class="md-code-inline">data</code> with the hourly cloud cover of today and tomorrow as attributes (24 values each).</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/openmeteo.jl.html#L221-L251" target="_blank" rel="noopener">project/apps/a_http/openmeteo.jl, lines 221-251</a><pre><code class="language-julia">function _proc_ometeo_cloud(s::ProcBase.ProcState)
+    attr = Dict{String,Any}("today" =&gt; Any[nothing for _ = 1:24], "tomorrow" =&gt; Any[nothing for _ = 1:24])
+    payload = get(s.state, :payload, nothing)
+    hourly = payload isa AbstractDict ? get(payload, "hourly", nothing) : nothing
+    times = hourly isa AbstractDict ? get(hourly, "time", nothing) : nothing
+    clouds = hourly isa AbstractDict ? get(hourly, "cloud_cover", nothing) : nothing
+    if times isa AbstractVector &amp;&amp; clouds isa AbstractVector
+        # the first two dates of the answer are today and tomorrow
+        dates = String[]
+        for one_time in times
+            one_time isa AbstractString &amp;&amp; occursin('T', one_time) || continue
+            date = first(split(one_time, 'T'; limit = 2))
+            date in dates || push!(dates, date)
+            length(dates) &gt;= 2 &amp;&amp; break
+        end
+        for (one_time, cloud) in zip(times, clouds)
+            one_time isa AbstractString &amp;&amp; occursin('T', one_time) || continue
+            date, clock = split(one_time, 'T'; limit = 2)
+            length(clock) &gt;= 5 || continue
+            hour = tryparse(Int, clock[1:2])
+            hour !== nothing &amp;&amp; 0 &lt;= hour &lt;= 23 || continue
+            if length(dates) &gt;= 1 &amp;&amp; date == dates[1]
+                attr["today"][hour+1] = cloud
+            elseif length(dates) &gt;= 2 &amp;&amp; date == dates[2]
+                attr["tomorrow"][hour+1] = cloud
+            end
+        end
+    end
+    s.data = Dict{String,Any}("state" =&gt; s.data, "attr" =&gt; attr)
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="ometeo_fetch-Tuple{AbstractString, AbstractString, Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>ometeo_fetch</code><span class="md-kind">function</span><span class="md-docstring-sig">ometeo_fetch(trig::AbstractString, url::AbstractString, query, http)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Fetch one service into a new run.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">trig::AbstractString</code>: name of the run, used in log lines.</p>
+</li>
+<li><p><code class="md-code-inline">url::AbstractString</code>: service URL.</p>
+</li>
+<li><p><code class="md-code-inline">query</code>: query parameters of the request.</p>
+</li>
+<li><p><code class="md-code-inline">http</code>: <code class="md-code-inline">settings.http</code> of the app, passed on to <code class="md-code-inline">HttpCall.fetch_http</code>.</p>
+</li>
+</ul>
+<p><strong>Returns</strong></p>
+<p>The run with the answer in <code class="md-code-inline">data</code> and the current values in <code class="md-code-inline">buffer</code>, or <code class="md-code-inline">nothing</code> when the request or the answer failed.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/openmeteo.jl.html#L198-L214" target="_blank" rel="noopener">project/apps/a_http/openmeteo.jl, lines 198-214</a><pre><code class="language-julia">function ometeo_fetch(trig::AbstractString, url::AbstractString, query, http)
+    s = ProcBase.ProcState(nothing; trig)
+    ProcBase.section(s) do
+        HttpCall.fetch_http(url; query, http...)(s)
+    end
+    if s.stop != ProcBase.OK
+        @error("OpenMeteo $trig: $(s.msg)")
+        return nothing
+    end
+    if !(s.data isa AbstractDict)
+        @error("OpenMeteo $trig: the answer is no JSON object: $(first(repr(s.data), 200))")
+        return nothing
+    end
+    s.state[:payload] = s.data
+    s.buffer = get(s.data, "current", Dict{String,Any}())
+    return s
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_air-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_air</code><span class="md-kind">function</span><span class="md-docstring-sig">on_air(app, data)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Fetch the current air quality and publish every mapped field.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app.</p>
+</li>
+<li><p><code class="md-code-inline">data</code>: unused timer payload.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/openmeteo.jl.html#L299-L314" target="_blank" rel="noopener">project/apps/a_http/openmeteo.jl, lines 299-314</a><pre><code class="language-julia">function on_air(app, data)
+    settings = context(app).config.settings
+    s = ometeo_fetch("openmeteo_air", OMETEO_ENDPOINTS[].air, context(app).state[:air_query], settings.http)
+    s === nothing &amp;&amp; return nothing
+    ts = ProcBase.ProcState(localtime_iso(app); trig = "timestamp")
+    ProcBase.section(ts; log = true) do
+        Hass.ProcHass.set_timestamp("sensor.ometeo")(ts)
+    end
+    for (field, sensor) in OMETEO_AIR_SENSORS
+        ProcBase.section(s; log = true) do
+            ProcBuffer.dict_get(; state = s, key = field, stoptype = ProcBase.SILENT)
+            Hass.ProcHass.set_sensor(sensor)(s)
+        end
+    end
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_weather-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_weather</code><span class="md-kind">function</span><span class="md-docstring-sig">on_weather(app, data)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Fetch the current weather and publish every mapped field, the cloud cover with the hourly forecast, and the wind direction as degrees and text.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app.</p>
+</li>
+<li><p><code class="md-code-inline">data</code>: unused timer payload.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/openmeteo.jl.html#L264-L290" target="_blank" rel="noopener">project/apps/a_http/openmeteo.jl, lines 264-290</a><pre><code class="language-julia">function on_weather(app, data)
+    settings = context(app).config.settings
+    s = ometeo_fetch("openmeteo_weather", OMETEO_ENDPOINTS[].weather, context(app).state[:weather_query], settings.http)
+    s === nothing &amp;&amp; return nothing
+    ts = ProcBase.ProcState(localtime_iso(app); trig = "timestamp")
+    ProcBase.section(ts; log = true) do
+        Hass.ProcHass.set_timestamp("sensor.ometeo")(ts)
+    end
+    for (field, sensor) in OMETEO_WEATHER_SENSORS
+        ProcBase.section(s; log = true) do
+            ProcBuffer.dict_get(; state = s, key = field, stoptype = ProcBase.SILENT)
+            Hass.ProcHass.set_sensor(sensor)(s)
+        end
+    end
+    ProcBase.section(s; log = true) do
+        ProcBuffer.dict_get(; state = s, key = "cloud_cover", stoptype = ProcBase.SILENT)
+        _proc_ometeo_cloud(s)
+        Hass.ProcHass.set_sensor_attr("sensor.ometeo_clouds")(s)
+    end
+    ProcBase.section(s; log = true) do
+        ProcBuffer.dict_get(; state = s, key = "wind_direction_10m", stoptype = ProcBase.SILENT)
+        Hass.ProcHass.set_sensor("sensor.ometeo_winddirection")(s)
+        ProcConversion.to_compass(; state = s)
+        Hass.ProcHass.set_sensor("sensor.ometeo_windcardinal")(s)
+    end
+    return nothing
+end</code></pre></div>
+</div>
+      </article>
+      <footer class="md-footer">
+<p>Built with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and <a href="https://github.com/mthelm85/MaterialDocs.jl">MaterialDocs.jl</a>.</p>
+      </footer>
+    </main>
+    <aside class="md-toc">
+      <div class="md-toc-inner">
+        <p class="md-toc-title">On this page</p>
+      </div>
+    </aside>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia-repl.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script src="../../../../../siteinfo.js"></script>
+  <script src="../../../../../../versions.js"></script>
+  <script src="../../../../../assets/materialdocs.js?v=8b572f63"></script>
+</body>
+</html>

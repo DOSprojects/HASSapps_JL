@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>base/core/app_base.jl</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+body { margin: 0; background: #000; color: #e6edf3; font: 13px/20px Consolas, "Courier New", monospace; }
+h1 { margin: 0; padding: 8px 16px; font: 14px/20px Consolas, monospace; background: #161b22; position: sticky; top: 0; z-index: 2; }
+.wrap { position: relative; display: flex; padding: 8px 0; }
+.gutter { padding: 0 12px; text-align: right; color: #6e7681; user-select: none; }
+.gutter a { display: block; color: inherit; text-decoration: none; }
+pre { margin: 0; flex: 1; overflow-x: auto; }
+pre code.hljs { padding: 0; background: transparent; font: inherit; line-height: 20px; }
+#mark { position: absolute; left: 0; right: 0; background: rgba(88, 166, 255, 0.18); pointer-events: none; display: none; }
+</style></head><body>
+<h1>base/core/app_base.jl</h1>
+<div class="wrap"><div id="mark"></div>
+<div class="gutter"><a id="L1" href="#L1">1</a>
+<a id="L2" href="#L2">2</a>
+<a id="L3" href="#L3">3</a>
+<a id="L4" href="#L4">4</a>
+<a id="L5" href="#L5">5</a>
+<a id="L6" href="#L6">6</a>
+<a id="L7" href="#L7">7</a>
+<a id="L8" href="#L8">8</a>
+<a id="L9" href="#L9">9</a>
+<a id="L10" href="#L10">10</a>
+<a id="L11" href="#L11">11</a>
+<a id="L12" href="#L12">12</a>
+<a id="L13" href="#L13">13</a>
+<a id="L14" href="#L14">14</a>
+<a id="L15" href="#L15">15</a>
+<a id="L16" href="#L16">16</a>
+<a id="L17" href="#L17">17</a>
+<a id="L18" href="#L18">18</a>
+<a id="L19" href="#L19">19</a>
+<a id="L20" href="#L20">20</a>
+<a id="L21" href="#L21">21</a>
+<a id="L22" href="#L22">22</a>
+<a id="L23" href="#L23">23</a>
+<a id="L24" href="#L24">24</a>
+<a id="L25" href="#L25">25</a>
+<a id="L26" href="#L26">26</a>
+<a id="L27" href="#L27">27</a>
+<a id="L28" href="#L28">28</a>
+<a id="L29" href="#L29">29</a>
+<a id="L30" href="#L30">30</a>
+<a id="L31" href="#L31">31</a>
+<a id="L32" href="#L32">32</a>
+<a id="L33" href="#L33">33</a>
+<a id="L34" href="#L34">34</a>
+<a id="L35" href="#L35">35</a>
+<a id="L36" href="#L36">36</a>
+<a id="L37" href="#L37">37</a>
+<a id="L38" href="#L38">38</a>
+<a id="L39" href="#L39">39</a>
+<a id="L40" href="#L40">40</a>
+<a id="L41" href="#L41">41</a>
+<a id="L42" href="#L42">42</a>
+<a id="L43" href="#L43">43</a>
+<a id="L44" href="#L44">44</a>
+<a id="L45" href="#L45">45</a>
+<a id="L46" href="#L46">46</a>
+<a id="L47" href="#L47">47</a>
+<a id="L48" href="#L48">48</a>
+<a id="L49" href="#L49">49</a>
+<a id="L50" href="#L50">50</a>
+<a id="L51" href="#L51">51</a>
+<a id="L52" href="#L52">52</a>
+<a id="L53" href="#L53">53</a>
+<a id="L54" href="#L54">54</a>
+<a id="L55" href="#L55">55</a>
+<a id="L56" href="#L56">56</a>
+<a id="L57" href="#L57">57</a>
+<a id="L58" href="#L58">58</a>
+<a id="L59" href="#L59">59</a>
+<a id="L60" href="#L60">60</a>
+<a id="L61" href="#L61">61</a>
+<a id="L62" href="#L62">62</a>
+<a id="L63" href="#L63">63</a>
+<a id="L64" href="#L64">64</a>
+<a id="L65" href="#L65">65</a>
+<a id="L66" href="#L66">66</a>
+<a id="L67" href="#L67">67</a>
+<a id="L68" href="#L68">68</a>
+<a id="L69" href="#L69">69</a>
+<a id="L70" href="#L70">70</a>
+<a id="L71" href="#L71">71</a>
+<a id="L72" href="#L72">72</a>
+<a id="L73" href="#L73">73</a>
+<a id="L74" href="#L74">74</a>
+<a id="L75" href="#L75">75</a>
+<a id="L76" href="#L76">76</a>
+<a id="L77" href="#L77">77</a>
+<a id="L78" href="#L78">78</a>
+<a id="L79" href="#L79">79</a>
+<a id="L80" href="#L80">80</a>
+<a id="L81" href="#L81">81</a>
+<a id="L82" href="#L82">82</a>
+<a id="L83" href="#L83">83</a>
+<a id="L84" href="#L84">84</a>
+<a id="L85" href="#L85">85</a>
+<a id="L86" href="#L86">86</a>
+<a id="L87" href="#L87">87</a>
+<a id="L88" href="#L88">88</a>
+<a id="L89" href="#L89">89</a>
+<a id="L90" href="#L90">90</a>
+<a id="L91" href="#L91">91</a>
+<a id="L92" href="#L92">92</a>
+<a id="L93" href="#L93">93</a>
+<a id="L94" href="#L94">94</a>
+<a id="L95" href="#L95">95</a>
+<a id="L96" href="#L96">96</a>
+<a id="L97" href="#L97">97</a>
+<a id="L98" href="#L98">98</a>
+<a id="L99" href="#L99">99</a>
+<a id="L100" href="#L100">100</a>
+<a id="L101" href="#L101">101</a>
+<a id="L102" href="#L102">102</a>
+<a id="L103" href="#L103">103</a>
+<a id="L104" href="#L104">104</a>
+<a id="L105" href="#L105">105</a>
+<a id="L106" href="#L106">106</a>
+<a id="L107" href="#L107">107</a>
+<a id="L108" href="#L108">108</a>
+<a id="L109" href="#L109">109</a>
+<a id="L110" href="#L110">110</a>
+<a id="L111" href="#L111">111</a>
+<a id="L112" href="#L112">112</a>
+<a id="L113" href="#L113">113</a>
+<a id="L114" href="#L114">114</a>
+<a id="L115" href="#L115">115</a>
+<a id="L116" href="#L116">116</a>
+<a id="L117" href="#L117">117</a>
+<a id="L118" href="#L118">118</a>
+<a id="L119" href="#L119">119</a>
+<a id="L120" href="#L120">120</a>
+<a id="L121" href="#L121">121</a>
+<a id="L122" href="#L122">122</a>
+<a id="L123" href="#L123">123</a>
+<a id="L124" href="#L124">124</a>
+<a id="L125" href="#L125">125</a>
+<a id="L126" href="#L126">126</a>
+<a id="L127" href="#L127">127</a>
+<a id="L128" href="#L128">128</a>
+<a id="L129" href="#L129">129</a>
+<a id="L130" href="#L130">130</a>
+<a id="L131" href="#L131">131</a>
+<a id="L132" href="#L132">132</a>
+<a id="L133" href="#L133">133</a>
+<a id="L134" href="#L134">134</a>
+<a id="L135" href="#L135">135</a>
+<a id="L136" href="#L136">136</a>
+<a id="L137" href="#L137">137</a>
+<a id="L138" href="#L138">138</a>
+<a id="L139" href="#L139">139</a>
+<a id="L140" href="#L140">140</a>
+<a id="L141" href="#L141">141</a>
+<a id="L142" href="#L142">142</a>
+<a id="L143" href="#L143">143</a>
+<a id="L144" href="#L144">144</a>
+<a id="L145" href="#L145">145</a>
+<a id="L146" href="#L146">146</a>
+<a id="L147" href="#L147">147</a>
+<a id="L148" href="#L148">148</a>
+<a id="L149" href="#L149">149</a>
+<a id="L150" href="#L150">150</a>
+<a id="L151" href="#L151">151</a>
+<a id="L152" href="#L152">152</a>
+<a id="L153" href="#L153">153</a>
+<a id="L154" href="#L154">154</a>
+<a id="L155" href="#L155">155</a>
+<a id="L156" href="#L156">156</a>
+<a id="L157" href="#L157">157</a>
+<a id="L158" href="#L158">158</a>
+<a id="L159" href="#L159">159</a>
+<a id="L160" href="#L160">160</a>
+<a id="L161" href="#L161">161</a>
+<a id="L162" href="#L162">162</a>
+<a id="L163" href="#L163">163</a>
+<a id="L164" href="#L164">164</a>
+<a id="L165" href="#L165">165</a>
+<a id="L166" href="#L166">166</a>
+<a id="L167" href="#L167">167</a>
+<a id="L168" href="#L168">168</a>
+<a id="L169" href="#L169">169</a></div>
+<pre><code class="language-julia">"""
+App types and the interface an app implements.
+
+Everything an app file needs from the core to define an app. An app is a struct that subtypes `AbstractApp` and holds one field `ctx::AppContext`; the core creates the context and the app never builds it.
+
+Types:
+- `AbstractApp`, `AbstractTrigger`, `AbstractEngine`: supertypes that let the files below the core refer to each other without circular includes.
+- `AppConfig`: per-app settings (log file, level and rotation, `heartbeat_timeout`, `lastrun_timeout`) returned by `app_config`; unset log limits fall back to `[logs]`.
+- `AppContext`: per-app runtime state: name, engine, config, project store, lock, active flag, handles, free-form `state` and logger. `context(app)` returns it.
+
+Hooks an app overrides:
+- `initialize!(app)`: runs on start; register triggers here.
+- `terminate!(app)`: runs on stop or reload; release what `initialize!` created.
+- `app_config(::Type{&lt;:AbstractApp})`: return an `AppConfig` for the app type.
+- `app_counters(app)`: return `(; retry, reconn)`, the retry and reconnect counters of the app links for the health sensor.
+
+The default hooks do nothing, so an app only overrides what it needs.
+"""
+
+# =============================================================================
+# TYPES
+# =============================================================================
+"Supertype of all apps; a subtype has one field `ctx::AppContext` and overrides `initialize!` and `terminate!`."
+abstract type AbstractApp end
+
+"Supertype of triggers; a trigger describes when a callback runs."
+abstract type AbstractTrigger end
+
+"Supertype of the engine, so `AppContext` can refer to it before `Engine` is defined."
+abstract type AbstractEngine end
+
+"""
+Static configuration of one app type: its log file and level, rotation overrides and watchdog timeouts. Build it with the keyword constructor and return it from `app_config`.
+
+# Fields
+- `log_file::String`: log file under the project log directory; empty uses `&lt;name&gt;.log`.
+- `log_level::LogLevel`: minimum level written to the app log.
+- `log_size::Union{Nothing,Int}`: rotation size in bytes; `nothing` uses `[logs]`.
+- `log_generations::Union{Nothing,Int}`: old log files kept; `nothing` uses `[logs]`.
+- `heartbeat_timeout::Float64`: seconds without `heartbeat!` before a restart; 0 = off.
+- `lastrun_timeout::Float64`: seconds without a finished callback before a restart; 0 = off.
+- `settings::NamedTuple`: app-owned static settings.
+- `commands::NamedTuple`: app command entities and related command settings.
+- `monitor_prefix::String`: prefix for app monitor entities.
+"""
+struct AppConfig
+    log_file::String
+    log_level::LogLevel
+    log_size::Union{Nothing,Int}
+    log_generations::Union{Nothing,Int}
+    heartbeat_timeout::Float64
+    lastrun_timeout::Float64
+    settings::NamedTuple
+    commands::NamedTuple
+    monitor_prefix::String
+end
+
+"""
+Create an app configuration.
+
+# Keywords
+- `log_file::AbstractString=""`: log file under the project log directory; empty uses `&lt;name&gt;.log`.
+- `log_level::Union{AbstractString,LogLevel}="INFO"`: minimum level written to the app log.
+- `log_size::Union{Nothing,AbstractString}=nothing`: rotation size such as `"1.2MB"`; `nothing` uses `[logs]`.
+- `log_generations::Union{Nothing,Integer}=nothing`: old log files kept; `nothing` uses `[logs]`.
+- `heartbeat_timeout::Real=0`: seconds without `heartbeat!` before the supervisor restarts the app; 0 = off.
+- `lastrun_timeout::Real=0`: seconds without a finished callback before a restart; 0 = off.
+- `settings::NamedTuple=(;)`: app-owned static settings.
+- `commands::NamedTuple=(;)`: app command entities and related command settings.
+- `monitor_prefix::AbstractString=""`: prefix for app monitor entities.
+"""
+AppConfig(;
+    log_file::AbstractString = "",
+    log_level::Union{AbstractString,LogLevel} = "INFO",
+    log_size::Union{Nothing,AbstractString} = nothing,
+    log_generations::Union{Nothing,Integer} = nothing,
+    heartbeat_timeout::Real = 0,
+    lastrun_timeout::Real = 0,
+    settings::NamedTuple = (;),
+    commands::NamedTuple = (;),
+    monitor_prefix::AbstractString = "",
+) = AppConfig(
+    String(log_file),
+    _parse_level(log_level),
+    isnothing(log_size) ? nothing : _parse_size(log_size),
+    log_generations,
+    Float64(heartbeat_timeout),
+    Float64(lastrun_timeout),
+    settings,
+    commands,
+    String(monitor_prefix),
+)
+
+"""
+One registered trigger of an app, stored under `key` in `AppContext.handles`.
+
+# Fields
+- `key::String`: Name of the handle, unique per app.
+- `trig::AbstractTrigger`: Trigger the handle was made for.
+- `handle::Any`: Opaque value from `_create_handle`.
+"""
+mutable struct _TriggerHandle
+    key::String
+    trig::AbstractTrigger
+    handle::Any
+end
+
+"""
+Runtime data of one app instance; the layout stays stable so Revise can reload app code.
+
+# Fields
+- `name::String`: Registered app name.
+- `engine::AbstractEngine`: Engine that owns the app.
+- `config::AppConfig`: Static app configuration.
+- `store::ProjectStore`: Paths and configuration shared with apps.
+- `app_lock::ReentrantLock`: Held while a callback or `initialize!`/`terminate!` runs.
+- `active::Bool`: False once the app stops; queued callbacks are skipped.
+- `pending::Threads.Atomic{Int}`: Callbacks waiting for the lock.
+- `handles::Dict{String,_TriggerHandle}`: Registered triggers by key.
+- `state::Dict{Symbol,Any}`: Free-form storage for the app.
+- `logger::AbstractLogger`: File logger of the app.
+"""
+mutable struct AppContext
+    name::String
+    engine::AbstractEngine
+    config::AppConfig
+    store::ProjectStore
+    app_lock::ReentrantLock
+    active::Bool
+    pending::Threads.Atomic{Int}
+    handles::Dict{String,_TriggerHandle}
+    state::Dict{Symbol,Any}
+    logger::AbstractLogger
+end
+
+AppContext(name::String, engine::AbstractEngine, config::AppConfig, store::ProjectStore) =
+    AppContext(
+        name,
+        engine,
+        config,
+        store,
+        ReentrantLock(),
+        true,
+        Threads.Atomic{Int}(0),
+        Dict{String,_TriggerHandle}(),
+        Dict{Symbol,Any}(),
+        _app_logger(store, config, name),
+    )
+
+# =============================================================================
+# APP INTERFACE
+# =============================================================================
+"Return the `AppContext` of an app."
+context(app::AbstractApp) = app.ctx
+
+"Return the current project local time of an app as ISO 8601 text, see `TimeUtil.localtime_iso`."
+TimeUtil.localtime_iso(app::AbstractApp) = localtime_iso(context(app).store.local_time)
+
+"Called once when the app starts or reloads. Register triggers here with `add_handle!`."
+initialize!(::AbstractApp) = nothing
+
+"Called when the app stops or reloads. Handles are removed afterwards, so only clean up other resources."
+terminate!(::AbstractApp) = nothing
+
+"Return configuration for an app type, including its required log directory."
+app_config(::Type{&lt;:AbstractApp}) = AppConfig()
+
+"Retry and reconnect counters of the links of an app, shown in the health sensor; an app with links overrides this."
+app_counters(::AbstractApp) = (; retry = 0, reconn = 0)</code></pre></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+<script>
+hljs.highlightAll();
+const m = location.hash.match(/^#L(\d+)(?:-L(\d+))?$/);
+if (m) {
+  const from = +m[1], to = +(m[2] || m[1]), mark = document.getElementById("mark");
+  mark.style.top = (8 + (from - 1) * 20) + "px";
+  mark.style.height = ((to - from + 1) * 20) + "px";
+  mark.style.display = "block";
+  window.scrollTo(0, Math.max(0, 8 + (from - 1) * 20 - 120));
+}
+</script></body></html>
