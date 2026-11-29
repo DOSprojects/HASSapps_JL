@@ -215,48 +215,13 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L200" href="#L200">200</a>
 <a id="L201" href="#L201">201</a>
 <a id="L202" href="#L202">202</a>
-<a id="L203" href="#L203">203</a>
-<a id="L204" href="#L204">204</a>
-<a id="L205" href="#L205">205</a>
-<a id="L206" href="#L206">206</a>
-<a id="L207" href="#L207">207</a>
-<a id="L208" href="#L208">208</a>
-<a id="L209" href="#L209">209</a>
-<a id="L210" href="#L210">210</a>
-<a id="L211" href="#L211">211</a>
-<a id="L212" href="#L212">212</a>
-<a id="L213" href="#L213">213</a>
-<a id="L214" href="#L214">214</a>
-<a id="L215" href="#L215">215</a>
-<a id="L216" href="#L216">216</a>
-<a id="L217" href="#L217">217</a>
-<a id="L218" href="#L218">218</a>
-<a id="L219" href="#L219">219</a>
-<a id="L220" href="#L220">220</a>
-<a id="L221" href="#L221">221</a>
-<a id="L222" href="#L222">222</a>
-<a id="L223" href="#L223">223</a>
-<a id="L224" href="#L224">224</a>
-<a id="L225" href="#L225">225</a>
-<a id="L226" href="#L226">226</a>
-<a id="L227" href="#L227">227</a>
-<a id="L228" href="#L228">228</a>
-<a id="L229" href="#L229">229</a>
-<a id="L230" href="#L230">230</a>
-<a id="L231" href="#L231">231</a>
-<a id="L232" href="#L232">232</a>
-<a id="L233" href="#L233">233</a>
-<a id="L234" href="#L234">234</a>
-<a id="L235" href="#L235">235</a>
-<a id="L236" href="#L236">236</a>
-<a id="L237" href="#L237">237</a>
-<a id="L238" href="#L238">238</a></div>
+<a id="L203" href="#L203">203</a></div>
 <pre><code class="language-julia">"""
 Outbound HTTP calls for apps, as plain functions and as pipeline steps.
 
-Self-contained apart from `Procs`: it needs no engine and keeps no state, so it is load-only and has no startup hook.
-`request` sends one HTTP request and returns the decoded response; `fetch_http` wraps it as a `Procs` step that puts the
-response in the run, ported from the Python `HttpCallBase._proc_fetch_http`.
+Self-contained apart from the `Step*` modules: it needs no engine and keeps no state, so it is load-only and has no startup hook.
+`request` sends one HTTP request and returns the decoded response; `fetch_http` (in `StepHttpCall`) wraps it as a step that puts the
+response in the run.
 
 A response is decoded as JSON when possible and kept as text otherwise. JSON comes back as plain `Dict{String,Any}`,
 `Vector{Any}`, numbers, strings, booleans and `nothing` (JSON `null`), never as lazy `JSON3` objects.
@@ -270,18 +235,18 @@ full timeout; one answer ends the window. `fail_after = 0` turns the window off.
 # Usage
 ```julia
 function on_weather(app, data)
-    s = ProcBase.ProcState(nothing)
-    ProcBase.section(s) do
-        HttpCall.fetch_http("https://api.open-meteo.com/v1/forecast"; query = ["latitude" =&gt; 51.12, "longitude" =&gt; 3.67], timeout = 8)(s)
-        ProcBuffer.dict_get(; state = s, key = "current")
+    s = StepBase.PipelineState(nothing)
+    StepBase.section(s) do
+        HttpCall.StepHttpCall.fetch_http(; state = s, url = "https://api.open-meteo.com/v1/forecast", query = ["latitude" =&gt; 51.12, "longitude" =&gt; 3.67], timeout = 8)
+        StepBuffer.dict_get(; state = s, key = "current")
     end
-    s.stop == ProcBase.OK || @error("Weather: \$(s.msg)")
+    s.stop == StepBase.OK || @error("Weather: \$(s.msg)")
 end
 ```
 
 # Functions
 - `request`: send one request and return `(; status, data, is_json)`.
-- `fetch_http`: build a step that fetches a URL into `data` and `buffer` of a pipeline run.
+- `StepHttpCall.fetch_http`: a step that fetches a URL into `data` and `buffer` of a pipeline run.
 - `_decode`, `_plain`: internal helpers that turn a response body into plain Julia values.
 - `_check_host`, `_host_failed!`, `_host_ok!`: internal per-host failure window.
 """
@@ -290,7 +255,8 @@ module HttpCall
 using HTTP
 using JSON3
 
-import ..ProcBase, ..ProcConversion, ..ProcTolerance, ..ProcRegex, ..ProcBuffer
+import ..StepBase, ..StepConversion, ..StepTolerance, ..StepRegex, ..StepBuffer
+import ..HA_Core
 
 # =============================================================================
 # HOST FAILURE WINDOW
@@ -326,25 +292,31 @@ function _check_host(key::String)
         h = get(_HOSTS, key, nothing)
         h === nothing ? 0.0 : h.block_until - time()
     end
+    wait &gt; 0 &amp;&amp; HA_Core.link_state!(_link_name(key), :backoff)
     wait &gt; 0 &amp;&amp; error("HttpCall host $key is unreachable, next attempt in $(round(wait; digits = 1)) s")
     return nothing
 end
 
+"Name of the link of a host in the link health; only a host that failed has one."
+_link_name(key::AbstractString) = string("http_call:", key)
+
 "Count a call that got no answer; from the `fail_after`th in a row the window opens at `retry` seconds and doubles per further failure up to `retry_max`."
-function _host_failed!(key::String, fail_after::Integer, retry::Real, retry_max::Real)
+function _host_failed!(key::String, fail_after::Integer, retry::Real, retry_max::Real, message::AbstractString)
     lock(_HOSTS_LOCK) do
         h = get!(() -&gt; _Host(0, 0.0), _HOSTS, key)
         h.failures += 1
         h.failures &gt;= fail_after &amp;&amp; (h.block_until = time() + min(retry * 2.0^(h.failures - fail_after), retry_max))
     end
+    HA_Core.link_fail!(_link_name(key), message)
     return nothing
 end
 
-"Forget the failures of a host that answered."
+"Forget the failures of a host that answered, and its link."
 function _host_ok!(key::String)
     lock(_HOSTS_LOCK) do
         delete!(_HOSTS, key)
     end
+    HA_Core.link_remove!(_link_name(key))
     return nothing
 end
 
@@ -383,7 +355,7 @@ Send one HTTP request and return the decoded response.
 - `fail_after::Integer=3`: calls in a row without an answer before the host is skipped at once; `0` turns this off.
 - `retry::Real=5`: seconds the host is skipped after that; doubles per further failure.
 - `retry_max::Real=120`: largest skip time in seconds.
-
+- `attempts::Union{Nothing,Base.RefValue{Int}}=nothing`: receives the number of attempts made, also when the request fails.
 # Returns
 `(; status, data, is_json)`: the status code, the decoded body and whether it was JSON.
 """
@@ -399,8 +371,9 @@ function request(
     fail_after::Integer = 3,
     retry::Real = 5,
     retry_max::Real = 120,
+    attempts::Union{Nothing,Base.RefValue{Int}} = nothing,
 )
-    timeout &gt; 0 || error("HttpCall timeout must be positive")
+    timeout &gt; 0 || error("HttpCall timeout must be above 0")
     retries &gt;= 0 || error("HttpCall retries must not be negative")
     fail_after &gt;= 0 || error("HttpCall fail_after must not be negative")
     retry &gt; 0 &amp;&amp; retry_max &gt;= retry || error("HttpCall retry must be above 0 and retry_max not below retry")
@@ -419,6 +392,7 @@ function request(
     breaker = fail_after &gt; 0
     breaker &amp;&amp; _check_host(key)
     for attempt = 0:retries
+        attempts === nothing || (attempts[] = attempt + 1)
         try
             response = HTTP.request(verb, String(url); options...)
             breaker &amp;&amp; _host_ok!(key)
@@ -429,7 +403,7 @@ function request(
             # A status below 500 means the host answered.
             breaker &amp;&amp; status != 0 &amp;&amp; status &lt; 500 &amp;&amp; _host_ok!(key)
             if attempt == retries || !(status == 0 || status == 429 || status &gt;= 500)
-                breaker &amp;&amp; status == 0 &amp;&amp; _host_failed!(key, fail_after, retry, retry_max)
+                breaker &amp;&amp; status == 0 &amp;&amp; _host_failed!(key, fail_after, retry, retry_max, sprint(showerror, e))
                 rethrow()
             end
             delay = Float64(retry_delay) * 2.0^attempt
@@ -442,51 +416,7 @@ function request(
     end
 end
 
-# =============================================================================
-# STEPS
-# =============================================================================
-
-"""
-Step builder: fetch `url` and put the decoded response in `data` and `buffer` of the run, reset the read position and keep
-whether it was JSON in `s.state[:is_json]`. A failed request stops the run with `ERROR` and the reason as message.
-
-# Arguments
-- `url::AbstractString`: URL to call.
-
-# Keywords
-- `method::AbstractString="GET"`, `query`, `headers`, `json`, `timeout::Real=10`, `retries`, `retry_delay`, `fail_after`, `retry`, `retry_max`: see [`request`](@ref).
-- `accept::Union{Function,Nothing}=nothing`: `payload -&gt; Bool`; a payload that is not accepted stops the run with `ERROR`.
-"""
-function fetch_http(
-    url::AbstractString;
-    method::AbstractString = "GET",
-    query = nothing,
-    headers = Pair{String,String}[],
-    json = nothing,
-    timeout::Real = 10,
-    retries::Integer = 0,
-    retry_delay::Real = 1,
-    fail_after::Integer = 3,
-    retry::Real = 5,
-    retry_max::Real = 120,
-    accept::Union{Function,Nothing} = nothing,
-)
-    return function (s::ProcBase.ProcState)
-        result = try
-            request(method, url; query, headers, json, timeout, retries, retry_delay, fail_after, retry, retry_max)
-        catch e
-            throw(ProcBase.PipelineStop("HTTP request failed: " * first(sprint(showerror, e), 300), ProcBase.ERROR))
-        end
-        accept === nothing ||
-            Base.invokelatest(accept, result.data) ||
-            throw(ProcBase.PipelineStop("HTTP payload rejected", ProcBase.ERROR))
-        s.data = result.data
-        s.buffer = result.data
-        s.bufferpos = 1
-        s.state[:is_json] = result.is_json
-        return nothing
-    end
-end
+include("step_http_call.jl")
 
 end # module HttpCall</code></pre></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>project/apps/a_http/pws.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../../../assets/materialdocs.css?v=1875e79e">
+  <link rel="stylesheet" href="../../../../../assets/materialdocs.css?v=12d75bc9">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="project/apps/a_http/pws.jl — HASSapps_JL">
   <meta property="og:title" content="project/apps/a_http/pws.jl — HASSapps_JL">
@@ -49,6 +49,7 @@
         <a href="../../../../../1_functional_description/system-overview/">System overview</a>
         <a href="../../../../../1_functional_description/app-lifecycle/">App lifecycle</a>
         <a href="../../../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+        <a href="../../../../../1_functional_description/steps/">Steps</a>
       </div>
       <div class="md-nav-section md-nav-collapsed">
         <span class="md-nav-section-title">Development</span>
@@ -81,6 +82,7 @@
           <a href="../../../../../api_files/core/app_reload/">App reload</a>
           <a href="../../../../../api_files/core/app_stats/">App stats</a>
           <a href="../../../../../api_files/core/app_health/">App health</a>
+          <a href="../../../../../api_files/core/link_status/">Link status</a>
           <a href="../../../../../api_files/core/callback_watch/">Callback watch</a>
           <a href="../../../../../api_files/core/logging/">Logging</a>
           <a href="../../../../../api_files/core/project_store/">Project store</a>
@@ -90,21 +92,20 @@
           <a href="../../../../../api_files/core/time_util/">Time utilities</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
-          <span class="md-nav-section-title">Procs</span>
-          <a href="../../../../../api_files/modules/procs/proc_base/">Base</a>
-          <a href="../../../../../api_files/modules/procs/proc_buffer/">Buffer</a>
-          <a href="../../../../../api_files/modules/procs/proc_conversion/">Conversion</a>
-          <a href="../../../../../api_files/modules/procs/proc_regex/">Regex</a>
-          <a href="../../../../../api_files/modules/procs/proc_stat/">Stat</a>
-          <a href="../../../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+          <span class="md-nav-section-title">Steps</span>
+          <a href="../../../../../api_files/modules/steps/step_base/">Base</a>
+          <a href="../../../../../api_files/modules/steps/step_buffer/">Buffer</a>
+          <a href="../../../../../api_files/modules/steps/step_conversion/">Conversion</a>
+          <a href="../../../../../api_files/modules/steps/step_regex/">Regex</a>
+          <a href="../../../../../api_files/modules/steps/step_stat/">Stat</a>
+          <a href="../../../../../api_files/modules/steps/step_tolerance/">Tolerance</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Hass</span>
           <a href="../../../../../api_files/integrations/hass/hass/">Module</a>
           <a href="../../../../../api_files/integrations/hass/types/">Types</a>
           <a href="../../../../../api_files/integrations/hass/connection/">Connection</a>
-          <a href="../../../../../api_files/integrations/hass/api/">API</a>
-          <a href="../../../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+          <a href="../../../../../api_files/integrations/hass/step_hass/">StepHass</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HassSim</span>
@@ -117,10 +118,12 @@
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HttpCall</span>
           <a href="../../../../../api_files/integrations/http_call/http_call/">Module</a>
+          <a href="../../../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../../../api_files/integrations/modbus/modbus/">Module</a>
+          <a href="../../../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
         </div>
       </div>
       <div class="md-nav-section md-nav-collapsed">
@@ -171,6 +174,10 @@
             <a href="../../../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
             <a href="../../../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
           </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_system</span>
+            <a href="../../../../../api_files/project/apps/a_system/integration_monitor/">Integration Monitor</a>
+          </div>
         </div>
       </div>
       <a href="../../../../../todos/">TODOs</a>
@@ -185,7 +192,7 @@
 <ul class="md-list-tight">
 <li><p><code class="md-code-inline">read_field</code>: validate and convert one incoming field.</p>
 </li>
-<li><p><code class="md-code-inline">ProcBase.apply_function!</code>: run derived calculations inside isolated pipeline sections.</p>
+<li><p><code class="md-code-inline">StepBase.apply_function!</code>: run derived calculations inside isolated pipeline sections.</p>
 </li>
 <li><p><code class="md-code-inline">rolling_mean!</code>: maintain bounded wind and gust averages in app state.</p>
 </li>
@@ -223,9 +230,9 @@ end</code></pre></div>
 <p>Static configuration of the app: log file and level, the endpoint served by <code class="md-code-inline">HttpListen</code> (<code class="md-code-inline">settings.endpoint</code>: <code class="md-code-inline">path</code>, <code class="md-code-inline">method</code> and <code class="md-code-inline">interval</code>; accepted requests fire the event <code class="md-code-inline">&quot;http_pws&quot;</code>) and the number of readings in the rolling wind averages (<code class="md-code-inline">settings.average_points</code>).</p>
 </div>
 <div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/pws.jl.html#L51-L55" target="_blank" rel="noopener">project/apps/a_http/pws.jl, lines 51-55</a><pre><code class="language-julia">app_config(::Type{AppPws}) = AppConfig(
-    log_file="/applog/pws.log",
-    log_level="INFO",
-    settings=(; average_points=10, endpoint=(; path="pwsdata", method="POST", interval=60)),
+    log_file = "/applog/pws.log",
+    log_level = "INFO",
+    settings = (; average_points = 10, endpoint = (; path = "pwsdata", method = "POST", interval = 60)),
 )</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core.initialize!-Tuple{AppPws}">
@@ -291,125 +298,135 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/pws.jl.html#L122-L243" target="_blank" rel="noopener">project/apps/a_http/pws.jl, lines 122-243</a><pre><code class="language-julia">function on_pws(app, data)
-    state = ProcBase.ProcState(data; trig = "pws")
-    ProcBuffer.init_buffer(; state)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_http/pws.jl.html#L122-L253" target="_blank" rel="noopener">project/apps/a_http/pws.jl, lines 122-253</a><pre><code class="language-julia">function on_pws(app, data)
+    state = StepBase.PipelineState(data; trig = "pws")
+    StepBuffer.init_buffer(; state)
     # timestamp
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "dateutc")
-        ProcConversion.timestr_to_tstamp(; state, value = state.data, pattern = "yyyy-mm-dd HH:MM:SS")
-                ProcConversion.tstamp_to_timestr(; state, value = state.data)
-        Hass.ProcHass.set_timestamp("sensor.pws")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "dateutc")
+        StepConversion.timestr_to_tstamp(; state, value = state.data, pattern = "yyyy-mm-dd HH:MM:SS")
+        StepConversion.tstamp_to_timestr(; state, value = state.data)
+        Hass.StepHass.set_timestamp(; prefix = "sensor.pws", state = state)
     end
     # indoor temperature, humidity and dewpoint
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "tempinf")
-                ProcConversion.float_o_scale(; state, value = state.data, offset1 = -32, scale = 1 / 1.8, offset2 = 0, digits = 1)
-        Hass.ProcHass.set_sensor("sensor.pws_in_temp")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "tempinf")
+        StepConversion.float_o_scale(; state, value = state.data, offset1 = -32, scale = 1 / 1.8, offset2 = 0, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_in_temp", state = state)
     end
-    t_in = state.stop == ProcBase.OK ? state.data : nothing
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "humidityin")
-                ProcConversion.to_int(; state, value = state.data)
-        Hass.ProcHass.set_sensor("sensor.pws_in_humidity")(state)
+    t_in = state.stop == StepBase.OK ? state.data : nothing
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "humidityin")
+        StepConversion.to_int(; state, value = state.data)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_in_humidity", state = state)
     end
-    h_in = state.stop == ProcBase.OK ? state.data : nothing
-    ProcBase.section(state; log = true) do
-        ProcBase.apply_function!(state, state.data, dewpoint, t_in, h_in, 1)
-        Hass.ProcHass.set_sensor("sensor.pws_in_dewpoint")(state)
+    h_in = state.stop == StepBase.OK ? state.data : nothing
+    StepBase.section(state; log = true) do
+        StepBase.apply_function!(state, state.data, dewpoint, t_in, h_in, 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_in_dewpoint", state = state)
     end
     # outdoor temperature, humidity and dewpoint
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "tempf")
-                ProcConversion.float_o_scale(; state, value = state.data, offset1 = -32, scale = 1 / 1.8, offset2 = 0, digits = 1)
-        Hass.ProcHass.set_sensor("sensor.pws_out_temp")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "tempf")
+        StepConversion.float_o_scale(; state, value = state.data, offset1 = -32, scale = 1 / 1.8, offset2 = 0, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_temp", state = state)
     end
-    t_out = state.stop == ProcBase.OK ? state.data : nothing
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "humidity")
-                ProcConversion.to_int(; state, value = state.data)
-        Hass.ProcHass.set_sensor("sensor.pws_out_humidity")(state)
+    t_out = state.stop == StepBase.OK ? state.data : nothing
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "humidity")
+        StepConversion.to_int(; state, value = state.data)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_humidity", state = state)
     end
-    h_out = state.stop == ProcBase.OK ? state.data : nothing
-    ProcBase.section(state; log = true) do
-        ProcBase.apply_function!(state, state.data, dewpoint, t_out, h_out, 1)
-        Hass.ProcHass.set_sensor("sensor.pws_out_dewpoint")(state)
+    h_out = state.stop == StepBase.OK ? state.data : nothing
+    StepBase.section(state; log = true) do
+        StepBase.apply_function!(state, state.data, dewpoint, t_out, h_out, 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_dewpoint", state = state)
     end
     # barometric pressure
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "baromrelin")
-                ProcConversion.float_scale(; state, value = state.data, scale = 33.8639, digits = 0)
-        Hass.ProcHass.set_sensor("sensor.pws_out_pressure")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "baromrelin")
+        StepConversion.float_scale(; state, value = state.data, scale = 33.8639, digits = 0)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_pressure", state = state)
     end
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "baromabsin")
-                ProcConversion.float_scale(; state, value = state.data, scale = 33.8639, digits = 0)
-        Hass.ProcHass.set_sensor("sensor.pws_out_pressure_a")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "baromabsin")
+        StepConversion.float_scale(; state, value = state.data, scale = 33.8639, digits = 0)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_pressure_a", state = state)
     end
     # wind direction, speed, gust and chill
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "winddir")
-                ProcConversion.to_int(; state, value = state.data)
-        Hass.ProcHass.set_sensor("sensor.pws_out_winddirection")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "winddir")
+        StepConversion.to_int(; state, value = state.data)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_winddirection", state = state)
     end
-    dir = state.stop == ProcBase.OK ? state.data : nothing
-    ProcBase.section(state; log = true) do
-        ProcBase.apply_function!(state, state.data, ProcConversion.compass_point, dir)
-        Hass.ProcHass.set_sensor("sensor.pws_out_windcardinal")(state)
+    dir = state.stop == StepBase.OK ? state.data : nothing
+    StepBase.section(state; log = true) do
+        StepBase.apply_function!(state, state.data, StepConversion.compass_point, dir)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_windcardinal", state = state)
     end
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "windspeedmph")
-                ProcConversion.float_scale(; state, value = state.data, scale = 1 / 0.62150404, digits = 1)
-        Hass.ProcHass.set_sensor("sensor.pws_out_windspeed")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "windspeedmph")
+        StepConversion.float_scale(; state, value = state.data, scale = 1 / 0.62150404, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_windspeed", state = state)
     end
-    wind = state.stop == ProcBase.OK ? state.data : nothing
-    ProcBase.section(state; log = true) do
-        ProcBase.apply_function!(state, state.data, v -&gt; rolling_mean!(app, :wind, v), wind)
-        Hass.ProcHass.set_sensor("sensor.pws_out_windspeed_mean")(state)
+    wind = state.stop == StepBase.OK ? state.data : nothing
+    StepBase.section(state; log = true) do
+        StepBase.apply_function!(state, state.data, v -&gt; rolling_mean!(app, :wind, v), wind)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_windspeed_mean", state = state)
     end
-    ProcBase.section(state; log = true) do
-        ProcBase.apply_function!(state, state.data, windchill, t_out, wind, 1)
-        Hass.ProcHass.set_sensor("sensor.pws_out_windchill")(state)
+    StepBase.section(state; log = true) do
+        StepBase.apply_function!(state, state.data, windchill, t_out, wind, 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_windchill", state = state)
     end
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "windgustmph")
-                ProcConversion.float_scale(; state, value = state.data, scale = 1 / 0.62150404, digits = 1)
-        Hass.ProcHass.set_sensor("sensor.pws_out_windgust")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "windgustmph")
+        StepConversion.float_scale(; state, value = state.data, scale = 1 / 0.62150404, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_windgust", state = state)
     end
-    gust = state.stop == ProcBase.OK ? state.data : nothing
-    ProcBase.section(state; log = true) do
-        ProcBase.apply_function!(state, state.data, v -&gt; rolling_mean!(app, :gust, v), gust)
-        Hass.ProcHass.set_sensor("sensor.pws_out_windgust_mean")(state)
+    gust = state.stop == StepBase.OK ? state.data : nothing
+    StepBase.section(state; log = true) do
+        StepBase.apply_function!(state, state.data, v -&gt; rolling_mean!(app, :gust, v), gust)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_windgust_mean", state = state)
     end
     # rain and precipitation
-    for (key, sensor) in (("maxdailygust", "sensor.pws_out_windgust_d"), ("rainratein", "sensor.pws_out_rain"), ("eventrainin", "sensor.pws_out_rain_evt"), ("hourlyrainin", "sensor.pws_out_rain_h"), ("dailyrainin", "sensor.pws_out_rain_d"), ("weeklyrainin", "sensor.pws_out_rain_w"), ("monthlyrainin", "sensor.pws_out_rain_m"), ("yearlyrainin", "sensor.pws_out_rain_y"), ("totalrainin", "sensor.pws_out_rain_t"))
-        ProcBase.section(state; log = true) do
-            ProcBuffer.dict_get(; state, key)
-            ProcConversion.float_scale(; state, value = state.data, scale = 25.4, digits = 1)
-            Hass.ProcHass.set_sensor(sensor)(state)
+    for (key, sensor) in (
+        ("maxdailygust", "sensor.pws_out_windgust_d"),
+        ("rainratein", "sensor.pws_out_rain"),
+        ("eventrainin", "sensor.pws_out_rain_evt"),
+        ("hourlyrainin", "sensor.pws_out_rain_h"),
+        ("dailyrainin", "sensor.pws_out_rain_d"),
+        ("weeklyrainin", "sensor.pws_out_rain_w"),
+        ("monthlyrainin", "sensor.pws_out_rain_m"),
+        ("yearlyrainin", "sensor.pws_out_rain_y"),
+        ("totalrainin", "sensor.pws_out_rain_t"),
+    )
+        StepBase.section(state; log = true) do
+            StepBuffer.dict_get(; state, key)
+            StepConversion.float_scale(; state, value = state.data, scale = 25.4, digits = 1)
+            Hass.StepHass.set_sensor(; id = sensor, state = state)
         end
     end
     # solar radiation, UV index, vapor pressure deficit and battery
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "solarradiation")
-                ProcConversion.to_float(; state, value = state.data, digits = 1)
-        Hass.ProcHass.set_sensor("sensor.pws_out_solrad")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "solarradiation")
+        StepConversion.to_float(; state, value = state.data, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_solrad", state = state)
     end
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "uv")
-                ProcConversion.to_int(; state, value = state.data)
-        Hass.ProcHass.set_sensor("sensor.pws_out_uvi")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "uv")
+        StepConversion.to_int(; state, value = state.data)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_uvi", state = state)
     end
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "vpd")
-                ProcConversion.float_scale(; state, value = state.data, scale = 33.8639, digits = 1)
-        Hass.ProcHass.set_sensor("sensor.pws_out_vpd")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "vpd")
+        StepConversion.float_scale(; state, value = state.data, scale = 33.8639, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_vpd", state = state)
     end
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "wh65batt")
-                ProcConversion.to_int(; state, value = state.data)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "wh65batt")
+        StepConversion.to_int(; state, value = state.data)
         state.data = 90 - state.data * 100
-        Hass.ProcHass.set_sensor("sensor.pws_out_batt")(state)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_batt", state = state)
     end
     return nothing
 end</code></pre></div>
@@ -435,7 +452,7 @@ end</code></pre></div>
     values = get!(() -&gt; Float64[], context(app).state, key)
     push!(values, value)
     length(values) &gt; context(app).config.settings.average_points &amp;&amp; popfirst!(values)
-    return round(sum(values) / length(values); digits=1)
+    return round(sum(values) / length(values); digits = 1)
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="windchill-Tuple{Real, Real, Integer}">
@@ -477,6 +494,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../../../siteinfo.js"></script>
   <script src="../../../../../../versions.js"></script>
-  <script src="../../../../../assets/materialdocs.js?v=1875e79e"></script>
+  <script src="../../../../../assets/materialdocs.js?v=12d75bc9"></script>
 </body>
 </html>

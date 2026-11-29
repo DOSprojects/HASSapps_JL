@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>base/integrations/http_call/http_call.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=cc2e2f82">
+  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=ae5d7c06">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="base/integrations/http_call/http_call.jl — HASSapps_JL">
   <meta property="og:title" content="base/integrations/http_call/http_call.jl — HASSapps_JL">
@@ -49,6 +49,7 @@
         <a href="../../../../1_functional_description/system-overview/">System overview</a>
         <a href="../../../../1_functional_description/app-lifecycle/">App lifecycle</a>
         <a href="../../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+        <a href="../../../../1_functional_description/steps/">Steps</a>
       </div>
       <div class="md-nav-section md-nav-collapsed">
         <span class="md-nav-section-title">Development</span>
@@ -81,6 +82,7 @@
           <a href="../../../../api_files/core/app_reload/">App reload</a>
           <a href="../../../../api_files/core/app_stats/">App stats</a>
           <a href="../../../../api_files/core/app_health/">App health</a>
+          <a href="../../../../api_files/core/link_status/">Link status</a>
           <a href="../../../../api_files/core/callback_watch/">Callback watch</a>
           <a href="../../../../api_files/core/logging/">Logging</a>
           <a href="../../../../api_files/core/project_store/">Project store</a>
@@ -90,21 +92,20 @@
           <a href="../../../../api_files/core/time_util/">Time utilities</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
-          <span class="md-nav-section-title">Procs</span>
-          <a href="../../../../api_files/modules/procs/proc_base/">Base</a>
-          <a href="../../../../api_files/modules/procs/proc_buffer/">Buffer</a>
-          <a href="../../../../api_files/modules/procs/proc_conversion/">Conversion</a>
-          <a href="../../../../api_files/modules/procs/proc_regex/">Regex</a>
-          <a href="../../../../api_files/modules/procs/proc_stat/">Stat</a>
-          <a href="../../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+          <span class="md-nav-section-title">Steps</span>
+          <a href="../../../../api_files/modules/steps/step_base/">Base</a>
+          <a href="../../../../api_files/modules/steps/step_buffer/">Buffer</a>
+          <a href="../../../../api_files/modules/steps/step_conversion/">Conversion</a>
+          <a href="../../../../api_files/modules/steps/step_regex/">Regex</a>
+          <a href="../../../../api_files/modules/steps/step_stat/">Stat</a>
+          <a href="../../../../api_files/modules/steps/step_tolerance/">Tolerance</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Hass</span>
           <a href="../../../../api_files/integrations/hass/hass/">Module</a>
           <a href="../../../../api_files/integrations/hass/types/">Types</a>
           <a href="../../../../api_files/integrations/hass/connection/">Connection</a>
-          <a href="../../../../api_files/integrations/hass/api/">API</a>
-          <a href="../../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+          <a href="../../../../api_files/integrations/hass/step_hass/">StepHass</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HassSim</span>
@@ -117,10 +118,12 @@
         <div class="md-nav-section">
           <span class="md-nav-section-title">HttpCall</span>
           <a href="../../../../api_files/integrations/http_call/http_call/" class="md-nav-active">Module</a>
+          <a href="../../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../../api_files/integrations/modbus/modbus/">Module</a>
+          <a href="../../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
         </div>
       </div>
       <div class="md-nav-section md-nav-collapsed">
@@ -171,6 +174,10 @@
             <a href="../../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
             <a href="../../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
           </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_system</span>
+            <a href="../../../../api_files/project/apps/a_system/integration_monitor/">Integration Monitor</a>
+          </div>
         </div>
       </div>
       <a href="../../../../todos/">TODOs</a>
@@ -180,25 +187,25 @@
       <div class="md-article-actions"><a class="md-icon-btn md-edit-link" href="https://github.com/DOSprojects/HASSapps_JL/blob/0000000000000000000000000000000000000000/docs/src_final/api_files/integrations/http_call/http_call.md" title="View source on GitHub" aria-label="View source on GitHub"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></a></div>
 <h1 id="base/integrations/http_call/http_call.jl" class="md-heading"><code class="md-code-inline">base/integrations/http_call/http_call.jl</code><a href="#base/integrations/http_call/http_call.jl" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
 <p>Outbound HTTP calls for apps, as plain functions and as pipeline steps.</p>
-<p>Self-contained apart from <code class="md-code-inline">Procs</code>: it needs no engine and keeps no state, so it is load-only and has no startup hook. <code class="md-code-inline">request</code> sends one HTTP request and returns the decoded response; <code class="md-code-inline">fetch_http</code> wraps it as a <code class="md-code-inline">Procs</code> step that puts the response in the run, ported from the Python <code class="md-code-inline">HttpCallBase._proc_fetch_http</code>.</p>
+<p>Self-contained apart from the <code class="md-code-inline">Step*</code> modules: it needs no engine and keeps no state, so it is load-only and has no startup hook. <code class="md-code-inline">request</code> sends one HTTP request and returns the decoded response; <code class="md-code-inline">fetch_http</code> (in <code class="md-code-inline">StepHttpCall</code>) wraps it as a step that puts the response in the run.</p>
 <p>A response is decoded as JSON when possible and kept as text otherwise. JSON comes back as plain <code class="md-code-inline">Dict{String,Any}</code>, <code class="md-code-inline">Vector{Any}</code>, numbers, strings, booleans and <code class="md-code-inline">nothing</code> (JSON <code class="md-code-inline">null</code>), never as lazy <code class="md-code-inline">JSON3</code> objects. A status of 300 or more, a timeout and a connection failure throw; redirects are followed. By default a request is tried once: an app that polls tries again at its next interval. A <code class="md-code-inline">GET</code> can ask for <code class="md-code-inline">retries</code> extra attempts after a connection failure, a timeout, a 5xx status or 429 (it honours <code class="md-code-inline">Retry-After</code>), with a wait that doubles from <code class="md-code-inline">retry_delay</code>. A host that fails to connect or answer <code class="md-code-inline">fail_after</code> calls in a row is skipped at once for a growing window (<code class="md-code-inline">retry</code> seconds, doubling per further failure up to <code class="md-code-inline">retry_max</code>), so a dead service does not hold every callback for the full timeout; one answer ends the window. <code class="md-code-inline">fail_after = 0</code> turns the window off.</p>
 <h1 id="Usage" class="md-heading">Usage<a href="#Usage" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
 <div class="md-code-block">
 <button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
 <pre><code class="language-julia">function on_weather(app, data)
-    s = ProcBase.ProcState(nothing)
-    ProcBase.section(s) do
-        HttpCall.fetch_http(&quot;https://api.open-meteo.com/v1/forecast&quot;; query = [&quot;latitude&quot; =&gt; 51.12, &quot;longitude&quot; =&gt; 3.67], timeout = 8)(s)
-        ProcBuffer.dict_get(; state = s, key = &quot;current&quot;)
+    s = StepBase.PipelineState(nothing)
+    StepBase.section(s) do
+        HttpCall.StepHttpCall.fetch_http(; state = s, url = &quot;https://api.open-meteo.com/v1/forecast&quot;, query = [&quot;latitude&quot; =&gt; 51.12, &quot;longitude&quot; =&gt; 3.67], timeout = 8)
+        StepBuffer.dict_get(; state = s, key = &quot;current&quot;)
     end
-    s.stop == ProcBase.OK || @error(&quot;Weather: \$(s.msg)&quot;)
+    s.stop == StepBase.OK || @error(&quot;Weather: \$(s.msg)&quot;)
 end</code></pre>
 </div>
 <h1 id="Functions" class="md-heading">Functions<a href="#Functions" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
 <ul class="md-list-tight">
 <li><p><code class="md-code-inline">request</code>: send one request and return <code class="md-code-inline">(; status, data, is_json)</code>.</p>
 </li>
-<li><p><code class="md-code-inline">fetch_http</code>: build a step that fetches a URL into <code class="md-code-inline">data</code> and <code class="md-code-inline">buffer</code> of a pipeline run.</p>
+<li><p><code class="md-code-inline">StepHttpCall.fetch_http</code>: a step that fetches a URL into <code class="md-code-inline">data</code> and <code class="md-code-inline">buffer</code> of a pipeline run.</p>
 </li>
 <li><p><code class="md-code-inline">_decode</code>, <code class="md-code-inline">_plain</code>: internal helpers that turn a response body into plain Julia values.</p>
 </li>
@@ -212,25 +219,25 @@ end</code></pre>
 </div>
 <div class="md-docstring-content">
 <p>Outbound HTTP calls for apps, as plain functions and as pipeline steps.</p>
-<p>Self-contained apart from <code class="md-code-inline">Procs</code>: it needs no engine and keeps no state, so it is load-only and has no startup hook. <code class="md-code-inline">request</code> sends one HTTP request and returns the decoded response; <code class="md-code-inline">fetch_http</code> wraps it as a <code class="md-code-inline">Procs</code> step that puts the response in the run, ported from the Python <code class="md-code-inline">HttpCallBase._proc_fetch_http</code>.</p>
+<p>Self-contained apart from the <code class="md-code-inline">Step*</code> modules: it needs no engine and keeps no state, so it is load-only and has no startup hook. <code class="md-code-inline">request</code> sends one HTTP request and returns the decoded response; <code class="md-code-inline">fetch_http</code> (in <code class="md-code-inline">StepHttpCall</code>) wraps it as a step that puts the response in the run.</p>
 <p>A response is decoded as JSON when possible and kept as text otherwise. JSON comes back as plain <code class="md-code-inline">Dict{String,Any}</code>, <code class="md-code-inline">Vector{Any}</code>, numbers, strings, booleans and <code class="md-code-inline">nothing</code> (JSON <code class="md-code-inline">null</code>), never as lazy <code class="md-code-inline">JSON3</code> objects. A status of 300 or more, a timeout and a connection failure throw; redirects are followed. By default a request is tried once: an app that polls tries again at its next interval. A <code class="md-code-inline">GET</code> can ask for <code class="md-code-inline">retries</code> extra attempts after a connection failure, a timeout, a 5xx status or 429 (it honours <code class="md-code-inline">Retry-After</code>), with a wait that doubles from <code class="md-code-inline">retry_delay</code>. A host that fails to connect or answer <code class="md-code-inline">fail_after</code> calls in a row is skipped at once for a growing window (<code class="md-code-inline">retry</code> seconds, doubling per further failure up to <code class="md-code-inline">retry_max</code>), so a dead service does not hold every callback for the full timeout; one answer ends the window. <code class="md-code-inline">fail_after = 0</code> turns the window off.</p>
 <p><strong>Usage</strong></p>
 <div class="md-code-block">
 <button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
 <pre><code class="language-julia">function on_weather(app, data)
-    s = ProcBase.ProcState(nothing)
-    ProcBase.section(s) do
-        HttpCall.fetch_http(&quot;https://api.open-meteo.com/v1/forecast&quot;; query = [&quot;latitude&quot; =&gt; 51.12, &quot;longitude&quot; =&gt; 3.67], timeout = 8)(s)
-        ProcBuffer.dict_get(; state = s, key = &quot;current&quot;)
+    s = StepBase.PipelineState(nothing)
+    StepBase.section(s) do
+        HttpCall.StepHttpCall.fetch_http(; state = s, url = &quot;https://api.open-meteo.com/v1/forecast&quot;, query = [&quot;latitude&quot; =&gt; 51.12, &quot;longitude&quot; =&gt; 3.67], timeout = 8)
+        StepBuffer.dict_get(; state = s, key = &quot;current&quot;)
     end
-    s.stop == ProcBase.OK || @error(&quot;Weather: $(s.msg)&quot;)
+    s.stop == StepBase.OK || @error(&quot;Weather: $(s.msg)&quot;)
 end</code></pre>
 </div>
 <p><strong>Functions</strong></p>
 <ul class="md-list-tight">
 <li><p><code class="md-code-inline">request</code>: send one request and return <code class="md-code-inline">(; status, data, is_json)</code>.</p>
 </li>
-<li><p><code class="md-code-inline">fetch_http</code>: build a step that fetches a URL into <code class="md-code-inline">data</code> and <code class="md-code-inline">buffer</code> of a pipeline run.</p>
+<li><p><code class="md-code-inline">StepHttpCall.fetch_http</code>: a step that fetches a URL into <code class="md-code-inline">data</code> and <code class="md-code-inline">buffer</code> of a pipeline run.</p>
 </li>
 <li><p><code class="md-code-inline">_decode</code>, <code class="md-code-inline">_plain</code>: internal helpers that turn a response body into plain Julia values.</p>
 </li>
@@ -238,12 +245,13 @@ end</code></pre>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L35-L238" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 35-238</a><pre><code class="language-julia">module HttpCall
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L35-L203" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 35-203</a><pre><code class="language-julia">module HttpCall
 
 using HTTP
 using JSON3
 
-import ..ProcBase, ..ProcConversion, ..ProcTolerance, ..ProcRegex, ..ProcBuffer
+import ..StepBase, ..StepConversion, ..StepTolerance, ..StepRegex, ..StepBuffer
+import ..HA_Core
 
 # =============================================================================
 # HOST FAILURE WINDOW
@@ -279,25 +287,31 @@ function _check_host(key::String)
         h = get(_HOSTS, key, nothing)
         h === nothing ? 0.0 : h.block_until - time()
     end
+    wait &gt; 0 &amp;&amp; HA_Core.link_state!(_link_name(key), :backoff)
     wait &gt; 0 &amp;&amp; error("HttpCall host $key is unreachable, next attempt in $(round(wait; digits = 1)) s")
     return nothing
 end
 
+"Name of the link of a host in the link health; only a host that failed has one."
+_link_name(key::AbstractString) = string("http_call:", key)
+
 "Count a call that got no answer; from the `fail_after`th in a row the window opens at `retry` seconds and doubles per further failure up to `retry_max`."
-function _host_failed!(key::String, fail_after::Integer, retry::Real, retry_max::Real)
+function _host_failed!(key::String, fail_after::Integer, retry::Real, retry_max::Real, message::AbstractString)
     lock(_HOSTS_LOCK) do
         h = get!(() -&gt; _Host(0, 0.0), _HOSTS, key)
         h.failures += 1
         h.failures &gt;= fail_after &amp;&amp; (h.block_until = time() + min(retry * 2.0^(h.failures - fail_after), retry_max))
     end
+    HA_Core.link_fail!(_link_name(key), message)
     return nothing
 end
 
-"Forget the failures of a host that answered."
+"Forget the failures of a host that answered, and its link."
 function _host_ok!(key::String)
     lock(_HOSTS_LOCK) do
         delete!(_HOSTS, key)
     end
+    HA_Core.link_remove!(_link_name(key))
     return nothing
 end
 
@@ -336,7 +350,7 @@ Send one HTTP request and return the decoded response.
 - `fail_after::Integer=3`: calls in a row without an answer before the host is skipped at once; `0` turns this off.
 - `retry::Real=5`: seconds the host is skipped after that; doubles per further failure.
 - `retry_max::Real=120`: largest skip time in seconds.
-
+- `attempts::Union{Nothing,Base.RefValue{Int}}=nothing`: receives the number of attempts made, also when the request fails.
 # Returns
 `(; status, data, is_json)`: the status code, the decoded body and whether it was JSON.
 """
@@ -352,8 +366,9 @@ function request(
     fail_after::Integer = 3,
     retry::Real = 5,
     retry_max::Real = 120,
+    attempts::Union{Nothing,Base.RefValue{Int}} = nothing,
 )
-    timeout &gt; 0 || error("HttpCall timeout must be positive")
+    timeout &gt; 0 || error("HttpCall timeout must be above 0")
     retries &gt;= 0 || error("HttpCall retries must not be negative")
     fail_after &gt;= 0 || error("HttpCall fail_after must not be negative")
     retry &gt; 0 &amp;&amp; retry_max &gt;= retry || error("HttpCall retry must be above 0 and retry_max not below retry")
@@ -372,6 +387,7 @@ function request(
     breaker = fail_after &gt; 0
     breaker &amp;&amp; _check_host(key)
     for attempt = 0:retries
+        attempts === nothing || (attempts[] = attempt + 1)
         try
             response = HTTP.request(verb, String(url); options...)
             breaker &amp;&amp; _host_ok!(key)
@@ -382,7 +398,7 @@ function request(
             # A status below 500 means the host answered.
             breaker &amp;&amp; status != 0 &amp;&amp; status &lt; 500 &amp;&amp; _host_ok!(key)
             if attempt == retries || !(status == 0 || status == 429 || status &gt;= 500)
-                breaker &amp;&amp; status == 0 &amp;&amp; _host_failed!(key, fail_after, retry, retry_max)
+                breaker &amp;&amp; status == 0 &amp;&amp; _host_failed!(key, fail_after, retry, retry_max, sprint(showerror, e))
                 rethrow()
             end
             delay = Float64(retry_delay) * 2.0^attempt
@@ -395,51 +411,7 @@ function request(
     end
 end
 
-# =============================================================================
-# STEPS
-# =============================================================================
-
-"""
-Step builder: fetch `url` and put the decoded response in `data` and `buffer` of the run, reset the read position and keep
-whether it was JSON in `s.state[:is_json]`. A failed request stops the run with `ERROR` and the reason as message.
-
-# Arguments
-- `url::AbstractString`: URL to call.
-
-# Keywords
-- `method::AbstractString="GET"`, `query`, `headers`, `json`, `timeout::Real=10`, `retries`, `retry_delay`, `fail_after`, `retry`, `retry_max`: see [`request`](@ref).
-- `accept::Union{Function,Nothing}=nothing`: `payload -&gt; Bool`; a payload that is not accepted stops the run with `ERROR`.
-"""
-function fetch_http(
-    url::AbstractString;
-    method::AbstractString = "GET",
-    query = nothing,
-    headers = Pair{String,String}[],
-    json = nothing,
-    timeout::Real = 10,
-    retries::Integer = 0,
-    retry_delay::Real = 1,
-    fail_after::Integer = 3,
-    retry::Real = 5,
-    retry_max::Real = 120,
-    accept::Union{Function,Nothing} = nothing,
-)
-    return function (s::ProcBase.ProcState)
-        result = try
-            request(method, url; query, headers, json, timeout, retries, retry_delay, fail_after, retry, retry_max)
-        catch e
-            throw(ProcBase.PipelineStop("HTTP request failed: " * first(sprint(showerror, e), 300), ProcBase.ERROR))
-        end
-        accept === nothing ||
-            Base.invokelatest(accept, result.data) ||
-            throw(ProcBase.PipelineStop("HTTP payload rejected", ProcBase.ERROR))
-        s.data = result.data
-        s.buffer = result.data
-        s.bufferpos = 1
-        s.state[:is_json] = result.is_json
-        return nothing
-    end
-end
+include("step_http_call.jl")
 
 end # module HttpCall</code></pre></div>
 </div>
@@ -456,7 +428,7 @@ end # module HttpCall</code></pre></div>
 <pre><code class="language-julia"></code></pre>
 </div>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L59-L59" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 59-59</a><pre><code class="language-julia">const _HOSTS = Dict{String,_Host}()</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L60-L60" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 60-60</a><pre><code class="language-julia">const _HOSTS = Dict{String,_Host}()</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HttpCall._HOSTS_LOCK">
 <div class="md-docstring-header">
@@ -466,7 +438,7 @@ end # module HttpCall</code></pre></div>
 <div class="md-docstring-content">
 <p>Lock for every access to <code class="md-code-inline">_HOSTS</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L62-L62" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 62-62</a><pre><code class="language-julia">const _HOSTS_LOCK = ReentrantLock()</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L63-L63" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 63-63</a><pre><code class="language-julia">const _HOSTS_LOCK = ReentrantLock()</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HttpCall._Host">
 <div class="md-docstring-header">
@@ -483,7 +455,7 @@ end # module HttpCall</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L53-L56" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 53-56</a><pre><code class="language-julia">mutable struct _Host
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L54-L57" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 54-57</a><pre><code class="language-julia">mutable struct _Host
     failures::Int
     block_until::Float64
 end</code></pre></div>
@@ -496,11 +468,12 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Throw while the window of the host is open.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L71-L78" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 71-78</a><pre><code class="language-julia">function _check_host(key::String)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L72-L80" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 72-80</a><pre><code class="language-julia">function _check_host(key::String)
     wait = lock(_HOSTS_LOCK) do
         h = get(_HOSTS, key, nothing)
         h === nothing ? 0.0 : h.block_until - time()
     end
+    wait &gt; 0 &amp;&amp; HA_Core.link_state!(_link_name(key), :backoff)
     wait &gt; 0 &amp;&amp; error("HttpCall host $key is unreachable, next attempt in $(round(wait; digits = 1)) s")
     return nothing
 end</code></pre></div>
@@ -513,7 +486,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Decode a response body: <code class="md-code-inline">(value, true)</code> for JSON and <code class="md-code-inline">(text, false)</code> for anything else.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L108-L114" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 108-114</a><pre><code class="language-julia">function _decode(text::AbstractString)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L115-L121" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 115-121</a><pre><code class="language-julia">function _decode(text::AbstractString)
     try
         return _plain(JSON3.read(text)), true
     catch
@@ -521,20 +494,21 @@ end</code></pre></div>
     end
 end</code></pre></div>
 </div>
-<div class="md-docstring" id="Main.HttpCall._host_failed!-Tuple{String, Integer, Real, Real}">
+<div class="md-docstring" id="Main.HttpCall._host_failed!-Tuple{String, Integer, Real, Real, AbstractString}">
 <div class="md-docstring-header">
-<h4 class="md-docstring-binding md-kind-function"><code>Main.HttpCall._host_failed!</code><span class="md-kind">function</span><span class="md-docstring-sig">_host_failed!(key::String, fail_after::Integer, retry::Real, retry_max::Real)</span></h4>
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HttpCall._host_failed!</code><span class="md-kind">function</span><span class="md-docstring-sig">_host_failed!(key::String, fail_after::Integer, retry::Real, retry_max::Real, message::AbstractString)</span></h4>
 <a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
 </div>
 <div class="md-docstring-content">
 <p>Count a call that got no answer; from the <code class="md-code-inline">fail_after</code>th in a row the window opens at <code class="md-code-inline">retry</code> seconds and doubles per further failure up to <code class="md-code-inline">retry_max</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L81-L88" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 81-88</a><pre><code class="language-julia">function _host_failed!(key::String, fail_after::Integer, retry::Real, retry_max::Real)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L86-L94" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 86-94</a><pre><code class="language-julia">function _host_failed!(key::String, fail_after::Integer, retry::Real, retry_max::Real, message::AbstractString)
     lock(_HOSTS_LOCK) do
         h = get!(() -&gt; _Host(0, 0.0), _HOSTS, key)
         h.failures += 1
         h.failures &gt;= fail_after &amp;&amp; (h.block_until = time() + min(retry * 2.0^(h.failures - fail_after), retry_max))
     end
+    HA_Core.link_fail!(_link_name(key), message)
     return nothing
 end</code></pre></div>
 </div>
@@ -546,7 +520,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Host and port of <code class="md-code-inline">url</code>, the key of the failure window.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L65-L68" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 65-68</a><pre><code class="language-julia">function _host_key(url::AbstractString)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L66-L69" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 66-69</a><pre><code class="language-julia">function _host_key(url::AbstractString)
     uri = HTTP.URI(String(url))
     return string(uri.host, ":", uri.port)
 end</code></pre></div>
@@ -557,14 +531,25 @@ end</code></pre></div>
 <a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
 </div>
 <div class="md-docstring-content">
-<p>Forget the failures of a host that answered.</p>
+<p>Forget the failures of a host that answered, and its link.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L91-L96" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 91-96</a><pre><code class="language-julia">function _host_ok!(key::String)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L97-L103" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 97-103</a><pre><code class="language-julia">function _host_ok!(key::String)
     lock(_HOSTS_LOCK) do
         delete!(_HOSTS, key)
     end
+    HA_Core.link_remove!(_link_name(key))
     return nothing
 end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HttpCall._link_name-Tuple{AbstractString}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HttpCall._link_name</code><span class="md-kind">function</span><span class="md-docstring-sig">_link_name(key::AbstractString)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Name of the link of a host in the link health; only a host that failed has one.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L83-L83" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 83-83</a><pre><code class="language-julia">_link_name(key::AbstractString) = string("http_call:", key)</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HttpCall._plain-Tuple{JSON3.Object}">
 <div class="md-docstring-header">
@@ -574,62 +559,11 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Return <code class="md-code-inline">x</code> as plain Julia values: <code class="md-code-inline">JSON3.Object</code> becomes <code class="md-code-inline">Dict{String,Any}</code> and <code class="md-code-inline">JSON3.Array</code> becomes <code class="md-code-inline">Vector{Any}</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L103-L103" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 103-103</a><pre><code class="language-julia">_plain(x::JSON3.Object) = Dict{String,Any}(String(k) =&gt; _plain(v) for (k, v) in pairs(x))</code></pre></div>
-</div>
-<div class="md-docstring" id="Main.HttpCall.fetch_http-Tuple{AbstractString}">
-<div class="md-docstring-header">
-<h4 class="md-docstring-binding md-kind-function"><code>Main.HttpCall.fetch_http</code><span class="md-kind">function</span><span class="md-docstring-sig">fetch_http(url::AbstractString; method::AbstractString = "GET", query = nothing, headers = Pair{String, String}[], json = nothing, timeout::Real = 10, retries::Integer = 0, retry_delay::Real = 1, fail_after::Integer = 3, retry::Real = 5, retry_max::Real = 120, accept::Union{Function, Nothing} = nothing)</span></h4>
-<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
-</div>
-<div class="md-docstring-content">
-<p>Step builder: fetch <code class="md-code-inline">url</code> and put the decoded response in <code class="md-code-inline">data</code> and <code class="md-code-inline">buffer</code> of the run, reset the read position and keep whether it was JSON in <code class="md-code-inline">s.state[:is_json]</code>. A failed request stops the run with <code class="md-code-inline">ERROR</code> and the reason as message.</p>
-<p><strong>Arguments</strong></p>
-<ul class="md-list-tight">
-<li><p><code class="md-code-inline">url::AbstractString</code>: URL to call.</p>
-</li>
-</ul>
-<p><strong>Keywords</strong></p>
-<ul class="md-list-tight">
-<li><p><code class="md-code-inline">method::AbstractString=&quot;GET&quot;</code>, <code class="md-code-inline">query</code>, <code class="md-code-inline">headers</code>, <code class="md-code-inline">json</code>, <code class="md-code-inline">timeout::Real=10</code>, <code class="md-code-inline">retries</code>, <code class="md-code-inline">retry_delay</code>, <code class="md-code-inline">fail_after</code>, <code class="md-code-inline">retry</code>, <code class="md-code-inline">retry_max</code>: see <a href="../../../../api_files/integrations/http_call/http_call/#Main.HttpCall.request-Tuple{AbstractString, AbstractString}"><code class="md-code-inline">request</code></a>.</p>
-</li>
-<li><p><code class="md-code-inline">accept::Union{Function,Nothing}=nothing</code>: <code class="md-code-inline">payload -&gt; Bool</code>; a payload that is not accepted stops the run with <code class="md-code-inline">ERROR</code>.</p>
-</li>
-</ul>
-</div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L207-L236" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 207-236</a><pre><code class="language-julia">function fetch_http(
-    url::AbstractString;
-    method::AbstractString = "GET",
-    query = nothing,
-    headers = Pair{String,String}[],
-    json = nothing,
-    timeout::Real = 10,
-    retries::Integer = 0,
-    retry_delay::Real = 1,
-    fail_after::Integer = 3,
-    retry::Real = 5,
-    retry_max::Real = 120,
-    accept::Union{Function,Nothing} = nothing,
-)
-    return function (s::ProcBase.ProcState)
-        result = try
-            request(method, url; query, headers, json, timeout, retries, retry_delay, fail_after, retry, retry_max)
-        catch e
-            throw(ProcBase.PipelineStop("HTTP request failed: " * first(sprint(showerror, e), 300), ProcBase.ERROR))
-        end
-        accept === nothing ||
-            Base.invokelatest(accept, result.data) ||
-            throw(ProcBase.PipelineStop("HTTP payload rejected", ProcBase.ERROR))
-        s.data = result.data
-        s.buffer = result.data
-        s.bufferpos = 1
-        s.state[:is_json] = result.is_json
-        return nothing
-    end
-end</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L110-L110" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 110-110</a><pre><code class="language-julia">_plain(x::JSON3.Object) = Dict{String,Any}(String(k) =&gt; _plain(v) for (k, v) in pairs(x))</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HttpCall.request-Tuple{AbstractString, AbstractString}">
 <div class="md-docstring-header">
-<h4 class="md-docstring-binding md-kind-function"><code>Main.HttpCall.request</code><span class="md-kind">function</span><span class="md-docstring-sig">request(method::AbstractString, url::AbstractString; query = nothing, headers = Pair{String, String}[], json = nothing, timeout::Real = 10, retries::Integer = 0, retry_delay::Real = 1, fail_after::Integer = 3, retry::Real = 5, retry_max::Real = 120)</span></h4>
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HttpCall.request</code><span class="md-kind">function</span><span class="md-docstring-sig">request(method::AbstractString, url::AbstractString; query = nothing, headers = Pair{String, String}[], json = nothing, timeout::Real = 10, retries::Integer = 0, retry_delay::Real = 1, fail_after::Integer = 3, retry::Real = 5, retry_max::Real = 120, attempts::Union{Nothing, Base.RefValue{Int}} = nothing)</span></h4>
 <a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
 </div>
 <div class="md-docstring-content">
@@ -661,11 +595,13 @@ end</code></pre></div>
 </li>
 <li><p><code class="md-code-inline">retry_max::Real=120</code>: largest skip time in seconds.</p>
 </li>
+<li><p><code class="md-code-inline">attempts::Union{Nothing,Base.RefValue{Int}}=nothing</code>: receives the number of attempts made, also when the request fails.</p>
+</li>
 </ul>
 <p><strong>Returns</strong></p>
 <p><code class="md-code-inline">(; status, data, is_json)</code>: the status code, the decoded body and whether it was JSON.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L137-L190" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 137-190</a><pre><code class="language-julia">function request(
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_call/http_call.jl.html#L144-L199" target="_blank" rel="noopener">base/integrations/http_call/http_call.jl, lines 144-199</a><pre><code class="language-julia">function request(
     method::AbstractString,
     url::AbstractString;
     query = nothing,
@@ -677,8 +613,9 @@ end</code></pre></div>
     fail_after::Integer = 3,
     retry::Real = 5,
     retry_max::Real = 120,
+    attempts::Union{Nothing,Base.RefValue{Int}} = nothing,
 )
-    timeout &gt; 0 || error("HttpCall timeout must be positive")
+    timeout &gt; 0 || error("HttpCall timeout must be above 0")
     retries &gt;= 0 || error("HttpCall retries must not be negative")
     fail_after &gt;= 0 || error("HttpCall fail_after must not be negative")
     retry &gt; 0 &amp;&amp; retry_max &gt;= retry || error("HttpCall retry must be above 0 and retry_max not below retry")
@@ -697,6 +634,7 @@ end</code></pre></div>
     breaker = fail_after &gt; 0
     breaker &amp;&amp; _check_host(key)
     for attempt = 0:retries
+        attempts === nothing || (attempts[] = attempt + 1)
         try
             response = HTTP.request(verb, String(url); options...)
             breaker &amp;&amp; _host_ok!(key)
@@ -707,7 +645,7 @@ end</code></pre></div>
             # A status below 500 means the host answered.
             breaker &amp;&amp; status != 0 &amp;&amp; status &lt; 500 &amp;&amp; _host_ok!(key)
             if attempt == retries || !(status == 0 || status == 429 || status &gt;= 500)
-                breaker &amp;&amp; status == 0 &amp;&amp; _host_failed!(key, fail_after, retry, retry_max)
+                breaker &amp;&amp; status == 0 &amp;&amp; _host_failed!(key, fail_after, retry, retry_max, sprint(showerror, e))
                 rethrow()
             end
             delay = Float64(retry_delay) * 2.0^attempt
@@ -737,6 +675,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../../siteinfo.js"></script>
   <script src="../../../../../versions.js"></script>
-  <script src="../../../../assets/materialdocs.js?v=cc2e2f82"></script>
+  <script src="../../../../assets/materialdocs.js?v=ae5d7c06"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Project configuration — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../assets/materialdocs.css?v=9060e9db">
+  <link rel="stylesheet" href="../../assets/materialdocs.css?v=21b0e0a7">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="Project configuration — HASSapps_JL">
   <meta property="og:title" content="Project configuration — HASSapps_JL">
@@ -49,6 +49,7 @@
         <a href="../../1_functional_description/system-overview/">System overview</a>
         <a href="../../1_functional_description/app-lifecycle/">App lifecycle</a>
         <a href="../../1_functional_description/triggers-and-events/">Triggers and events</a>
+        <a href="../../1_functional_description/steps/">Steps</a>
       </div>
       <div class="md-nav-section md-nav-collapsed">
         <span class="md-nav-section-title">Development</span>
@@ -81,6 +82,7 @@
           <a href="../../api_files/core/app_reload/">App reload</a>
           <a href="../../api_files/core/app_stats/">App stats</a>
           <a href="../../api_files/core/app_health/">App health</a>
+          <a href="../../api_files/core/link_status/">Link status</a>
           <a href="../../api_files/core/callback_watch/">Callback watch</a>
           <a href="../../api_files/core/logging/">Logging</a>
           <a href="../../api_files/core/project_store/">Project store</a>
@@ -90,21 +92,20 @@
           <a href="../../api_files/core/time_util/">Time utilities</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
-          <span class="md-nav-section-title">Procs</span>
-          <a href="../../api_files/modules/procs/proc_base/">Base</a>
-          <a href="../../api_files/modules/procs/proc_buffer/">Buffer</a>
-          <a href="../../api_files/modules/procs/proc_conversion/">Conversion</a>
-          <a href="../../api_files/modules/procs/proc_regex/">Regex</a>
-          <a href="../../api_files/modules/procs/proc_stat/">Stat</a>
-          <a href="../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+          <span class="md-nav-section-title">Steps</span>
+          <a href="../../api_files/modules/steps/step_base/">Base</a>
+          <a href="../../api_files/modules/steps/step_buffer/">Buffer</a>
+          <a href="../../api_files/modules/steps/step_conversion/">Conversion</a>
+          <a href="../../api_files/modules/steps/step_regex/">Regex</a>
+          <a href="../../api_files/modules/steps/step_stat/">Stat</a>
+          <a href="../../api_files/modules/steps/step_tolerance/">Tolerance</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Hass</span>
           <a href="../../api_files/integrations/hass/hass/">Module</a>
           <a href="../../api_files/integrations/hass/types/">Types</a>
           <a href="../../api_files/integrations/hass/connection/">Connection</a>
-          <a href="../../api_files/integrations/hass/api/">API</a>
-          <a href="../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+          <a href="../../api_files/integrations/hass/step_hass/">StepHass</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HassSim</span>
@@ -117,10 +118,12 @@
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HttpCall</span>
           <a href="../../api_files/integrations/http_call/http_call/">Module</a>
+          <a href="../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../api_files/integrations/modbus/modbus/">Module</a>
+          <a href="../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
         </div>
       </div>
       <div class="md-nav-section md-nav-collapsed">
@@ -171,6 +174,10 @@
             <a href="../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
             <a href="../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
           </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_system</span>
+            <a href="../../api_files/project/apps/a_system/integration_monitor/">Integration Monitor</a>
+          </div>
         </div>
       </div>
       <a href="../../todos/">TODOs</a>
@@ -188,7 +195,7 @@ integration_dir = &quot;project/integrations&quot;
 module_dir = &quot;project/modules&quot;
 
 [modules]
-core = [&quot;procs/proc_base&quot;, &quot;procs/proc_conversion&quot;, &quot;procs/proc_tolerance&quot;, &quot;procs/proc_regex&quot;, &quot;procs/proc_buffer&quot;]
+core = [&quot;steps/step_base&quot;, &quot;steps/step_conversion&quot;, &quot;steps/step_tolerance&quot;, &quot;steps/step_regex&quot;, &quot;steps/step_buffer&quot;]
 project = [&quot;energy&quot;, &quot;almanak&quot;]
 
 [integrations]
@@ -204,7 +211,7 @@ log_size = 1048576
 log_generations = 2</code></pre>
 </div>
 <p><code class="md-code-inline">log_size</code> accepts either a byte integer or an <code class="md-code-inline">MB</code> string such as <code class="md-code-inline">&quot;1.2MB&quot;</code>.</p>
-<p>A module is shared code in one Julia module (<code class="md-code-inline">Procs</code>, <code class="md-code-inline">Energy</code>, <code class="md-code-inline">Almanak</code>): it needs no engine and has no startup. <code class="md-code-inline">modules.core</code> names modules under <code class="md-code-inline">base/modules</code> and <code class="md-code-inline">modules.project</code> names modules under <code class="md-code-inline">module_dir</code>; they load first, in the listed order, so a module that another one imports comes first. An integration connects to a system and starts with the engine (<code class="md-code-inline">hass</code>, <code class="md-code-inline">mqtt</code>, <code class="md-code-inline">modbus</code>, ...): <code class="md-code-inline">integrations.core</code> names integrations under <code class="md-code-inline">base/integrations</code> and <code class="md-code-inline">integrations.project</code> names integrations under <code class="md-code-inline">integration_dir</code>. The <code class="md-code-inline">apps</code> list in <code class="md-code-inline">apps.toml</code> names Julia files relative to <code class="md-code-inline">app_dir</code>. All lists are required; startup fails if a configured module, integration or app file is missing or invalid.</p>
+<p>A module is shared code in one Julia module (<code class="md-code-inline">StepBase</code>, <code class="md-code-inline">Energy</code>, <code class="md-code-inline">Almanak</code>): it needs no engine and has no startup. <code class="md-code-inline">modules.core</code> names modules under <code class="md-code-inline">base/modules</code> and <code class="md-code-inline">modules.project</code> names modules under <code class="md-code-inline">module_dir</code>; they load first, in the listed order, so a module that another one imports comes first. An integration connects to a system and starts with the engine (<code class="md-code-inline">hass</code>, <code class="md-code-inline">mqtt</code>, <code class="md-code-inline">modbus</code>, ...): <code class="md-code-inline">integrations.core</code> names integrations under <code class="md-code-inline">base/integrations</code> and <code class="md-code-inline">integrations.project</code> names integrations under <code class="md-code-inline">integration_dir</code>. The <code class="md-code-inline">apps</code> list in <code class="md-code-inline">apps.toml</code> names Julia files relative to <code class="md-code-inline">app_dir</code>. All lists are required; startup fails if a configured module, integration or app file is missing or invalid.</p>
 <h2 id="Home-Assistant" class="md-heading">Home Assistant<a href="#Home-Assistant" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
 <p><code class="md-code-inline">[integrations.hass]</code> needs <code class="md-code-inline">url</code>, <code class="md-code-inline">token</code>, <code class="md-code-inline">retry</code>, <code class="md-code-inline">retry_max</code>, <code class="md-code-inline">retry_stable</code> and a <code class="md-code-inline">[integrations.hass.monitor]</code> table with <code class="md-code-inline">sensor</code> (and optionally <code class="md-code-inline">port</code>). Optional values, like AppDaemon&#39;s plugin settings:</p>
 <div class="md-code-block">
@@ -247,7 +254,7 @@ port = { secret = &quot;app_port&quot; }</code></pre>
 <h2 id="Retry-and-reconnect-settings" class="md-heading">Retry and reconnect settings<a href="#Retry-and-reconnect-settings" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
 <p>The same words are used everywhere. Per request (<code class="md-code-inline">modbus</code>, <code class="md-code-inline">http_call</code>): <code class="md-code-inline">retries</code> extra attempts and <code class="md-code-inline">retry_delay</code> seconds between them. When a link is down (<code class="md-code-inline">hass</code>, <code class="md-code-inline">mqtt</code>, <code class="md-code-inline">http_listen</code>, <code class="md-code-inline">modbus</code>, <code class="md-code-inline">http_call</code>): <code class="md-code-inline">retry</code> seconds before the first new attempt, doubling per further failure up to <code class="md-code-inline">retry_max</code>, and <code class="md-code-inline">retry_stable</code> seconds of good service before the wait starts again at <code class="md-code-inline">retry</code>. <code class="md-code-inline">modbus</code> and <code class="md-code-inline">http_call</code> count <code class="md-code-inline">fail_after</code> failed requests in a row before the link counts as down. <code class="md-code-inline">hass</code>, <code class="md-code-inline">mqtt</code> and <code class="md-code-inline">http_listen</code> take these keys in their <code class="md-code-inline">[integrations.&lt;name&gt;]</code> table; <code class="md-code-inline">modbus</code> and <code class="md-code-inline">http_call</code> take them as app settings. An app lists them all in its <code class="md-code-inline">app_config</code>, so no value is hidden in the code.</p>
 <h2 id="HTTP-call" class="md-heading">HTTP call<a href="#HTTP-call" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
-<p>The <code class="md-code-inline">http_call</code> integration has no configuration and no startup: it only has to be listed in <code class="md-code-inline">[integrations].core</code>. Apps call <code class="md-code-inline">HttpCall.fetch_http</code> as a pipeline step or <code class="md-code-inline">HttpCall.request</code> directly; a request times out after the given <code class="md-code-inline">timeout</code> seconds. A <code class="md-code-inline">GET</code> can set <code class="md-code-inline">retries</code> and <code class="md-code-inline">retry_delay</code>, and <code class="md-code-inline">fail_after</code>, <code class="md-code-inline">retry</code> and <code class="md-code-inline">retry_max</code> skip a host that keeps failing. The <code class="md-code-inline">a_http/openmeteo.jl</code> app polls the Open-Meteo weather and air quality services this way and takes the location from <code class="md-code-inline">[location]</code>.</p>
+<p>The <code class="md-code-inline">http_call</code> integration has no configuration and no startup: it only has to be listed in <code class="md-code-inline">[integrations].core</code>. Apps call <code class="md-code-inline">HttpCall.StepHttpCall.fetch_http</code> as a pipeline step or <code class="md-code-inline">HttpCall.request</code> directly; a request times out after the given <code class="md-code-inline">timeout</code> seconds. A <code class="md-code-inline">GET</code> can set <code class="md-code-inline">retries</code> and <code class="md-code-inline">retry_delay</code>, and <code class="md-code-inline">fail_after</code>, <code class="md-code-inline">retry</code> and <code class="md-code-inline">retry_max</code> skip a host that keeps failing. The <code class="md-code-inline">a_http/openmeteo.jl</code> app polls the Open-Meteo weather and air quality services this way and takes the location from <code class="md-code-inline">[location]</code>.</p>
 <h2 id="Modbus" class="md-heading">Modbus<a href="#Modbus" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
 <p>The <code class="md-code-inline">modbus</code> integration has no configuration and no startup: it only has to be listed in <code class="md-code-inline">[integrations].core</code>. Each app that talks to a device creates its own <code class="md-code-inline">Modbus.Connection</code> in <code class="md-code-inline">initialize!</code> and closes it in <code class="md-code-inline">terminate!</code>; the device settings belong to the app and are defined in its <code class="md-code-inline">app_config(::Type{...})</code> as <code class="md-code-inline">AppConfig.settings.modbus</code>:</p>
 <div class="md-code-block">
@@ -257,7 +264,7 @@ port = { secret = &quot;app_port&quot; }</code></pre>
 	settings = (; modbus = (; host = &quot;&quot;, port = 502, device_id = 1, timeout = 2, retries = 2, retry_delay = 0.25, fail_after = 2, retry = 10, retry_max = 120, retry_stable = 60)),
 )</code></pre>
 </div>
-<p>The connection opens on the first request, so a charger that is off at startup does not block the app. The app publishes <code class="md-code-inline">sensor.enovates_modbus_status</code> (1 while connected), <code class="md-code-inline">sensor.enovates_modbus_retries</code> and <code class="md-code-inline">sensor.enovates_modbus_reconnect</code> after every poll.</p>
+<p>The connection opens on the first request, so a charger that is off at startup does not block the app. The state of the connection is part of the integration health (link <code class="md-code-inline">modbus:host:port</code>), not of separate sensors.</p>
       </article>
       <footer class="md-footer">
 <p>Built with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and <a href="https://github.com/mthelm85/MaterialDocs.jl">MaterialDocs.jl</a>.</p>
@@ -281,6 +288,6 @@ port = { secret = &quot;app_port&quot; }</code></pre>
   <script>hljs.highlightAll();</script>
   <script src="../../siteinfo.js"></script>
   <script src="../../../versions.js"></script>
-  <script src="../../assets/materialdocs.js?v=9060e9db"></script>
+  <script src="../../assets/materialdocs.js?v=21b0e0a7"></script>
 </body>
 </html>

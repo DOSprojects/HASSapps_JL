@@ -303,7 +303,15 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L288" href="#L288">288</a>
 <a id="L289" href="#L289">289</a>
 <a id="L290" href="#L290">290</a>
-<a id="L291" href="#L291">291</a></div>
+<a id="L291" href="#L291">291</a>
+<a id="L292" href="#L292">292</a>
+<a id="L293" href="#L293">293</a>
+<a id="L294" href="#L294">294</a>
+<a id="L295" href="#L295">295</a>
+<a id="L296" href="#L296">296</a>
+<a id="L297" href="#L297">297</a>
+<a id="L298" href="#L298">298</a>
+<a id="L299" href="#L299">299</a></div>
 <pre><code class="language-julia">"""
 Inbound HTTP endpoints, built on the engine event bus.
 
@@ -394,11 +402,13 @@ the event `"http_&lt;name&gt;"`.
 - `method::AbstractString`: HTTP method, default `"POST"`.
 - `interval::Real`: minimum seconds between accepted requests, default `0`.
 - `token::Union{AbstractString,Nothing}`: when set, must match the `token` query parameter.
+- `expect_every::Real`: seconds without an accepted request before the link health shows `:stale`, default `0` (never).
 """
-function add_endpoint!(name::AbstractString; path::AbstractString, method::AbstractString = "POST", interval::Real = 0, token::Union{AbstractString,Nothing} = nothing)
+function add_endpoint!(name::AbstractString; path::AbstractString, method::AbstractString = "POST", interval::Real = 0, token::Union{AbstractString,Nothing} = nothing, expect_every::Real = 0)
     p = strip(String(path), '/')
     isempty(p) &amp;&amp; error("HttpListen endpoint $name requires a non-empty path")
     interval &gt;= 0 || error("HttpListen endpoint $name interval must not be negative")
+    expect_every &gt;= 0 || error("HttpListen endpoint $name expect_every must not be negative")
     ep = _Endpoint(String(name), p, uppercase(String(method)), token === nothing ? nothing : String(token), Float64(interval), 0.0, ReentrantLock())
     lock(_LOCK) do
         for other in values(_ENDPOINTS)
@@ -407,14 +417,19 @@ function add_endpoint!(name::AbstractString; path::AbstractString, method::Abstr
         end
         _ENDPOINTS[ep.name] = ep
     end
+    HA_Core.link_expect!(_link_name(ep.name), expect_every; kind = :message)
     return nothing
 end
 
 "Remove endpoint `name`; unknown names are ignored."
 function delete_endpoint!(name::AbstractString)
     lock(() -&gt; delete!(_ENDPOINTS, String(name)), _LOCK)
+    HA_Core.link_remove!(_link_name(name))
     return nothing
 end
+
+"Name of the link of an endpoint in the link health."
+_link_name(name::AbstractString) = string("http_listen:", name)
 
 # =============================================================================
 # REQUEST HANDLING
@@ -471,6 +486,7 @@ function _handle(engine::Engine, req::HTTP.Request)
         @warn "HTTP payload rejected: not a JSON object or form data" endpoint = ep.name
         return _reply_error(400, "bad payload")
     end
+    HA_Core.link_ok!(_link_name(ep.name); kind = :message)
     _gate!(ep, time()) || return _reply(200, Dict("status" =&gt; "accepted"))
     fire_event!(engine, "http_" * ep.name, payload)
     return _reply(200, Dict("status" =&gt; "accepted"))

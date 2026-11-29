@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>base/integrations/http_listen/http_listen.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=756ff5ef">
+  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=3689ca3a">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="base/integrations/http_listen/http_listen.jl — HASSapps_JL">
   <meta property="og:title" content="base/integrations/http_listen/http_listen.jl — HASSapps_JL">
@@ -49,6 +49,7 @@
         <a href="../../../../1_functional_description/system-overview/">System overview</a>
         <a href="../../../../1_functional_description/app-lifecycle/">App lifecycle</a>
         <a href="../../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+        <a href="../../../../1_functional_description/steps/">Steps</a>
       </div>
       <div class="md-nav-section md-nav-collapsed">
         <span class="md-nav-section-title">Development</span>
@@ -81,6 +82,7 @@
           <a href="../../../../api_files/core/app_reload/">App reload</a>
           <a href="../../../../api_files/core/app_stats/">App stats</a>
           <a href="../../../../api_files/core/app_health/">App health</a>
+          <a href="../../../../api_files/core/link_status/">Link status</a>
           <a href="../../../../api_files/core/callback_watch/">Callback watch</a>
           <a href="../../../../api_files/core/logging/">Logging</a>
           <a href="../../../../api_files/core/project_store/">Project store</a>
@@ -90,21 +92,20 @@
           <a href="../../../../api_files/core/time_util/">Time utilities</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
-          <span class="md-nav-section-title">Procs</span>
-          <a href="../../../../api_files/modules/procs/proc_base/">Base</a>
-          <a href="../../../../api_files/modules/procs/proc_buffer/">Buffer</a>
-          <a href="../../../../api_files/modules/procs/proc_conversion/">Conversion</a>
-          <a href="../../../../api_files/modules/procs/proc_regex/">Regex</a>
-          <a href="../../../../api_files/modules/procs/proc_stat/">Stat</a>
-          <a href="../../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+          <span class="md-nav-section-title">Steps</span>
+          <a href="../../../../api_files/modules/steps/step_base/">Base</a>
+          <a href="../../../../api_files/modules/steps/step_buffer/">Buffer</a>
+          <a href="../../../../api_files/modules/steps/step_conversion/">Conversion</a>
+          <a href="../../../../api_files/modules/steps/step_regex/">Regex</a>
+          <a href="../../../../api_files/modules/steps/step_stat/">Stat</a>
+          <a href="../../../../api_files/modules/steps/step_tolerance/">Tolerance</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Hass</span>
           <a href="../../../../api_files/integrations/hass/hass/">Module</a>
           <a href="../../../../api_files/integrations/hass/types/">Types</a>
           <a href="../../../../api_files/integrations/hass/connection/">Connection</a>
-          <a href="../../../../api_files/integrations/hass/api/">API</a>
-          <a href="../../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+          <a href="../../../../api_files/integrations/hass/step_hass/">StepHass</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HassSim</span>
@@ -117,10 +118,12 @@
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HttpCall</span>
           <a href="../../../../api_files/integrations/http_call/http_call/">Module</a>
+          <a href="../../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../../api_files/integrations/modbus/modbus/">Module</a>
+          <a href="../../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
         </div>
       </div>
       <div class="md-nav-section md-nav-collapsed">
@@ -170,6 +173,10 @@
             <span class="md-nav-section-title">a_nosort</span>
             <a href="../../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
             <a href="../../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_system</span>
+            <a href="../../../../api_files/project/apps/a_system/integration_monitor/">Integration Monitor</a>
           </div>
         </div>
       </div>
@@ -242,7 +249,7 @@ end
 terminate!(::MyApp) = HttpListen.delete_endpoint!(&quot;pws&quot;)</code></pre>
 </div>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L39-L291" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 39-291</a><pre><code class="language-julia">module HttpListen
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L39-L299" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 39-299</a><pre><code class="language-julia">module HttpListen
 
 using HTTP
 using JSON3
@@ -294,11 +301,13 @@ the event `"http_&lt;name&gt;"`.
 - `method::AbstractString`: HTTP method, default `"POST"`.
 - `interval::Real`: minimum seconds between accepted requests, default `0`.
 - `token::Union{AbstractString,Nothing}`: when set, must match the `token` query parameter.
+- `expect_every::Real`: seconds without an accepted request before the link health shows `:stale`, default `0` (never).
 """
-function add_endpoint!(name::AbstractString; path::AbstractString, method::AbstractString = "POST", interval::Real = 0, token::Union{AbstractString,Nothing} = nothing)
+function add_endpoint!(name::AbstractString; path::AbstractString, method::AbstractString = "POST", interval::Real = 0, token::Union{AbstractString,Nothing} = nothing, expect_every::Real = 0)
     p = strip(String(path), '/')
     isempty(p) &amp;&amp; error("HttpListen endpoint $name requires a non-empty path")
     interval &gt;= 0 || error("HttpListen endpoint $name interval must not be negative")
+    expect_every &gt;= 0 || error("HttpListen endpoint $name expect_every must not be negative")
     ep = _Endpoint(String(name), p, uppercase(String(method)), token === nothing ? nothing : String(token), Float64(interval), 0.0, ReentrantLock())
     lock(_LOCK) do
         for other in values(_ENDPOINTS)
@@ -307,14 +316,19 @@ function add_endpoint!(name::AbstractString; path::AbstractString, method::Abstr
         end
         _ENDPOINTS[ep.name] = ep
     end
+    HA_Core.link_expect!(_link_name(ep.name), expect_every; kind = :message)
     return nothing
 end
 
 "Remove endpoint `name`; unknown names are ignored."
 function delete_endpoint!(name::AbstractString)
     lock(() -&gt; delete!(_ENDPOINTS, String(name)), _LOCK)
+    HA_Core.link_remove!(_link_name(name))
     return nothing
 end
+
+"Name of the link of an endpoint in the link health."
+_link_name(name::AbstractString) = string("http_listen:", name)
 
 # =============================================================================
 # REQUEST HANDLING
@@ -371,6 +385,7 @@ function _handle(engine::Engine, req::HTTP.Request)
         @warn "HTTP payload rejected: not a JSON object or form data" endpoint = ep.name
         return _reply_error(400, "bad payload")
     end
+    HA_Core.link_ok!(_link_name(ep.name); kind = :message)
     _gate!(ep, time()) || return _reply(200, Dict("status" =&gt; "accepted"))
     fire_event!(engine, "http_" * ep.name, payload)
     return _reply(200, Dict("status" =&gt; "accepted"))
@@ -504,7 +519,7 @@ end # module HttpListen</code></pre></div>
 <div class="md-docstring-content">
 <p>The running server, or <code class="md-code-inline">nothing</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L178-L178" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 178-178</a><pre><code class="language-julia">const SERVER = Ref{Union{HTTP.Server,Nothing}}(nothing)</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L186-L186" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 186-186</a><pre><code class="language-julia">const SERVER = Ref{Union{HTTP.Server,Nothing}}(nothing)</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HttpListen._ACTIVE">
 <div class="md-docstring-header">
@@ -514,7 +529,7 @@ end # module HttpListen</code></pre></div>
 <div class="md-docstring-content">
 <p>True between <code class="md-code-inline">start!</code> and the stop of the server; a restart after <code class="md-code-inline">stop!</code> must not revive the old supervisor.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L181-L181" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 181-181</a><pre><code class="language-julia">const _ACTIVE = Ref(false)</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L189-L189" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 189-189</a><pre><code class="language-julia">const _ACTIVE = Ref(false)</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HttpListen._ENDPOINTS">
 <div class="md-docstring-header">
@@ -539,7 +554,7 @@ end # module HttpListen</code></pre></div>
 <div class="md-docstring-content">
 <p>Generation of the supervisor; a supervisor of an older generation ends.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L184-L184" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 184-184</a><pre><code class="language-julia">const _GEN = Ref(0)</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L192-L192" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 192-192</a><pre><code class="language-julia">const _GEN = Ref(0)</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HttpListen._JSON_HEADERS">
 <div class="md-docstring-header">
@@ -549,7 +564,7 @@ end # module HttpListen</code></pre></div>
 <div class="md-docstring-content">
 <p>Headers of every answer of the server.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L118-L118" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 118-118</a><pre><code class="language-julia">const _JSON_HEADERS = ["Content-Type" =&gt; "application/json"]</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L125-L125" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 125-125</a><pre><code class="language-julia">const _JSON_HEADERS = ["Content-Type" =&gt; "application/json"]</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HttpListen._LOCK">
 <div class="md-docstring-header">
@@ -604,7 +619,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Bind the server, or log why not and return <code class="md-code-inline">nothing</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L217-L227" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 217-227</a><pre><code class="language-julia">function _bind(engine::Engine, host::String, port::Int)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L225-L235" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 225-235</a><pre><code class="language-julia">function _bind(engine::Engine, host::String, port::Int)
     try
         server = HTTP.serve!(req -&gt; _handle(engine, req), host, port; verbose = false)
         SERVER[] = server
@@ -624,7 +639,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>True and the next allowed time are stored when the endpoint accepts a request at <code class="md-code-inline">now</code>; false while gated.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L142-L148" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 142-148</a><pre><code class="language-julia">function _gate!(ep::_Endpoint, now::Float64)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L149-L155" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 149-155</a><pre><code class="language-julia">function _gate!(ep::_Endpoint, now::Float64)
     lock(ep.lock) do
         now &lt; ep.next_ts &amp;&amp; return false
         ep.next_ts = now + ep.interval
@@ -640,7 +655,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Route <code class="md-code-inline">req</code> to its endpoint, validate it and fire the endpoint event on the engine bus.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L151-L171" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 151-171</a><pre><code class="language-julia">function _handle(engine::Engine, req::HTTP.Request)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L158-L179" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 158-179</a><pre><code class="language-julia">function _handle(engine::Engine, req::HTTP.Request)
     uri = HTTP.URI(req.target)
     path = strip(uri.path, '/')
     same_path = lock(() -&gt; filter(ep -&gt; ep.path == path, collect(values(_ENDPOINTS))), _LOCK)
@@ -657,10 +672,21 @@ end</code></pre></div>
         @warn "HTTP payload rejected: not a JSON object or form data" endpoint = ep.name
         return _reply_error(400, "bad payload")
     end
+    HA_Core.link_ok!(_link_name(ep.name); kind = :message)
     _gate!(ep, time()) || return _reply(200, Dict("status" =&gt; "accepted"))
     fire_event!(engine, "http_" * ep.name, payload)
     return _reply(200, Dict("status" =&gt; "accepted"))
 end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HttpListen._link_name-Tuple{AbstractString}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HttpListen._link_name</code><span class="md-kind">function</span><span class="md-docstring-sig">_link_name(name::AbstractString)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Name of the link of an endpoint in the link health.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L118-L118" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 118-118</a><pre><code class="language-julia">_link_name(name::AbstractString) = string("http_listen:", name)</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HttpListen._parse_payload-Tuple{HTTP.Request}">
 <div class="md-docstring-header">
@@ -670,7 +696,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Return the payload of a request as a Dict, or <code class="md-code-inline">nothing</code> when the body is empty or not a JSON object or form.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L127-L139" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 127-139</a><pre><code class="language-julia">function _parse_payload(req::HTTP.Request)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L134-L146" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 134-146</a><pre><code class="language-julia">function _parse_payload(req::HTTP.Request)
     body = String(req.body)
     isempty(strip(body)) &amp;&amp; return nothing
     if occursin("json", lowercase(HTTP.header(req, "Content-Type", "")))
@@ -692,7 +718,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Answer with <code class="md-code-inline">status</code> and the JSON <code class="md-code-inline">body</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L121-L121" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 121-121</a><pre><code class="language-julia">_reply(status::Integer, body::AbstractDict) = HTTP.Response(status, _JSON_HEADERS, JSON3.write(body))</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L128-L128" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 128-128</a><pre><code class="language-julia">_reply(status::Integer, body::AbstractDict) = HTTP.Response(status, _JSON_HEADERS, JSON3.write(body))</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HttpListen._reply_error-Tuple{Integer, AbstractString}">
 <div class="md-docstring-header">
@@ -702,7 +728,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Answer with <code class="md-code-inline">status</code> and an error <code class="md-code-inline">reason</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L124-L124" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 124-124</a><pre><code class="language-julia">_reply_error(status::Integer, reason::AbstractString) = _reply(status, Dict("status" =&gt; "error", "reason" =&gt; reason))</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L131-L131" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 131-131</a><pre><code class="language-julia">_reply_error(status::Integer, reason::AbstractString) = _reply(status, Dict("status" =&gt; "error", "reason" =&gt; reason))</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HttpListen._supervise-Tuple{Engine, String, Int64, Main.HA_Core.BackoffUtil.Backoff, Float64, Int64, Union{Nothing, HTTP.Server}}">
 <div class="md-docstring-header">
@@ -727,7 +753,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L240-L267" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 240-267</a><pre><code class="language-julia">function _supervise(engine::Engine, host::String, port::Int, backoff::HA_Core.BackoffUtil.Backoff, stable::Float64, gen::Int, server::Union{HTTP.Server,Nothing})
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L248-L275" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 248-275</a><pre><code class="language-julia">function _supervise(engine::Engine, host::String, port::Int, backoff::HA_Core.BackoffUtil.Backoff, stable::Float64, gen::Int, server::Union{HTTP.Server,Nothing})
     alive() = _GEN[] == gen &amp;&amp; isopen(engine.events)
     while alive()
         started = time()
@@ -758,7 +784,7 @@ end</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HttpListen.add_endpoint!-Tuple{AbstractString}">
 <div class="md-docstring-header">
-<h4 class="md-docstring-binding md-kind-function"><code>Main.HttpListen.add_endpoint!</code><span class="md-kind">function</span><span class="md-docstring-sig">add_endpoint!(name::AbstractString; path::AbstractString, method::AbstractString = "POST", interval::Real = 0, token::Union{AbstractString, Nothing} = nothing)</span></h4>
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HttpListen.add_endpoint!</code><span class="md-kind">function</span><span class="md-docstring-sig">add_endpoint!(name::AbstractString; path::AbstractString, method::AbstractString = "POST", interval::Real = 0, token::Union{AbstractString, Nothing} = nothing, expect_every::Real = 0)</span></h4>
 <a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
 </div>
 <div class="md-docstring-content">
@@ -778,12 +804,15 @@ end</code></pre></div>
 </li>
 <li><p><code class="md-code-inline">token::Union{AbstractString,Nothing}</code>: when set, must match the <code class="md-code-inline">token</code> query parameter.</p>
 </li>
+<li><p><code class="md-code-inline">expect_every::Real</code>: seconds without an accepted request before the link health shows <code class="md-code-inline">:stale</code>, default <code class="md-code-inline">0</code> (never).</p>
+</li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L92-L105" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 92-105</a><pre><code class="language-julia">function add_endpoint!(name::AbstractString; path::AbstractString, method::AbstractString = "POST", interval::Real = 0, token::Union{AbstractString,Nothing} = nothing)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L93-L108" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 93-108</a><pre><code class="language-julia">function add_endpoint!(name::AbstractString; path::AbstractString, method::AbstractString = "POST", interval::Real = 0, token::Union{AbstractString,Nothing} = nothing, expect_every::Real = 0)
     p = strip(String(path), '/')
     isempty(p) &amp;&amp; error("HttpListen endpoint $name requires a non-empty path")
     interval &gt;= 0 || error("HttpListen endpoint $name interval must not be negative")
+    expect_every &gt;= 0 || error("HttpListen endpoint $name expect_every must not be negative")
     ep = _Endpoint(String(name), p, uppercase(String(method)), token === nothing ? nothing : String(token), Float64(interval), 0.0, ReentrantLock())
     lock(_LOCK) do
         for other in values(_ENDPOINTS)
@@ -792,6 +821,7 @@ end</code></pre></div>
         end
         _ENDPOINTS[ep.name] = ep
     end
+    HA_Core.link_expect!(_link_name(ep.name), expect_every; kind = :message)
     return nothing
 end</code></pre></div>
 </div>
@@ -803,8 +833,9 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Remove endpoint <code class="md-code-inline">name</code>; unknown names are ignored.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L108-L111" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 108-111</a><pre><code class="language-julia">function delete_endpoint!(name::AbstractString)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L111-L115" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 111-115</a><pre><code class="language-julia">function delete_endpoint!(name::AbstractString)
     lock(() -&gt; delete!(_ENDPOINTS, String(name)), _LOCK)
+    HA_Core.link_remove!(_link_name(name))
     return nothing
 end</code></pre></div>
 </div>
@@ -836,7 +867,7 @@ end</code></pre></div>
 <p><strong>Returns</strong></p>
 <p>The server, or <code class="md-code-inline">nothing</code> when the first attempt to bind failed and the retries continue in the background.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L203-L214" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 203-214</a><pre><code class="language-julia">function start!(engine::Engine; host::AbstractString, port::Integer, retry::Real = 5.0, retry_max::Real = 60.0, retry_stable::Real = 30.0)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L211-L222" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 211-222</a><pre><code class="language-julia">function start!(engine::Engine; host::AbstractString, port::Integer, retry::Real = 5.0, retry_max::Real = 60.0, retry_stable::Real = 30.0)
     _ACTIVE[] &amp;&amp; error("HTTP listen server already started")
     # `host` may be written as a URL (http://0.0.0.0); the server needs the bare address
     host = replace(strip(String(host)), r"^https?://"i =&gt; "", r"/+$" =&gt; "")
@@ -857,7 +888,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Start the HTTP server from configured integration values.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L280-L287" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 280-287</a><pre><code class="language-julia">function start_integration!(engine, config)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L288-L295" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 288-295</a><pre><code class="language-julia">function start_integration!(engine, config)
     haskey(config, "port") || error("Missing required configuration: [integrations.http_listen].port")
     for key in ("retry", "retry_max", "retry_stable")
         haskey(config, key) || error("Missing required configuration: [integrations.http_listen].$key")
@@ -874,7 +905,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Close the server and stop the supervisor.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L270-L277" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 270-277</a><pre><code class="language-julia">function stop!(server::HTTP.Server)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/http_listen/http_listen.jl.html#L278-L285" target="_blank" rel="noopener">base/integrations/http_listen/http_listen.jl, lines 278-285</a><pre><code class="language-julia">function stop!(server::HTTP.Server)
     SERVER[] === server || return nothing
     SERVER[] = nothing
     _GEN[] += 1
@@ -900,6 +931,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../../siteinfo.js"></script>
   <script src="../../../../../versions.js"></script>
-  <script src="../../../../assets/materialdocs.js?v=756ff5ef"></script>
+  <script src="../../../../assets/materialdocs.js?v=3689ca3a"></script>
 </body>
 </html>

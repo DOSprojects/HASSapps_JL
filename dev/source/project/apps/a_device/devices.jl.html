@@ -272,7 +272,19 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L257" href="#L257">257</a>
 <a id="L258" href="#L258">258</a>
 <a id="L259" href="#L259">259</a>
-<a id="L260" href="#L260">260</a></div>
+<a id="L260" href="#L260">260</a>
+<a id="L261" href="#L261">261</a>
+<a id="L262" href="#L262">262</a>
+<a id="L263" href="#L263">263</a>
+<a id="L264" href="#L264">264</a>
+<a id="L265" href="#L265">265</a>
+<a id="L266" href="#L266">266</a>
+<a id="L267" href="#L267">267</a>
+<a id="L268" href="#L268">268</a>
+<a id="L269" href="#L269">269</a>
+<a id="L270" href="#L270">270</a>
+<a id="L271" href="#L271">271</a>
+<a id="L272" href="#L272">272</a></div>
 <pre><code class="language-julia">"""Configured pond devices and wind-based controller.
 
 Builds RF-backed pond devices from `AppConfig.settings`, routes their command helpers to the shared `Device` module,
@@ -292,9 +304,9 @@ UV-lamp, and air-device requests. Controller commands update operating mode and 
 # Three controllable pond devices and their wind controller.
 using Dates
 using .HA_Core
-using .HA_Core.TimeUtil: hhmm_to_time
+using .HA_Core.TimeUtil: hhmm_to_time, localtime_time
 using .Device
-import .HA_Core: app_config, initialize!, terminate!
+import .HA_Core: app_config, app_names, initialize!, terminate!
 
 """
 App that runs the pond devices and their wind controller.
@@ -310,7 +322,7 @@ end
 Static configuration of the app: log file and level, the controller command entity (`commands.controller`) and the settings:
 `devices` (name, entities, RF payloads, initial state and refresh timer of each device), `hass_retry` (timer that publishes the
 devices until Home Assistant accepted them) and `controller` (timer, entity, controlled devices, day schedules in HHMM and the
-wind thresholds with their on and off delays in seconds).
+wind thresholds with their wait and glitch times in seconds).
 """
 app_config(::Type{AppDevices}) = AppConfig(
     log_file = "/applog/device.log",
@@ -330,12 +342,15 @@ app_config(::Type{AppDevices}) = AppConfig(
         interval = 180, offset = 1, entity = "sensor.dev_controller",
         pump = "dev_vijverpomp", uv = "dev_vijverlamp", air = "dev_vijverlucht",
         pump_start = 730, pump_end = 2200, air_start = 1, air_end = 730,
-        pws_speed = (; entity = "sensor.pws_out_windspeed_mean", min = 12, max = 15, on = 3600, off = 300),
-        pws_gust = (; entity = "sensor.pws_out_windgust_mean", min = 14, max = 17, on = 3600, off = 300),
-        meteo_speed = (; entity = "sensor.ometeo_windspeed", min = 18, max = 20, on = 3600, off = 300),
-        meteo_gust = (; entity = "sensor.ometeo_windgust", min = 30, max = 35, on = 3600, off = 300),
+        pws_speed = (; entity = "sensor.pws_out_windspeed_mean", min = 12, max = 15, wait2on = 3600, wait2off = 300, glitch2on = 600, glitch2off = 180),
+        pws_gust = (; entity = "sensor.pws_out_windgust_mean", min = 14, max = 17, wait2on = 3600, wait2off = 300, glitch2on = 600, glitch2off = 180),
+        meteo_speed = (; entity = "sensor.ometeo_windspeed", min = 18, max = 20, wait2on = 3600, wait2off = 300, glitch2on = 600, glitch2off = 180),
+        meteo_gust = (; entity = "sensor.ometeo_windgust", min = 30, max = 35, wait2on = 3600, wait2off = 300, glitch2on = 600, glitch2off = 180),
     )),
 )
+
+"Names of the four controller devices, shown in the health sensor."
+app_names(::AppDevices) = ["dev_vijverpomp", "dev_vijverlamp", "dev_vijverlucht", "dev_controller"]
 
 """
 Return the device `name` of the app.
@@ -360,9 +375,28 @@ function initialize!(app::AppDevices)
         add_handle!(app, "$(spec.name)_update", TrigEvery(spec.offset, spec.interval), (a, _) -&gt; on_device_update(a, spec.name))
     end
     context(app).state[:devices] = devices
-    context(app).state[:controller] = Dict{Symbol,Any}(
-        :state =&gt; :auto, :thresholds =&gt; Dict{Symbol,Any}(), :pump_auto =&gt; nothing, :air_auto =&gt; nothing)
     ccfg = cfg.controller
+    pws_speed = ccfg.pws_speed
+    threshold_pws_speed = StepStat.analog_threshold(; hyst_min = pws_speed.min, hyst_max = pws_speed.max, t_wait2on = pws_speed.wait2on,
+        t_wait2off = pws_speed.wait2off, t_glitch2on = pws_speed.glitch2on, t_glitch2off = pws_speed.glitch2off, out_invert = true, out_init = false)
+    pws_gust = ccfg.pws_gust
+    threshold_pws_gust = StepStat.analog_threshold(; hyst_min = pws_gust.min, hyst_max = pws_gust.max, t_wait2on = pws_gust.wait2on,
+        t_wait2off = pws_gust.wait2off, t_glitch2on = pws_gust.glitch2on, t_glitch2off = pws_gust.glitch2off, out_invert = true, out_init = false)
+    meteo_speed = ccfg.meteo_speed
+    threshold_meteo_speed = StepStat.analog_threshold(; hyst_min = meteo_speed.min, hyst_max = meteo_speed.max, t_wait2on = meteo_speed.wait2on,
+        t_wait2off = meteo_speed.wait2off, t_glitch2on = meteo_speed.glitch2on, t_glitch2off = meteo_speed.glitch2off, out_invert = true, out_init = false)
+    meteo_gust = ccfg.meteo_gust
+    threshold_meteo_gust = StepStat.analog_threshold(; hyst_min = meteo_gust.min, hyst_max = meteo_gust.max, t_wait2on = meteo_gust.wait2on,
+        t_wait2off = meteo_gust.wait2off, t_glitch2on = meteo_gust.glitch2on, t_glitch2off = meteo_gust.glitch2off, out_invert = true, out_init = false)
+    context(app).state[:controller] = Dict{Symbol,Any}(
+        :state =&gt; :auto, 
+        :pump_auto =&gt; nothing, 
+        :air_auto =&gt; nothing, 
+        :threshold_pws_speed =&gt; threshold_pws_speed,
+        :threshold_pws_gust =&gt; threshold_pws_gust, 
+        :threshold_meteo_speed =&gt; threshold_meteo_speed, 
+        :threshold_meteo_gust =&gt; threshold_meteo_gust
+    )
     add_handle!(app, "hass_started", TrigEvent("plugin_started"), on_hass_started)
     add_handle!(app, "hass_retry", TrigEvery(cfg.hass_retry.offset, cfg.hass_retry.interval), on_hass_retry)
     add_handle!(app, "controller_command", TrigState(context(app).config.commands.controller), on_controller_command)
@@ -435,39 +469,25 @@ function _between(now_time, start_time, end_time)
 end
 
 """
-Hysteresis gate of one wind threshold: it opens after the value stayed above `cfg.max` for `cfg.on` seconds and closes after
-it stayed below `cfg.min` for `cfg.off` seconds.
+Run one wind threshold on a sensor value. The threshold output is `true` while the wind is calm: it turns on after the value stayed at or
+below `min` for the glitch time and off after it stayed at or above `max`. It starts `false`, so a restart waits for calm wind.
 
 # Arguments
-- `app`: the app; the gate state is kept in its controller state.
-- `key`: name of the threshold, e.g. `:pws_speed`.
+- `threshold`: threshold built in `initialize!`.
 - `value`: current wind value.
-- `cfg`: threshold settings (`min`, `max`, `on`, `off`).
 
 # Returns
-`true` while the gate is open.
+`true` while the wind is calm.
 """
-function _wind_gate!(app, key, value, cfg)
-    state = get!(context(app).state[:controller][:thresholds], key) do
-        (; active = false, candidate = nothing, since = 0.0)
-    end
-    now_seconds = time()
-    if state.active
-        value &lt; cfg.min || return true
-        state.candidate === nothing &amp;&amp; (state = (; active = true, candidate = false, since = now_seconds); context(app).state[:controller][:thresholds][key] = state)
-        now_seconds - state.since &gt;= cfg.off &amp;&amp; (state = (; active = false, candidate = nothing, since = now_seconds); context(app).state[:controller][:thresholds][key] = state)
-    elseif value &gt; cfg.max
-        state.candidate === nothing &amp;&amp; (state = (; active = false, candidate = true, since = now_seconds); context(app).state[:controller][:thresholds][key] = state)
-        now_seconds - state.since &gt;= cfg.on &amp;&amp; (state = (; active = true, candidate = nothing, since = now_seconds); context(app).state[:controller][:thresholds][key] = state)
-    else
-        state.candidate === nothing || (state = (; active = state.active, candidate = nothing, since = now_seconds); context(app).state[:controller][:thresholds][key] = state)
-    end
-    state.active
+function _wind_calm(threshold, value)
+    state = StepBase.PipelineState(value; trig = "wind")
+    threshold(state)
+    return state.data::Bool
 end
 
 "Return the state of `entity` as a number, or `0.0` when it is missing or no number."
 function _sensor_value(entity)
-    value = Hass.state(Hass.client(), entity)
+    value = Hass.entity_state(Hass.client(), entity)
     value === nothing &amp;&amp; return 0.0
     try
         Float64(value.state)
@@ -499,7 +519,7 @@ function on_controller_command(app, data)
 end
 
 """
-Evaluate the wind gates and the day schedules, switch the pump, UV lamp and air device automatically when the request changed,
+Evaluate the wind thresholds and the day schedules, switch the pump, UV lamp and air device automatically when the request changed,
 and publish the controller state with its attributes.
 
 # Arguments
@@ -509,14 +529,14 @@ and publish the controller state with its attributes.
 function on_controller_update(app, _)
     cfg = context(app).config.settings.controller
     runtime = context(app).state[:controller]
-    values = (
-        pws_speed = _wind_gate!(app, :pws_speed, _sensor_value(cfg.pws_speed.entity), cfg.pws_speed),
-        pws_gust = _wind_gate!(app, :pws_gust, _sensor_value(cfg.pws_gust.entity), cfg.pws_gust),
-        meteo_speed = _wind_gate!(app, :meteo_speed, _sensor_value(cfg.meteo_speed.entity), cfg.meteo_speed),
-        meteo_gust = _wind_gate!(app, :meteo_gust, _sensor_value(cfg.meteo_gust.entity), cfg.meteo_gust),
+    calm = (
+        pws_speed = _wind_calm(runtime[:threshold_pws_speed], _sensor_value(cfg.pws_speed.entity)),
+        pws_gust = _wind_calm(runtime[:threshold_pws_gust], _sensor_value(cfg.pws_gust.entity)),
+        meteo_speed = _wind_calm(runtime[:threshold_meteo_speed], _sensor_value(cfg.meteo_speed.entity)),
+        meteo_gust = _wind_calm(runtime[:threshold_meteo_gust], _sensor_value(cfg.meteo_gust.entity)),
     )
-    wind_ok = all(values)
-    current_time = Time(now())
+    wind_ok = all(calm)
+    current_time = localtime_time(context(app).store.local_time)
     pump_auto = runtime[:state] == :off ? false : runtime[:state] == :manual ? true : wind_ok &amp;&amp; _between(current_time, hhmm_to_time(get(runtime, :pump_start, cfg.pump_start)), hhmm_to_time(get(runtime, :pump_end, cfg.pump_end)))
     air_auto = runtime[:state] == :off ? false : runtime[:state] == :manual ? true : wind_ok &amp;&amp; _between(current_time, hhmm_to_time(get(runtime, :air_start, cfg.air_start)), hhmm_to_time(get(runtime, :air_end, cfg.air_end)))
     pump_auto != runtime[:pump_auto] &amp;&amp; (runtime[:pump_auto] = pump_auto; Device.set_auto!(device_by_name(app, cfg.pump), pump_auto); Device.set_auto!(device_by_name(app, cfg.uv), pump_auto))
@@ -526,12 +546,16 @@ function on_controller_update(app, _)
     pump_end = get(runtime, :pump_end, cfg.pump_end)
     air_start = get(runtime, :air_start, cfg.air_start)
     air_end = get(runtime, :air_end, cfg.air_end)
-    attrs = Dict("day_regime" =&gt; Int(_between(current_time, hhmm_to_time(pump_start), hhmm_to_time(pump_end))),
-        "wind_ok" =&gt; Int(wind_ok), "pws_windspeed" =&gt; values.pws_speed, "pws_windgust" =&gt; values.pws_gust,
-        "meteo_windspeed" =&gt; values.meteo_speed, "meteo_windgust" =&gt; values.meteo_gust,
-        "pump_uv_auto" =&gt; Int(pump_auto), "air_auto" =&gt; Int(air_auto),
+    attrs = Dict("pump_regime" =&gt; Int(_between(current_time, hhmm_to_time(pump_start), hhmm_to_time(pump_end))),
+        "air_regime" =&gt; Int(_between(current_time, hhmm_to_time(air_start), hhmm_to_time(air_end))),
+        "wind_ok" =&gt; Int(wind_ok), "pws_windspeed" =&gt; Int(calm.pws_speed), "pws_windgust" =&gt; Int(calm.pws_gust),
+        "meteo_windspeed" =&gt; Int(calm.meteo_speed), "meteo_windgust" =&gt; Int(calm.meteo_gust),
+        "pump_actief" =&gt; Int(pump_auto), "air_actief" =&gt; Int(air_auto),
         "pump_start" =&gt; pump_start, "pump_end" =&gt; pump_end, "air_start" =&gt; air_start, "air_end" =&gt; air_end)
-    Hass.set_state(Hass.client(), cfg.entity, state_value; attributes = attrs)
+    state = StepBase.PipelineState(Dict("state" =&gt; state_value, "attr" =&gt; attrs); trig = "controller")
+    StepBase.section(state; log = true) do
+        Hass.StepHass.set_sensor_attr(; id = cfg.entity, state)
+    end
 end</code></pre></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>

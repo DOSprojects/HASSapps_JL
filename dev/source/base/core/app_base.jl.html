@@ -181,7 +181,11 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L166" href="#L166">166</a>
 <a id="L167" href="#L167">167</a>
 <a id="L168" href="#L168">168</a>
-<a id="L169" href="#L169">169</a></div>
+<a id="L169" href="#L169">169</a>
+<a id="L170" href="#L170">170</a>
+<a id="L171" href="#L171">171</a>
+<a id="L172" href="#L172">172</a>
+<a id="L173" href="#L173">173</a></div>
 <pre><code class="language-julia">"""
 App types and the interface an app implements.
 
@@ -197,6 +201,7 @@ Hooks an app overrides:
 - `terminate!(app)`: runs on stop or reload; release what `initialize!` created.
 - `app_config(::Type{&lt;:AbstractApp})`: return an `AppConfig` for the app type.
 - `app_counters(app)`: return `(; retry, reconn)`, the retry and reconnect counters of the app links for the health sensor.
+- `app_names(app)`: return the names the app shows under in the health sensor; the default is the app file name.
 
 The default hooks do nothing, so an app only overrides what it needs.
 """
@@ -350,7 +355,10 @@ terminate!(::AbstractApp) = nothing
 app_config(::Type{&lt;:AbstractApp}) = AppConfig()
 
 "Retry and reconnect counters of the links of an app, shown in the health sensor; an app with links overrides this."
-app_counters(::AbstractApp) = (; retry = 0, reconn = 0)</code></pre></div>
+app_counters(::AbstractApp) = (; retry = 0, reconn = 0)
+
+"Names under which an app shows in the health sensor; empty means the name of the app file. An app that drives several devices overrides this."
+app_names(::AbstractApp) = String[]</code></pre></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
 <script>

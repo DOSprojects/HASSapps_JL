@@ -129,7 +129,7 @@ on_tick(app, data) = @info "tick"
 
 "Log the state of `SENSOR_ID` once, five seconds after the start."
 function on_once(app, data)
-    sensor = Hass.state(Hass.client(), SENSOR_ID)
+    sensor = Hass.entity_state(Hass.client(), SENSOR_ID)
     sensor === nothing ? @warn("sensor not found", entity_id=SENSOR_ID) :
         @info("sensor state", entity_id=SENSOR_ID, state=sensor.state, attributes=sensor.attributes)
 end</code></pre></div>

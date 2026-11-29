@@ -444,11 +444,11 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L429" href="#L429">429</a>
 <a id="L430" href="#L430">430</a>
 <a id="L431" href="#L431">431</a></div>
-<pre><code class="language-julia">using .ProcBase
-using .ProcConversion
-using .ProcTolerance
-using .ProcRegex
-using .ProcBuffer
+<pre><code class="language-julia">using .StepBase
+using .StepConversion
+using .StepTolerance
+using .StepRegex
+using .StepBuffer
 
 """DSMR smart-meter MQTT app.
 
@@ -536,17 +536,17 @@ const DSMR_TOPICS = (
 
 "Largest change between two readings of a signal that is not a spike."
 const DSMR_TOLERANCE = (
-    cons_t1 = 5, 
-    cons_t2 = 5, 
-    prod_t1 = 5, 
-    prod_t2 = 5, 
-    quart_run = 5, 
-    power_cons = 5, 
-    power_prod = 5, 
-    current = 10, 
-    voltage = 250, 
-    sw_tariff = 1, 
-    sw_pos = 1
+    cons_t1 = 5,
+    cons_t2 = 5,
+    prod_t1 = 5,
+    prod_t2 = 5,
+    quart_run = 5,
+    power_cons = 5,
+    power_prod = 5,
+    current = 10,
+    voltage = 250,
+    sw_tariff = 1,
+    sw_pos = 1,
 )
 
 "Current time of a time zone; replaced in tests."
@@ -555,7 +555,7 @@ const DSMR_CLOCK = Ref{Function}(zone -&gt; Dates.now(zone))
 "CRC-16 (polynomial 0xA001) lookup table."
 const DSMR_CRC16 = map(0:255) do i
     crc = UInt16(i)
-    for _ in 1:8
+    for _ = 1:8
         crc = iseven(crc) ? crc &gt;&gt; 1 : (crc &gt;&gt; 1) ⊻ 0xa001
     end
     crc
@@ -578,17 +578,12 @@ end
 """
 Static configuration of the app: log file and level. The topics, the CRC policy and the spike tolerances are the `DSMR_*` constants.
 """
-app_config(::Type{AppDsmr}) = AppConfig(
-    log_file="/applog/dsmr.log",
-    log_level="INFO",
-)
+app_config(::Type{AppDsmr}) = AppConfig(log_file = "/applog/dsmr.log", log_level = "INFO")
 
 "Create the tolerance gates, subscribe the three topics and register a handler per topic."
 function initialize!(app::AppDsmr)
-    context(app).state[:gates] = Dict{Symbol,Any}(
-        key =&gt; ProcTolerance.in_tolerance(; tolerance)
-        for (key, tolerance) in pairs(DSMR_TOLERANCE)
-    )
+    context(app).state[:gates] =
+        Dict{Symbol,Any}(key =&gt; StepTolerance.in_tolerance(; tolerance) for (key, tolerance) in pairs(DSMR_TOLERANCE))
     Mqtt.add_topic!("dsmr_p1"; DSMR_TOPICS.p1..., accept = dsmr_accept_p1)
     Mqtt.add_topic!("dsmr_water"; DSMR_TOPICS.water...)
     Mqtt.add_topic!("dsmr_uptime"; DSMR_TOPICS.uptime...)
@@ -612,7 +607,7 @@ end
 function dsmr_crc16(txt::AbstractString)
     crc = 0x0000
     for b in codeunits(txt)
-        crc = (DSMR_CRC16[(crc ⊻ b) &amp; 0xff + 1] ⊻ (crc &gt;&gt; 8)) &amp; 0xffff
+        crc = (DSMR_CRC16[(crc⊻b)&amp;0xff+1] ⊻ (crc &gt;&gt; 8)) &amp; 0xffff
     end
     return uppercase(string(crc; base = 16))
 end
@@ -640,7 +635,7 @@ end
 # -----------------------------------------------------------------------------
 
 "Throw a pipeline stop with the type `ERROR` and the message `msg`."
-dsmr_fail(msg) = throw(ProcBase.PipelineStop(msg, ProcBase.ERROR))
+dsmr_fail(msg) = throw(StepBase.PipelineStop(msg, StepBase.ERROR))
 
 """
 Return a parser for timestamps like `251002214330S`: local time of `zone`, with the S or W letter settling the repeated hour
@@ -675,7 +670,7 @@ Parse the 13 month peaks from the telegram buffer and store them in `state.data`
 - `to_tstamp`: timestamp parser, see `dsmr_tstamp_parser`.
 - `zone`: time zone of the meter.
 """
-function _proc_dsmr_month_peaks!(s::ProcBase.ProcState, to_tstamp, zone)
+function _step_dsmr_month_peaks!(s::StepBase.PipelineState, to_tstamp, zone)
     payload = s.buffer isa AbstractString ? s.buffer : s.data isa AbstractString ? s.data : nothing
     payload === nothing &amp;&amp; dsmr_fail("Payload is not a string for month peak parsing")
     found = match(r"0-0:98.1.0\(13\)\(1-0:1.6.0\)\(1-0:1.6.0\)((\((\d{12}[SW])\)\((\d{12}[SW])\)\((\d{2}\.\d{3})\*kW\))*)", payload)
@@ -706,11 +701,10 @@ Write the current month peak in `state.data` (`"t"` and `"v"`) to entity `id`, w
 - `id`: entity ID.
 - `zone`: time zone of the meter.
 """
-function _proc_dsmr_sensor_peak!(s::ProcBase.ProcState, id::AbstractString, zone)
+function _step_dsmr_sensor_peak!(s::StepBase.PipelineState, id::AbstractString, zone)
     value = s.data
-    value isa AbstractDict &amp;&amp; haskey(value, "t") &amp;&amp; haskey(value, "v") || dsmr_fail("Missing timestamp/value payload for peak sensor update")
-    ha = Hass.client()
-    Hass.entity_exists(ha, id) || dsmr_fail("Entity $id not found for sensor update")
+    value isa AbstractDict &amp;&amp; haskey(value, "t") &amp;&amp; haskey(value, "v") ||
+        dsmr_fail("Missing timestamp/value payload for peak sensor update")
     month = Base.parse(Int, Dates.format(ZonedDateTime(unix2datetime(value["t"]), zone; from_utc = true), "yymm"))
     qpeaks = get!(() -&gt; Dict{String,Any}[], s.state, :qpeak)
     n = length(qpeaks)
@@ -719,7 +713,11 @@ function _proc_dsmr_sensor_peak!(s::ProcBase.ProcState, id::AbstractString, zone
     push!(qpeaks, Dict{String,Any}("m" =&gt; month, "t" =&gt; value["t"], "v" =&gt; value["v"]))
     runmeanpeak = n == 13 ? sum(p["v"] for p in qpeaks[2:end]) / 13 : nothing
     runmeanpeak === nothing || (s.state[:runmeanpeak] = runmeanpeak)
-    Hass.set_state(ha, id, value["v"]; attributes = Dict{String,Any}("time" =&gt; value["t"], "peaks" =&gt; qpeaks, "mpeak" =&gt; meanpeak, "rpeak" =&gt; runmeanpeak))
+    s.data = Dict{String,Any}(
+        "state" =&gt; value["v"],
+        "attr" =&gt; Dict{String,Any}("time" =&gt; value["t"], "peaks" =&gt; qpeaks, "mpeak" =&gt; meanpeak, "rpeak" =&gt; runmeanpeak),
+    )
+    Hass.StepHass.set_sensor_attr(; id, state = s)
     return nothing
 end
 
@@ -741,138 +739,140 @@ function on_p1(app, data)
     gates = ctx.state[:gates]
     zone = localtime_tz(ctx.store.local_time)
     to_tstamp = dsmr_tstamp_parser(zone)
-    s = ProcBase.ProcState(data["payload"]; trig = "dsmr_p1")
-    ProcBuffer.init_buffer(; state = s)
+    s = StepBase.PipelineState(data["payload"]; trig = "dsmr_p1")
+    StepBuffer.init_buffer(; state = s)
     # timestamp
-    ProcBase.section(s; log = true) do
-        ProcRegex.tstamp_re(; state = s, pattern = r"0-0:1.0.0\((\d{12}[SW])\)", parse = to_tstamp)
+    StepBase.section(s; log = true) do
+        StepRegex.tstamp_re(; state = s, pattern = r"0-0:1.0.0\((\d{12}[SW])\)", parse = to_tstamp)
         s.data = string(ZonedDateTime(unix2datetime(s.data), zone; from_utc = true))
-        Hass.ProcHass.set_timestamp("sensor.dsmr")(s)
+        Hass.StepHass.set_timestamp(; prefix = "sensor.dsmr", state = s)
     end
     # consumption T1, T2 and total
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:1.8.1\((\d{6}\.\d{3})\*kWh\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:1.8.1\((\d{6}\.\d{3})\*kWh\)", digits = 3)
         gates[:cons_t1](s)
         s.state[:cons_t1] = s.data
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_cons_t1")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_cons_t1", state = s)
     end
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:1.8.2\((\d{6}\.\d{3})\*kWh\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:1.8.2\((\d{6}\.\d{3})\*kWh\)", digits = 3)
         gates[:cons_t2](s)
         s.state[:cons_t2] = s.data
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_cons_t2")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_cons_t2", state = s)
     end
-    ProcBase.section(s; log = true) do
+    StepBase.section(s; log = true) do
         haskey(s.state, :cons_t1) &amp;&amp; haskey(s.state, :cons_t2) ||
-            throw(ProcBase.PipelineStop("cons_t1 and cons_t2 readings missing", ProcBase.SILENT))
+            throw(StepBase.PipelineStop("cons_t1 and cons_t2 readings missing", StepBase.SILENT))
         s.data = round(s.state[:cons_t1] + s.state[:cons_t2]; digits = 3)
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_cons")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_cons", state = s)
     end
     # production T1, T2 and total
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:2.8.1\((\d{6}\.\d{3})\*kWh\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:2.8.1\((\d{6}\.\d{3})\*kWh\)", digits = 3)
         gates[:prod_t1](s)
         s.state[:prod_t1] = s.data
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_prod_t1")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_prod_t1", state = s)
     end
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:2.8.2\((\d{6}\.\d{3})\*kWh\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:2.8.2\((\d{6}\.\d{3})\*kWh\)", digits = 3)
         gates[:prod_t2](s)
         s.state[:prod_t2] = s.data
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_prod_t2")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_prod_t2", state = s)
     end
-    ProcBase.section(s; log = true) do
+    StepBase.section(s; log = true) do
         haskey(s.state, :prod_t1) &amp;&amp; haskey(s.state, :prod_t2) ||
-            throw(ProcBase.PipelineStop("prod_t1 and prod_t2 readings missing", ProcBase.SILENT))
+            throw(StepBase.PipelineStop("prod_t1 and prod_t2 readings missing", StepBase.SILENT))
         s.data = round(s.state[:prod_t1] + s.state[:prod_t2]; digits = 3)
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_prod")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_prod", state = s)
     end
     # immediate readings: tariff, power, current, voltage, switch position
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.int_re(; state = s, pattern = r"0-0:96.14.0\((000[12])\)")
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.int_re(; state = s, pattern = r"0-0:96.14.0\((000[12])\)")
         gates[:sw_tariff](s)
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_sw_tariff")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_sw_tariff", state = s)
     end
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:1.7.0\((\d{2}\.\d{3})\*kW\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:1.7.0\((\d{2}\.\d{3})\*kW\)", digits = 3)
         gates[:power_cons](s)
-        Hass.ProcHass.set_sensor("sensor.dsmr_power_cons")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_power_cons", state = s)
     end
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:2.7.0\((\d{2}\.\d{3})\*kW\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:2.7.0\((\d{2}\.\d{3})\*kW\)", digits = 3)
         gates[:power_prod](s)
-        Hass.ProcHass.set_sensor("sensor.dsmr_power_prod")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_power_prod", state = s)
     end
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:31.7.0\((\d{3}\.\d{2})\*A\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:31.7.0\((\d{3}\.\d{2})\*A\)", digits = 3)
         gates[:current](s)
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_current")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_current", state = s)
     end
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:32.7.0\((\d{3}\.\d{1})\*V\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:32.7.0\((\d{3}\.\d{1})\*V\)", digits = 3)
         gates[:voltage](s)
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_voltage")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_voltage", state = s)
     end
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.int_re(; state = s, pattern = r"0-0:96.3.10\(([012])\)")
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.int_re(; state = s, pattern = r"0-0:96.3.10\(([012])\)")
         gates[:sw_pos](s)
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_sw_pos")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_sw_pos", state = s)
     end
     # quarter-hourly run and peaks
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:1.4.0\((\d{2}\.\d{3})\*kW\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:1.4.0\((\d{2}\.\d{3})\*kW\)", digits = 3)
         gates[:quart_run](s)
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_quart_run")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_quart_run", state = s)
     end
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        _proc_dsmr_month_peaks!(s, to_tstamp, zone)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        _step_dsmr_month_peaks!(s, to_tstamp, zone)
         s.state[:qpeak] = s.data
     end
-    ProcBase.section(s; log = true) do
-        ProcRegex.float_and_tstamp_re(; state = s, pattern = r"1-0:1.6.0\((\d{12}[SW])\)\((\d{2}\.\d{3})\*kW\)", digits = 3, parse = to_tstamp)
-        _proc_dsmr_sensor_peak!(s, "sensor.dsmr_elek_quart_month", zone)
+    StepBase.section(s; log = true) do
+        StepRegex.float_and_tstamp_re(;
+            state = s,
+            pattern = r"1-0:1.6.0\((\d{12}[SW])\)\((\d{2}\.\d{3})\*kW\)",
+            digits = 3,
+            parse = to_tstamp,
+        )
+        _step_dsmr_sensor_peak!(s, "sensor.dsmr_elek_quart_month", zone)
     end
-    ProcBase.section(s; log = true) do
+    StepBase.section(s; log = true) do
         value = get(s.state, :meanpeak, nothing)
-        value === nothing &amp;&amp; throw(ProcBase.PipelineStop("meanpeak not available", ProcBase.SILENT))
+        value === nothing &amp;&amp; throw(StepBase.PipelineStop("meanpeak not available", StepBase.SILENT))
         s.data = value
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_quart_mean")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_quart_mean", state = s)
     end
-    ProcBase.section(s; log = true) do
+    StepBase.section(s; log = true) do
         value = get(s.state, :runmeanpeak, nothing)
-        value === nothing &amp;&amp; throw(ProcBase.PipelineStop("runmeanpeak not available", ProcBase.SILENT))
+        value === nothing &amp;&amp; throw(StepBase.PipelineStop("runmeanpeak not available", StepBase.SILENT))
         s.data = value
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_quart_rmean")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_quart_rmean", state = s)
     end
     # gas meter reading
-    ProcBase.section(s; log = true) do
-        ProcRegex.float_and_tstamp_re(; state = s, pattern = r"0-1:24.2.3\((\d{12}[SW])\)\(([\d.]+)\*m3\)", digits = 3, parse = to_tstamp)
+    StepBase.section(s; log = true) do
+        StepRegex.float_and_tstamp_re(; state = s, pattern = r"0-1:24.2.3\((\d{12}[SW])\)\(([\d.]+)\*m3\)", digits = 3, parse = to_tstamp)
         value = s.data
-        value isa AbstractDict &amp;&amp; haskey(value, "v") &amp;&amp; haskey(value, "t") ||
-            dsmr_fail("Missing value/time payload for sensor update")
-        ha = Hass.client()
-        Hass.entity_exists(ha, "sensor.dsmr_gas_cons") ||
-            dsmr_fail("Entity sensor.dsmr_gas_cons not found for sensor update")
-        Hass.set_state(ha, "sensor.dsmr_gas_cons", value["v"]; attributes = Dict{String,Any}("time" =&gt; value["t"]))
+        value isa AbstractDict &amp;&amp; haskey(value, "v") &amp;&amp; haskey(value, "t") || dsmr_fail("Missing value/time payload for sensor update")
+        s.data = Dict{String,Any}("state" =&gt; value["v"], "attr" =&gt; Dict{String,Any}("time" =&gt; value["t"]))
+        Hass.StepHass.set_sensor_attr(; id = "sensor.dsmr_gas_cons", state = s)
     end
     return nothing
 end
 
 "Publish the water meter reading (`data[\"payload\"]`)."
 function on_water(app, data)
-    state = ProcBase.ProcState(data["payload"]; trig = "dsmr_water")
-    ProcBase.section(state; log = true) do
-        ProcConversion.to_int(; state, value = state.data)
-        Hass.ProcHass.set_sensor("sensor.dsmr_water_cons")(state)
+    state = StepBase.PipelineState(data["payload"]; trig = "dsmr_water")
+    StepBase.section(state; log = true) do
+        StepConversion.to_int(; state, value = state.data)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_water_cons", state)
     end
 end
 
 "Publish the uptime of the meter reader (`data[\"payload\"]`)."
 function on_uptime(app, data)
-    state = ProcBase.ProcState(data["payload"]; trig = "dsmr_uptime")
-    ProcBase.section(state; log = true) do
-        ProcConversion.to_int(; state, value = state.data)
-        Hass.ProcHass.set_sensor("sensor.dsmr_uptime")(state)
+    state = StepBase.PipelineState(data["payload"]; trig = "dsmr_uptime")
+    StepBase.section(state; log = true) do
+        StepConversion.to_int(; state, value = state.data)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_uptime", state)
     end
 end</code></pre></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>

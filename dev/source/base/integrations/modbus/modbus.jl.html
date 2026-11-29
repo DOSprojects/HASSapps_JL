@@ -441,11 +441,18 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L426" href="#L426">426</a>
 <a id="L427" href="#L427">427</a>
 <a id="L428" href="#L428">428</a>
-<a id="L429" href="#L429">429</a></div>
+<a id="L429" href="#L429">429</a>
+<a id="L430" href="#L430">430</a>
+<a id="L431" href="#L431">431</a>
+<a id="L432" href="#L432">432</a>
+<a id="L433" href="#L433">433</a>
+<a id="L434" href="#L434">434</a>
+<a id="L435" href="#L435">435</a>
+<a id="L436" href="#L436">436</a></div>
 <pre><code class="language-julia">"""
 Modbus TCP client for apps, as plain functions and as pipeline input.
 
-Self-contained apart from `Procs`: it needs no engine and keeps no module state, so it is load-only and has no startup
+Self-contained apart from the `Step*` modules: it needs no engine and keeps no module state, so it is load-only and has no startup
 hook. An app owns one [`Connection`](@ref) per device: it creates the connection in `initialize!` and calls `close!` in
 `terminate!`. The connection opens its socket when it is first used, so an unreachable device never blocks the start.
 
@@ -456,8 +463,8 @@ wait up to `retry_max`. The wait starts again at `retry` after the link has work
 one successful request). A failed round before the link is down only fails its own request, so one bad answer of the
 device does not stop the other polls. An answer with another transaction identifier, such as a late
 answer of an earlier request, is skipped.
-`poll_buffer` packs the registers of a read as big-endian bytes, ready for the byte steps of `Procs`
-(`read_sint16`, `read_uint32_scale`, `move_buffer_pos`, ...). Writes go through a queue, so a write that fails is tried again at the
+`StepModbus.read_buffer` packs the registers of a read as big-endian bytes in the buffer of a run, ready for the byte steps of `StepBuffer`
+(`read_sint16`, `read_uint32_scale`, `move_buffer_pos`, ...). A write is sent at once and a failed write throws. A write with `queued=true` goes through a queue instead, is tried again at the
 next [`process_writes!`](@ref) and is dropped after `retries` failed attempts.
 
 Keep `timeout * (retries + 1)` short enough for a poll: a request can wait that long.
@@ -465,9 +472,10 @@ Keep `timeout * (retries + 1)` short enough for a poll: a request can wait that 
 # Usage
 ```julia
 conn = Modbus.Connection("192.168.0.145", 502; device_id = 1)
-state = ProcBase.ProcState(Modbus.poll_buffer(conn, 3, 200, 216))        # registers 200..216, function code 3
-Modbus.write_registers(conn, 400, 16000; force = true)               # write one holding register
-Modbus.status(conn)                                                   # (; status, n_retries, n_reconnect)
+state = StepBase.PipelineState(nothing)
+Modbus.StepModbus.read_buffer(; conn, fc = 3, first = 200, last = 216, state)   # registers 200..216, function code 3
+Modbus.write_registers(conn, 400, 16000)                             # write one holding register
+Modbus.counters(conn)                                                 # (; retry, reconn)
 Modbus.close!(conn)
 ```
 
@@ -476,16 +484,16 @@ Modbus.close!(conn)
 - `Connection`: connection settings, socket, counters and write queue of one device.
 
 # Functions
-- `read_registers`: read a register range as a `Vector{UInt16}`. `poll_buffer`: the same as big-endian bytes, failing with a `Procs` stop.
-- `write_registers`: queue a write of one value (function code 6) or a vector (function code 16). `process_writes!`: send the queue.
-- `encode_value`: convert values to register words. `status`: counters for the monitor sensors. `close!`: close the socket.
+- `read_registers`: read a register range as a `Vector{UInt16}`. `StepModbus.read_buffer`: the same as a step that puts big-endian bytes in the run buffer. `StepModbus.write_data`: write the run `data` to a register.
+- `write_registers`: write one value (function code 6) or a vector (function code 16) at once, or queue it with `queued=true`. `process_writes!`: send the queue.
+- `encode_value`: convert values to register words. `counters`: retry and reconnect counts for the app health. `close!`: close the socket.
 - `_request`, `_exchange`, `_attempt`, `_open!`, `_drop!`: internal transport helpers.
 """
 module Modbus
 
 using Sockets
 
-import ..ProcBase, ..ProcConversion, ..ProcTolerance, ..ProcRegex, ..ProcBuffer
+import ..StepBase, ..StepConversion, ..StepTolerance, ..StepRegex, ..StepBuffer
 import ..HA_Core
 export ModbusError, Connection, write_coil
 
@@ -600,11 +608,15 @@ function _drop!(c::Connection)
     return nothing
 end
 
-"Close the socket of the connection."
+"Name of the link of a connection in the link health."
+_link_name(c::Connection) = string("modbus:", c.host, ":", c.port)
+
+"Close the socket of the connection and forget its link."
 function close!(c::Connection)
     lock(c.lock) do
         _drop!(c)
     end
+    HA_Core.link_remove!(_link_name(c))
     return nothing
 end
 
@@ -671,18 +683,27 @@ connection waits, doubling per failed round up to `retry_max`, and requests fail
 - `c::Connection`: the connection.
 - `pdu::Vector{UInt8}`: request without the Modbus header.
 
+# Keywords
+- `attempts::Union{Nothing,Base.RefValue{Int}}=nothing`: receives the number of attempts made, also when the request fails; `0` when it failed before the first attempt.
+
 # Returns
 The answer body.
 """
-function _request(c::Connection, pdu::Vector{UInt8})
+function _request(c::Connection, pdu::Vector{UInt8}; attempts::Union{Nothing,Base.RefValue{Int}} = nothing)
+    link = _link_name(c)
     lock(c.lock) do
         now = time()
-        now &lt; c.retry_at &amp;&amp; throw(ModbusError("waiting $(round(c.retry_at - now; digits = 1)) s before the next connection attempt"))
+        if now &lt; c.retry_at
+            HA_Core.link_state!(link, :backoff)
+            throw(ModbusError("waiting $(round(c.retry_at - now; digits = 1)) s before the next connection attempt"))
+        end
         last = nothing
         for attempt in 0:c.retries
+            attempts === nothing || (attempts[] = attempt + 1)
             try
                 body = _attempt(c, pdu)
                 c.fails = 0
+                HA_Core.link_ok!(link)
                 if c.backoff.failures &gt; 0
                     t = time()
                     c.up_since == 0 &amp;&amp; (c.up_since = t)
@@ -702,6 +723,8 @@ function _request(c::Connection, pdu::Vector{UInt8})
             end
         end
         c.n_reconnect += 1
+        HA_Core.link_reconnect!(link)
+        HA_Core.link_fail!(link, last.msg)
         if c.reconnect_each_request
             c.retry_at = 0.0
             throw(last)
@@ -725,31 +748,20 @@ Read the registers `first` to `last` (both included) of the device.
 - `fc::Integer`: function code, `3` holding registers or `4` input registers.
 - `first::Integer`, `last::Integer`: first and last register address.
 
+# Keywords
+- `attempts::Union{Nothing,Base.RefValue{Int}}=nothing`: receives the number of attempts made, also when the read fails, see `_request`.
+
 # Returns
 - `Vector{UInt16}`: the register values.
 """
-function read_registers(c::Connection, fc::Integer, first::Integer, last::Integer)
+function read_registers(c::Connection, fc::Integer, first::Integer, last::Integer; attempts::Union{Nothing,Base.RefValue{Int}} = nothing)
     fc in (3, 4) || throw(ModbusError("invalid function code $fc"))
     count = last - first + 1
     1 &lt;= count &lt;= 125 || throw(ModbusError("invalid register range $first..$last"))
     0 &lt;= first &lt;= 0xffff || throw(ModbusError("invalid register address $first"))
-    body = _request(c, UInt8[fc, first &gt;&gt; 8, first &amp; 0xff, count &gt;&gt; 8, count &amp; 0xff])
+    body = _request(c, UInt8[fc, first &gt;&gt; 8, first &amp; 0xff, count &gt;&gt; 8, count &amp; 0xff]; attempts)
     length(body) == 2 + 2count &amp;&amp; body[2] == 2count || throw(ModbusError("answer has the wrong length for $count registers"))
     return UInt16[UInt16(body[1+2i]) &lt;&lt; 8 | body[2+2i] for i in 1:count]
-end
-
-"""
-Read a register range like [`read_registers`](@ref) and return the registers as big-endian bytes, for the byte steps
-of `Procs`. A failed read stops the run with `ERROR`.
-"""
-function poll_buffer(c::Connection, fc::Integer, first::Integer, last::Integer)
-    regs = try
-        read_registers(c, fc, first, last)
-    catch e
-        e isa ModbusError || rethrow()
-        throw(ProcBase.PipelineStop("Modbus poll failed fc=$fc $first..$last: $(e.msg)", ProcBase.ERROR))
-    end
-    return collect(reinterpret(UInt8, hton.(regs)))
 end
 
 """
@@ -781,7 +793,9 @@ function encode_value(value, datatype::AbstractString)
 end
 
 """
-Queue a write of one register (an integer, function code 6) or of several registers (a vector of words, function code 16).
+Write one register (an integer, function code 6) or several registers (a vector of words, function code 16). The write is sent at once
+and a failed write throws a [`ModbusError`](@ref). With `queued=true` the write is only queued and [`process_writes!`](@ref) sends it
+later.
 
 # Arguments
 - `c::Connection`: connection to the device.
@@ -789,14 +803,19 @@ Queue a write of one register (an integer, function code 6) or of several regist
 - `value`: an integer or a `Vector{UInt16}`, see [`encode_value`](@ref).
 
 # Keywords
-- `force::Bool`: send the queue at once, default `false`; otherwise [`process_writes!`](@ref) does.
+- `queued::Bool=false`: queue the write instead of sending it at once; a failed write is tried again and dropped with an error in the log after `retries` attempts.
 """
-function write_registers(c::Connection, addr::Integer, value::Union{Integer,Vector{UInt16}}; force::Bool = false)
+function write_registers(c::Connection, addr::Integer, value::Union{Integer,Vector{UInt16}}; queued::Bool = false)
     item = _Write(Int(addr), value isa Integer ? Int(value) : value, 0)
-    lock(c.lock) do
-        push!(c.queue, item)
+    if queued
+        lock(c.lock) do
+            push!(c.queue, item)
+        end
+    else
+        lock(c.lock) do
+            _write(c, item)
+        end
     end
-    force &amp;&amp; process_writes!(c)
     return nothing
 end
 
@@ -860,15 +879,10 @@ function process_writes!(c::Connection)
     return nothing
 end
 
-"Counters of the connection for the monitor sensors: `status` is `1` while the socket is open, else `0`."
-function status(c::Connection)
-    lock(c.lock) do
-        return (; status = c.sock === nothing ? 0 : 1, n_retries = c.n_retries, n_reconnect = c.n_reconnect)
-    end
-end
-
 "Retry and reconnect counters without taking the lock, so the health loop never waits for a running request."
 counters(c::Connection) = (; retry = c.n_retries, reconn = c.n_reconnect)
+
+include("step_modbus.jl")
 
 end # module Modbus</code></pre></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>

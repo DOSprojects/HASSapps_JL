@@ -155,7 +155,18 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L140" href="#L140">140</a>
 <a id="L141" href="#L141">141</a>
 <a id="L142" href="#L142">142</a>
-<a id="L143" href="#L143">143</a></div>
+<a id="L143" href="#L143">143</a>
+<a id="L144" href="#L144">144</a>
+<a id="L145" href="#L145">145</a>
+<a id="L146" href="#L146">146</a>
+<a id="L147" href="#L147">147</a>
+<a id="L148" href="#L148">148</a>
+<a id="L149" href="#L149">149</a>
+<a id="L150" href="#L150">150</a>
+<a id="L151" href="#L151">151</a>
+<a id="L152" href="#L152">152</a>
+<a id="L153" href="#L153">153</a>
+<a id="L154" href="#L154">154</a></div>
 <pre><code class="language-julia">"""Home Assistant entity and trigger example.
 
 Reads and writes representative Home Assistant entities, demonstrates state and event triggers, and publishes test values
@@ -233,7 +244,7 @@ Read the state of an entity; a missing entity is logged as warning.
 The state, or `nothing` when the entity does not exist.
 """
 function read_state(client, entity_id)
-    state = Hass.state(client, entity_id)
+    state = Hass.entity_state(client, entity_id)
     state === nothing &amp;&amp; @warn("HASS entity not found", entity_id=entity_id)
     return state
 end
@@ -259,25 +270,32 @@ end
 function on_testsensor(app, data)
     client = Hass.client()
     sensor_value = string(round(rand() * 100; digits=2))
-    Hass.set_state(client, TEST_SENSOR, sensor_value; attributes=Dict("source" =&gt; "example_hass"))
-    state = read_state(client, TEST_SENSOR)
-    state === nothing || @info("HASS entity state", entity_id=TEST_SENSOR, state=state.state, attributes=state.attributes)
+    state = StepBase.PipelineState(Dict("state" =&gt; sensor_value, "attr" =&gt; Dict("source" =&gt; "example_hass")); trig = "testsensor")
+    StepBase.section(state; log = true) do
+        Hass.StepHass.set_sensor_attr(; id = TEST_SENSOR, state)
+    end
+    entity = read_state(client, TEST_SENSOR)
+    entity === nothing || @info("HASS entity state", entity_id=TEST_SENSOR, state=entity.state, attributes=entity.attributes)
 end
 
 "Write a random `on` or `off` to `TEST_BINARY_SENSOR` and log the state."
 function on_testbinary(app, data)
     client = Hass.client()
-    binary_value = rand(Bool) ? "on" : "off"
-    Hass.set_state(client, TEST_BINARY_SENSOR, binary_value)
-    state = read_state(client, TEST_BINARY_SENSOR)
-    state === nothing || @info("HASS entity state", entity_id=TEST_BINARY_SENSOR, state=state.state, attributes=state.attributes)
+    state = StepBase.PipelineState(rand(Bool); trig = "testbinary")
+    StepBase.section(state; log = true) do
+        Hass.StepHass.set_binary_sensor(; id = TEST_BINARY_SENSOR, state)
+    end
+    entity = read_state(client, TEST_BINARY_SENSOR)
+    entity === nothing || @info("HASS entity state", entity_id=TEST_BINARY_SENSOR, state=entity.state, attributes=entity.attributes)
 end
 
 "Set a random text on `TEST_TEXT` through a service call and log the state."
 function on_testtext(app, data)
     client = Hass.client()
-    text_value = "jl-$(rand(1000:9999))"
-    Hass.services(client).input_text.set_value(entity_id=TEST_TEXT, value=text_value)
+    run = StepBase.PipelineState(nothing; trig = "testtext")
+    StepBase.section(run; log = true) do
+        Hass.StepHass.run_service(; service = "input_text/set_value", state = run, entity_id = TEST_TEXT, service_data = Dict("value" =&gt; "jl-$(rand(1000:9999))"))
+    end
     state = read_state(client, TEST_TEXT)
     state === nothing || @info("HASS entity state", entity_id=TEST_TEXT, state=state.state, attributes=state.attributes)
 end
@@ -285,8 +303,10 @@ end
 "Set a random value on `TEST_NUMBER` through a service call and log the state."
 function on_testnumber(app, data)
     client = Hass.client()
-    number_value = round(rand() * 100; digits=1)
-    Hass.services(client).input_number.set_value(entity_id=TEST_NUMBER, value=number_value)
+    run = StepBase.PipelineState(nothing; trig = "testnumber")
+    StepBase.section(run; log = true) do
+        Hass.StepHass.run_service(; service = "input_number/set_value", state = run, entity_id = TEST_NUMBER, service_data = Dict("value" =&gt; round(rand() * 100; digits=1)))
+    end
     state = read_state(client, TEST_NUMBER)
     state === nothing || @info("HASS entity state", entity_id=TEST_NUMBER, state=state.state, attributes=state.attributes)
 end
@@ -294,8 +314,10 @@ end
 "Set the current time on `TEST_TIME` through a service call and log the state."
 function on_testtime(app, data)
     client = Hass.client()
-    time_value = Dates.format(now(), "yyyy-mm-dd HH:MM:SS")
-    Hass.services(client).input_datetime.set_datetime(entity_id=TEST_TIME, datetime=time_value)
+    run = StepBase.PipelineState(nothing; trig = "testtime")
+    StepBase.section(run; log = true) do
+        Hass.StepHass.run_service(; service = "input_datetime/set_datetime", state = run, entity_id = TEST_TIME, service_data = Dict("datetime" =&gt; Dates.format(now(), "yyyy-mm-dd HH:MM:SS")))
+    end
     state = read_state(client, TEST_TIME)
     state === nothing || @info("HASS entity state", entity_id=TEST_TIME, state=state.state, attributes=state.attributes)
 end</code></pre></div>

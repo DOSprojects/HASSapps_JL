@@ -102,7 +102,16 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L87" href="#L87">87</a>
 <a id="L88" href="#L88">88</a>
 <a id="L89" href="#L89">89</a>
-<a id="L90" href="#L90">90</a></div>
+<a id="L90" href="#L90">90</a>
+<a id="L91" href="#L91">91</a>
+<a id="L92" href="#L92">92</a>
+<a id="L93" href="#L93">93</a>
+<a id="L94" href="#L94">94</a>
+<a id="L95" href="#L95">95</a>
+<a id="L96" href="#L96">96</a>
+<a id="L97" href="#L97">97</a>
+<a id="L98" href="#L98">98</a>
+<a id="L99" href="#L99">99</a></div>
 <pre><code class="language-julia">"""
 Callback supervision.
 
@@ -113,8 +122,15 @@ Functions:
 - `_track_end!`: remove the callback again and warn when it was slow and the watchdog had not warned yet.
 - `_callback_watch_loop`: the loop started by `start_engine!`. Every interval it warns once about a callback that runs longer than the limit, reports a callback task that ended without cleanup, and reports a dead file watcher.
 
-Settings in `[engine]`: `callback_warn_seconds` (default 10) and `callback_watch_interval` (default 1).
+Slow callbacks that start within `callback_startup_grace` seconds of the watchdog start are not reported, because the first run of every app compiles code.
+
+Settings in `[engine]`: `callback_warn_seconds` (default 10), `callback_watch_interval` (default 1) and `callback_startup_grace` (default 60).
 """
+
+"Time (`time()`) the watchdog loop started; callbacks that began within the grace period are not reported as slow."
+const _WATCH_STARTED = Ref(time())
+
+_in_startup_grace(engine::Engine, started::Real) = started - _WATCH_STARTED[] &lt; _engine_setting(engine, "callback_startup_grace", 60)
 
 # =============================================================================
 # CALLBACK TRACKING
@@ -147,7 +163,7 @@ function _track_end!(engine::Engine, id::Int)
         entry === nothing &amp;&amp; return nothing
     duration = time() - entry.started
     limit = _engine_setting(engine, "callback_warn_seconds", 10)
-    if !entry.warned &amp;&amp; duration &gt;= limit
+    if !entry.warned &amp;&amp; duration &gt;= limit &amp;&amp; !_in_startup_grace(engine, entry.started)
         @warn "Callback of app $(entry.app) took $(round(duration; digits=1))s (limit=$(limit)s)"
     end
     return nothing
@@ -167,6 +183,7 @@ callback task that ended without cleanup, and report a dead file watcher.
 function _callback_watch_loop(engine::Engine)
     interval = _engine_setting(engine, "callback_watch_interval", 1)
     limit = _engine_setting(engine, "callback_warn_seconds", 10)
+    _WATCH_STARTED[] = time()
     while engine.running
         now = time()
             lock(engine.engine_lock) do
@@ -176,6 +193,7 @@ function _callback_watch_loop(engine::Engine)
                     @error "Callback task of app $(entry.app) ended without cleanup"
                 elseif !entry.warned &amp;&amp; now - entry.started &gt;= limit
                     entry.warned = true
+                    _in_startup_grace(engine, entry.started) &amp;&amp; continue
                     @warn "Callback of app $(entry.app) running for $(round(now - entry.started; digits=1))s (limit=$(limit)s)"
                 end
             end

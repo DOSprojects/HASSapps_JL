@@ -327,11 +327,11 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L312" href="#L312">312</a>
 <a id="L313" href="#L313">313</a>
 <a id="L314" href="#L314">314</a></div>
-<pre><code class="language-julia">using .ProcBase
-using .ProcConversion
-using .ProcTolerance
-using .ProcRegex
-using .ProcBuffer
+<pre><code class="language-julia">using .StepBase
+using .StepConversion
+using .StepTolerance
+using .StepRegex
+using .StepBuffer
 
 """Open-Meteo weather and air-quality app.
 
@@ -350,7 +350,7 @@ unchanged. Static endpoint, sensor, and conversion tables define the output cont
 
 # Helpers
 - `ometeo_fetch`: fetch one service into a pipeline run.
-- `_proc_ometeo_cloud`: the hourly cloud cover attributes.
+- `_step_ometeo_cloud`: the hourly cloud cover attributes.
 """
 # =============================================================================
 # IMPORTS
@@ -504,8 +504,8 @@ function initialize!(app::AppOpenMeteo)
         "hourly" =&gt; "cloud_cover",
     ]
     ctx.state[:air_query] = [where_..., "current" =&gt; join(first.(OMETEO_AIR_SENSORS), ",")]
-    add_handle!(app, "weather", TrigEvery(0, 661), on_weather)
-    add_handle!(app, "air", TrigEvery(1, 662), on_air)
+    add_handle!(app, "weather", TrigEvery(0, 610), on_weather)
+    add_handle!(app, "air", TrigEvery(10, 610), on_air)
 end
 
 # -----------------------------------------------------------------------------
@@ -519,17 +519,17 @@ Fetch one service into a new run.
 - `trig::AbstractString`: name of the run, used in log lines.
 - `url::AbstractString`: service URL.
 - `query`: query parameters of the request.
-- `http`: `settings.http` of the app, passed on to `HttpCall.fetch_http`.
+- `http`: `settings.http` of the app, passed on to `HttpCall.StepHttpCall.fetch_http`.
 
 # Returns
 The run with the answer in `data` and the current values in `buffer`, or `nothing` when the request or the answer failed.
 """
 function ometeo_fetch(trig::AbstractString, url::AbstractString, query, http)
-    s = ProcBase.ProcState(nothing; trig)
-    ProcBase.section(s) do
-        HttpCall.fetch_http(url; query, http...)(s)
+    s = StepBase.PipelineState(nothing; trig)
+    StepBase.section(s) do
+        HttpCall.StepHttpCall.fetch_http(; url = url, state = s, query, http...)
     end
-    if s.stop != ProcBase.OK
+    if s.stop != StepBase.OK
         @error("OpenMeteo $trig: $(s.msg)")
         return nothing
     end
@@ -546,8 +546,8 @@ end
 # Local processing steps
 # -----------------------------------------------------------------------------
 
-"Proc: the cloud cover in `data` with the hourly cloud cover of today and tomorrow as attributes (24 values each)."
-function _proc_ometeo_cloud(s::ProcBase.ProcState)
+"Step: the cloud cover in `data` with the hourly cloud cover of today and tomorrow as attributes (24 values each)."
+function _step_ometeo_cloud(s::StepBase.PipelineState)
     attr = Dict{String,Any}("today" =&gt; Any[nothing for _ = 1:24], "tomorrow" =&gt; Any[nothing for _ = 1:24])
     payload = get(s.state, :payload, nothing)
     hourly = payload isa AbstractDict ? get(payload, "hourly", nothing) : nothing
@@ -594,26 +594,26 @@ function on_weather(app, data)
     settings = context(app).config.settings
     s = ometeo_fetch("openmeteo_weather", OMETEO_ENDPOINTS[].weather, context(app).state[:weather_query], settings.http)
     s === nothing &amp;&amp; return nothing
-    ts = ProcBase.ProcState(localtime_iso(app); trig = "timestamp")
-    ProcBase.section(ts; log = true) do
-        Hass.ProcHass.set_timestamp("sensor.ometeo")(ts)
+    ts = StepBase.PipelineState(localtime_iso(app); trig = "timestamp")
+    StepBase.section(ts; log = true) do
+        Hass.StepHass.set_timestamp(; prefix = "sensor.ometeo", state = ts)
     end
     for (field, sensor) in OMETEO_WEATHER_SENSORS
-        ProcBase.section(s; log = true) do
-            ProcBuffer.dict_get(; state = s, key = field, stoptype = ProcBase.SILENT)
-            Hass.ProcHass.set_sensor(sensor)(s)
+        StepBase.section(s; log = true) do
+            StepBuffer.dict_get(; state = s, key = field, stoptype = StepBase.SILENT)
+            Hass.StepHass.set_sensor(; id = sensor, state = s)
         end
     end
-    ProcBase.section(s; log = true) do
-        ProcBuffer.dict_get(; state = s, key = "cloud_cover", stoptype = ProcBase.SILENT)
-        _proc_ometeo_cloud(s)
-        Hass.ProcHass.set_sensor_attr("sensor.ometeo_clouds")(s)
+    StepBase.section(s; log = true) do
+        StepBuffer.dict_get(; state = s, key = "cloud_cover", stoptype = StepBase.SILENT)
+        _step_ometeo_cloud(s)
+        Hass.StepHass.set_sensor_attr(; id = "sensor.ometeo_clouds", state = s)
     end
-    ProcBase.section(s; log = true) do
-        ProcBuffer.dict_get(; state = s, key = "wind_direction_10m", stoptype = ProcBase.SILENT)
-        Hass.ProcHass.set_sensor("sensor.ometeo_winddirection")(s)
-        ProcConversion.to_compass(; state = s)
-        Hass.ProcHass.set_sensor("sensor.ometeo_windcardinal")(s)
+    StepBase.section(s; log = true) do
+        StepBuffer.dict_get(; state = s, key = "wind_direction_10m", stoptype = StepBase.SILENT)
+        Hass.StepHass.set_sensor(; id = "sensor.ometeo_winddirection", state = s)
+        StepConversion.to_compass(; state = s)
+        Hass.StepHass.set_sensor(; id = "sensor.ometeo_windcardinal", state = s)
     end
     return nothing
 end
@@ -629,14 +629,14 @@ function on_air(app, data)
     settings = context(app).config.settings
     s = ometeo_fetch("openmeteo_air", OMETEO_ENDPOINTS[].air, context(app).state[:air_query], settings.http)
     s === nothing &amp;&amp; return nothing
-    ts = ProcBase.ProcState(localtime_iso(app); trig = "timestamp")
-    ProcBase.section(ts; log = true) do
-        Hass.ProcHass.set_timestamp("sensor.ometeo")(ts)
+    ts = StepBase.PipelineState(localtime_iso(app); trig = "timestamp")
+    StepBase.section(ts; log = true) do
+        Hass.StepHass.set_timestamp(; prefix = "sensor.ometeo", state = ts)
     end
     for (field, sensor) in OMETEO_AIR_SENSORS
-        ProcBase.section(s; log = true) do
-            ProcBuffer.dict_get(; state = s, key = field, stoptype = ProcBase.SILENT)
-            Hass.ProcHass.set_sensor(sensor)(s)
+        StepBase.section(s; log = true) do
+            StepBuffer.dict_get(; state = s, key = field, stoptype = StepBase.SILENT)
+            Hass.StepHass.set_sensor(; id = sensor, state = s)
         end
     end
     return nothing

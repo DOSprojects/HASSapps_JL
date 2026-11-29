@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>project/apps/a_demo/example_hass.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../../../assets/materialdocs.css?v=bb785807">
+  <link rel="stylesheet" href="../../../../../assets/materialdocs.css?v=57d90bb1">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="project/apps/a_demo/example_hass.jl — HASSapps_JL">
   <meta property="og:title" content="project/apps/a_demo/example_hass.jl — HASSapps_JL">
@@ -49,6 +49,7 @@
         <a href="../../../../../1_functional_description/system-overview/">System overview</a>
         <a href="../../../../../1_functional_description/app-lifecycle/">App lifecycle</a>
         <a href="../../../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+        <a href="../../../../../1_functional_description/steps/">Steps</a>
       </div>
       <div class="md-nav-section md-nav-collapsed">
         <span class="md-nav-section-title">Development</span>
@@ -81,6 +82,7 @@
           <a href="../../../../../api_files/core/app_reload/">App reload</a>
           <a href="../../../../../api_files/core/app_stats/">App stats</a>
           <a href="../../../../../api_files/core/app_health/">App health</a>
+          <a href="../../../../../api_files/core/link_status/">Link status</a>
           <a href="../../../../../api_files/core/callback_watch/">Callback watch</a>
           <a href="../../../../../api_files/core/logging/">Logging</a>
           <a href="../../../../../api_files/core/project_store/">Project store</a>
@@ -90,21 +92,20 @@
           <a href="../../../../../api_files/core/time_util/">Time utilities</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
-          <span class="md-nav-section-title">Procs</span>
-          <a href="../../../../../api_files/modules/procs/proc_base/">Base</a>
-          <a href="../../../../../api_files/modules/procs/proc_buffer/">Buffer</a>
-          <a href="../../../../../api_files/modules/procs/proc_conversion/">Conversion</a>
-          <a href="../../../../../api_files/modules/procs/proc_regex/">Regex</a>
-          <a href="../../../../../api_files/modules/procs/proc_stat/">Stat</a>
-          <a href="../../../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+          <span class="md-nav-section-title">Steps</span>
+          <a href="../../../../../api_files/modules/steps/step_base/">Base</a>
+          <a href="../../../../../api_files/modules/steps/step_buffer/">Buffer</a>
+          <a href="../../../../../api_files/modules/steps/step_conversion/">Conversion</a>
+          <a href="../../../../../api_files/modules/steps/step_regex/">Regex</a>
+          <a href="../../../../../api_files/modules/steps/step_stat/">Stat</a>
+          <a href="../../../../../api_files/modules/steps/step_tolerance/">Tolerance</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Hass</span>
           <a href="../../../../../api_files/integrations/hass/hass/">Module</a>
           <a href="../../../../../api_files/integrations/hass/types/">Types</a>
           <a href="../../../../../api_files/integrations/hass/connection/">Connection</a>
-          <a href="../../../../../api_files/integrations/hass/api/">API</a>
-          <a href="../../../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+          <a href="../../../../../api_files/integrations/hass/step_hass/">StepHass</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HassSim</span>
@@ -117,10 +118,12 @@
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HttpCall</span>
           <a href="../../../../../api_files/integrations/http_call/http_call/">Module</a>
+          <a href="../../../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../../../api_files/integrations/modbus/modbus/">Module</a>
+          <a href="../../../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
         </div>
       </div>
       <div class="md-nav-section md-nav-collapsed">
@@ -170,6 +173,10 @@
             <span class="md-nav-section-title">a_nosort</span>
             <a href="../../../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
             <a href="../../../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_system</span>
+            <a href="../../../../../api_files/project/apps/a_system/integration_monitor/">Integration Monitor</a>
           </div>
         </div>
       </div>
@@ -335,12 +342,14 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Write a random <code class="md-code-inline">on</code> or <code class="md-code-inline">off</code> to <code class="md-code-inline">TEST_BINARY_SENSOR</code> and log the state.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_demo/example_hass.jl.html#L110-L116" target="_blank" rel="noopener">project/apps/a_demo/example_hass.jl, lines 110-116</a><pre><code class="language-julia">function on_testbinary(app, data)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_demo/example_hass.jl.html#L113-L121" target="_blank" rel="noopener">project/apps/a_demo/example_hass.jl, lines 113-121</a><pre><code class="language-julia">function on_testbinary(app, data)
     client = Hass.client()
-    binary_value = rand(Bool) ? "on" : "off"
-    Hass.set_state(client, TEST_BINARY_SENSOR, binary_value)
-    state = read_state(client, TEST_BINARY_SENSOR)
-    state === nothing || @info("HASS entity state", entity_id=TEST_BINARY_SENSOR, state=state.state, attributes=state.attributes)
+    state = StepBase.PipelineState(rand(Bool); trig = "testbinary")
+    StepBase.section(state; log = true) do
+        Hass.StepHass.set_binary_sensor(; id = TEST_BINARY_SENSOR, state)
+    end
+    entity = read_state(client, TEST_BINARY_SENSOR)
+    entity === nothing || @info("HASS entity state", entity_id=TEST_BINARY_SENSOR, state=entity.state, attributes=entity.attributes)
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="on_testnumber-Tuple{Any, Any}">
@@ -351,10 +360,12 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Set a random value on <code class="md-code-inline">TEST_NUMBER</code> through a service call and log the state.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_demo/example_hass.jl.html#L128-L134" target="_blank" rel="noopener">project/apps/a_demo/example_hass.jl, lines 128-134</a><pre><code class="language-julia">function on_testnumber(app, data)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_demo/example_hass.jl.html#L135-L143" target="_blank" rel="noopener">project/apps/a_demo/example_hass.jl, lines 135-143</a><pre><code class="language-julia">function on_testnumber(app, data)
     client = Hass.client()
-    number_value = round(rand() * 100; digits=1)
-    Hass.services(client).input_number.set_value(entity_id=TEST_NUMBER, value=number_value)
+    run = StepBase.PipelineState(nothing; trig = "testnumber")
+    StepBase.section(run; log = true) do
+        Hass.StepHass.run_service(; service = "input_number/set_value", state = run, entity_id = TEST_NUMBER, service_data = Dict("value" =&gt; round(rand() * 100; digits=1)))
+    end
     state = read_state(client, TEST_NUMBER)
     state === nothing || @info("HASS entity state", entity_id=TEST_NUMBER, state=state.state, attributes=state.attributes)
 end</code></pre></div>
@@ -367,12 +378,15 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Write a random value to <code class="md-code-inline">TEST_SENSOR</code> and log the state.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_demo/example_hass.jl.html#L101-L107" target="_blank" rel="noopener">project/apps/a_demo/example_hass.jl, lines 101-107</a><pre><code class="language-julia">function on_testsensor(app, data)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_demo/example_hass.jl.html#L101-L110" target="_blank" rel="noopener">project/apps/a_demo/example_hass.jl, lines 101-110</a><pre><code class="language-julia">function on_testsensor(app, data)
     client = Hass.client()
     sensor_value = string(round(rand() * 100; digits=2))
-    Hass.set_state(client, TEST_SENSOR, sensor_value; attributes=Dict("source" =&gt; "example_hass"))
-    state = read_state(client, TEST_SENSOR)
-    state === nothing || @info("HASS entity state", entity_id=TEST_SENSOR, state=state.state, attributes=state.attributes)
+    state = StepBase.PipelineState(Dict("state" =&gt; sensor_value, "attr" =&gt; Dict("source" =&gt; "example_hass")); trig = "testsensor")
+    StepBase.section(state; log = true) do
+        Hass.StepHass.set_sensor_attr(; id = TEST_SENSOR, state)
+    end
+    entity = read_state(client, TEST_SENSOR)
+    entity === nothing || @info("HASS entity state", entity_id=TEST_SENSOR, state=entity.state, attributes=entity.attributes)
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="on_testtext-Tuple{Any, Any}">
@@ -383,10 +397,12 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Set a random text on <code class="md-code-inline">TEST_TEXT</code> through a service call and log the state.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_demo/example_hass.jl.html#L119-L125" target="_blank" rel="noopener">project/apps/a_demo/example_hass.jl, lines 119-125</a><pre><code class="language-julia">function on_testtext(app, data)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_demo/example_hass.jl.html#L124-L132" target="_blank" rel="noopener">project/apps/a_demo/example_hass.jl, lines 124-132</a><pre><code class="language-julia">function on_testtext(app, data)
     client = Hass.client()
-    text_value = "jl-$(rand(1000:9999))"
-    Hass.services(client).input_text.set_value(entity_id=TEST_TEXT, value=text_value)
+    run = StepBase.PipelineState(nothing; trig = "testtext")
+    StepBase.section(run; log = true) do
+        Hass.StepHass.run_service(; service = "input_text/set_value", state = run, entity_id = TEST_TEXT, service_data = Dict("value" =&gt; "jl-$(rand(1000:9999))"))
+    end
     state = read_state(client, TEST_TEXT)
     state === nothing || @info("HASS entity state", entity_id=TEST_TEXT, state=state.state, attributes=state.attributes)
 end</code></pre></div>
@@ -399,10 +415,12 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Set the current time on <code class="md-code-inline">TEST_TIME</code> through a service call and log the state.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_demo/example_hass.jl.html#L137-L143" target="_blank" rel="noopener">project/apps/a_demo/example_hass.jl, lines 137-143</a><pre><code class="language-julia">function on_testtime(app, data)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_demo/example_hass.jl.html#L146-L154" target="_blank" rel="noopener">project/apps/a_demo/example_hass.jl, lines 146-154</a><pre><code class="language-julia">function on_testtime(app, data)
     client = Hass.client()
-    time_value = Dates.format(now(), "yyyy-mm-dd HH:MM:SS")
-    Hass.services(client).input_datetime.set_datetime(entity_id=TEST_TIME, datetime=time_value)
+    run = StepBase.PipelineState(nothing; trig = "testtime")
+    StepBase.section(run; log = true) do
+        Hass.StepHass.run_service(; service = "input_datetime/set_datetime", state = run, entity_id = TEST_TIME, service_data = Dict("datetime" =&gt; Dates.format(now(), "yyyy-mm-dd HH:MM:SS")))
+    end
     state = read_state(client, TEST_TIME)
     state === nothing || @info("HASS entity state", entity_id=TEST_TIME, state=state.state, attributes=state.attributes)
 end</code></pre></div>
@@ -425,7 +443,7 @@ end</code></pre></div>
 <p>The state, or <code class="md-code-inline">nothing</code> when the entity does not exist.</p>
 </div>
 <div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_demo/example_hass.jl.html#L77-L81" target="_blank" rel="noopener">project/apps/a_demo/example_hass.jl, lines 77-81</a><pre><code class="language-julia">function read_state(client, entity_id)
-    state = Hass.state(client, entity_id)
+    state = Hass.entity_state(client, entity_id)
     state === nothing &amp;&amp; @warn("HASS entity not found", entity_id=entity_id)
     return state
 end</code></pre></div>
@@ -447,6 +465,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../../../siteinfo.js"></script>
   <script src="../../../../../../versions.js"></script>
-  <script src="../../../../../assets/materialdocs.js?v=bb785807"></script>
+  <script src="../../../../../assets/materialdocs.js?v=57d90bb1"></script>
 </body>
 </html>

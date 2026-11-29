@@ -394,7 +394,33 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L379" href="#L379">379</a>
 <a id="L380" href="#L380">380</a>
 <a id="L381" href="#L381">381</a>
-<a id="L382" href="#L382">382</a></div>
+<a id="L382" href="#L382">382</a>
+<a id="L383" href="#L383">383</a>
+<a id="L384" href="#L384">384</a>
+<a id="L385" href="#L385">385</a>
+<a id="L386" href="#L386">386</a>
+<a id="L387" href="#L387">387</a>
+<a id="L388" href="#L388">388</a>
+<a id="L389" href="#L389">389</a>
+<a id="L390" href="#L390">390</a>
+<a id="L391" href="#L391">391</a>
+<a id="L392" href="#L392">392</a>
+<a id="L393" href="#L393">393</a>
+<a id="L394" href="#L394">394</a>
+<a id="L395" href="#L395">395</a>
+<a id="L396" href="#L396">396</a>
+<a id="L397" href="#L397">397</a>
+<a id="L398" href="#L398">398</a>
+<a id="L399" href="#L399">399</a>
+<a id="L400" href="#L400">400</a>
+<a id="L401" href="#L401">401</a>
+<a id="L402" href="#L402">402</a>
+<a id="L403" href="#L403">403</a>
+<a id="L404" href="#L404">404</a>
+<a id="L405" href="#L405">405</a>
+<a id="L406" href="#L406">406</a>
+<a id="L407" href="#L407">407</a>
+<a id="L408" href="#L408">408</a></div>
 <pre><code class="language-julia">"""
 App supervision.
 
@@ -598,6 +624,27 @@ function _app_counters(app)
 end
 
 """
+Return the names an app shows under in the health sensor: the names of its `app_names` hook, else the name of its file, else
+the app name. A stopped app or a failing hook gives the default.
+
+# Arguments
+- `entry`: registration data of the app.
+- `name`: app name.
+"""
+function _app_names(entry, name::AbstractString)
+    names = String[]
+    if entry.app !== nothing
+        try
+            names = String.(Base.invokelatest(app_names, entry.app))
+        catch
+        end
+    end
+    isempty(names) || return names
+    stem = splitext(basename(entry.file))[1]
+    return [isempty(stem) ? String(name) : stem]
+end
+
+"""
 Return the health of all apps.
 
 # Arguments
@@ -607,8 +654,8 @@ Return the health of all apps.
 - `live::Bool=true`: value of the live bit, which the supervisor toggles every cycle.
 
 # Returns
-A dict with `"live"`, `"interval"` (minutes), `"apps"` (one row per app) and `"triggers"` (one row per callback).
-Rows count `run`, `ok`, `fail`, `soft`, `silent` and `spawn`; app rows also have `today`, `retry` and `reconn` (see `app_counters`).
+A dict with `"live"`, `"interval"` (minutes), `"apps"` (one row per app), `"triggers"` (one row per callback) and `"links"` (one row per link, see `link_snapshot`).
+Rows count `run`, `ok`, `fail`, `soft`, `silent` and `spawn`; app rows also have `names` (see `app_names`), `today`, `retry` and `reconn` (see `app_counters`).
 """
 function health_snapshot(engine::Engine; live::Bool = true)
     now_ts = time()
@@ -629,6 +676,7 @@ function health_snapshot(engine::Engine; live::Bool = true)
         lock(m.lock) do
             row = counts(m.counters)
             row["name"] = name
+            row["names"] = _app_names(entry, name)
             row["retry"] = counters.retry
             row["reconn"] = counters.reconn
             row["status"] = string(m.status)
@@ -647,7 +695,7 @@ function health_snapshot(engine::Engine; live::Bool = true)
         end
     end
     interval = Float64(_supervisor_setting(engine, "scheduler_interval", 60))
-    return Dict{String,Any}("live" =&gt; live, "interval" =&gt; interval / 60, "apps" =&gt; apps, "triggers" =&gt; triggers)
+    return Dict{String,Any}("live" =&gt; live, "interval" =&gt; interval / 60, "apps" =&gt; apps, "triggers" =&gt; triggers, "links" =&gt; link_snapshot())
 end
 
 """
@@ -762,8 +810,12 @@ function _health_loop(engine::Engine)
                 cycle += 1
                 if log_interval &gt; 0 &amp;&amp; cycle % log_interval == 0
                     with_logger(status_logger) do
-                        for row in health_snapshot(engine)["apps"]
+                        snapshot = health_snapshot(engine)
+                        for row in snapshot["apps"]
                             @info "App status" app = row["name"] status = row["status"] run = row["run"] ok = row["ok"] fail = row["fail"] restarts = row["restarts"]
+                        end
+                        for row in snapshot["links"]
+                            @info "Link status" link = row["name"] state = row["state"] since = row["since"] last_ok = row["last_ok"] ok = row["n_ok"] fail = row["n_fail"] reconn = row["n_reconnect"] error = row["last_error"]
                         end
                     end
                 end

@@ -189,12 +189,43 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L174" href="#L174">174</a>
 <a id="L175" href="#L175">175</a>
 <a id="L176" href="#L176">176</a>
-<a id="L177" href="#L177">177</a></div>
-<pre><code class="language-julia">using .ProcBase
-using .ProcConversion
-using .ProcTolerance
-using .ProcRegex
-using .ProcBuffer
+<a id="L177" href="#L177">177</a>
+<a id="L178" href="#L178">178</a>
+<a id="L179" href="#L179">179</a>
+<a id="L180" href="#L180">180</a>
+<a id="L181" href="#L181">181</a>
+<a id="L182" href="#L182">182</a>
+<a id="L183" href="#L183">183</a>
+<a id="L184" href="#L184">184</a>
+<a id="L185" href="#L185">185</a>
+<a id="L186" href="#L186">186</a>
+<a id="L187" href="#L187">187</a>
+<a id="L188" href="#L188">188</a>
+<a id="L189" href="#L189">189</a>
+<a id="L190" href="#L190">190</a>
+<a id="L191" href="#L191">191</a>
+<a id="L192" href="#L192">192</a>
+<a id="L193" href="#L193">193</a>
+<a id="L194" href="#L194">194</a>
+<a id="L195" href="#L195">195</a>
+<a id="L196" href="#L196">196</a>
+<a id="L197" href="#L197">197</a>
+<a id="L198" href="#L198">198</a>
+<a id="L199" href="#L199">199</a>
+<a id="L200" href="#L200">200</a>
+<a id="L201" href="#L201">201</a>
+<a id="L202" href="#L202">202</a>
+<a id="L203" href="#L203">203</a>
+<a id="L204" href="#L204">204</a>
+<a id="L205" href="#L205">205</a>
+<a id="L206" href="#L206">206</a>
+<a id="L207" href="#L207">207</a>
+<a id="L208" href="#L208">208</a></div>
+<pre><code class="language-julia">using .StepBase
+using .StepConversion
+using .StepTolerance
+using .StepRegex
+using .StepBuffer
 
 """Astronomical almanac app.
 
@@ -229,7 +260,7 @@ App that publishes the astronomical almanac.
 - `ctx::AppContext`: Runtime context created by the core; the app never builds it.
 """
 mutable struct AppAstroAlmanak &lt;: AbstractApp
-	ctx::AppContext
+    ctx::AppContext
 end
 
 """
@@ -237,10 +268,10 @@ Static configuration of the app: log file and level, the command entity that sel
 settings: the sensor `entity` that gets the result, and the timer `interval` and `offset` in seconds.
 """
 app_config(::Type{AppAstroAlmanak}) = AppConfig(
-	log_file = "/applog/astro_almanak.log",
-	log_level = "INFO",
-	commands = (; command_entity = "input_datetime.astro_almanak_cmd"),
-	settings = (; entity = "sensor.astro_almanak", interval = 60, offset = 5),
+    log_file = "/applog/astro_almanak.log",
+    log_level = "INFO",
+    commands = (; command_entity = "input_datetime.astro_almanak_cmd"),
+    settings = (; entity = "sensor.astro_almanak", interval = 60, offset = 5),
 )
 
 """
@@ -248,13 +279,13 @@ Build the observer and the time zone from the project `[location]` into `ctx.sta
 timer and the command handler. A missing `[location]` key throws a `KeyError`.
 """
 function initialize!(app::AppAstroAlmanak)
-	ctx = context(app)
-	location = ctx.store.config["location"]
-	ctx.state[:observer] = AstroObserver(Float64(location["latitude"]), Float64(location["longitude"]), Float64(location["elevation"]))
-	ctx.state[:zone] = TimeZone(String(location["time_zone"]))
-	ctx.state[:input_time] = DateTime(2000, 1, 1)
-	add_handle!(app, "timer", TrigEvery(ctx.config.settings.offset, ctx.config.settings.interval), on_astro_timer)
-	add_handle!(app, "command", TrigState(ctx.config.commands.command_entity), on_astro_command)
+    ctx = context(app)
+    location = ctx.store.config["location"]
+    ctx.state[:observer] = AstroObserver(Float64(location["latitude"]), Float64(location["longitude"]), Float64(location["elevation"]))
+    ctx.state[:zone] = TimeZone(String(location["time_zone"]))
+    ctx.state[:input_time] = DateTime(2000, 1, 1)
+    add_handle!(app, "timer", TrigEvery(ctx.config.settings.offset, ctx.config.settings.interval), on_astro_timer)
+    add_handle!(app, "command", TrigState(ctx.config.commands.command_entity), on_astro_command)
 end
 
 """
@@ -264,10 +295,10 @@ Return the calculation time: now, or the date from the command once one was give
 - `app`: the app.
 """
 function _astro_time(app)
-	zone = context(app).state[:zone]
-	input = context(app).state[:input_time]
-	value = input &lt; DateTime(2000, 1, 2) ? now(zone) : ZonedDateTime(input, zone)
-	AstroTime(value, zone)
+    zone = context(app).state[:zone]
+    input = context(app).state[:input_time]
+    value = input &lt; DateTime(2000, 1, 2) ? now(zone) : ZonedDateTime(input, zone)
+    AstroTime(value, zone)
 end
 
 "Return the time of an almanac event as text, or `nothing` when the event does not occur."
@@ -281,18 +312,18 @@ Return the solar events of the day and the lunar events of the day.
 - `time`: calculation time.
 """
 function _astro_events(observer, time)
-	definitions = Dict{Symbol,Any}(
-		:night_end =&gt; (; zenith = deg2rad(108), rising = true),
-		:dawn =&gt; (; zenith = deg2rad(96), rising = true),
-		:sunrise_start =&gt; (; zenith = deg2rad(90 + 50 / 60), rising = true),
-		:sunrise_end =&gt; (; zenith = deg2rad(90.267), rising = true),
-		:noon =&gt; (; zenith = 0.0, rising = true),
-		:sunset_start =&gt; (; zenith = deg2rad(90.267), rising = false),
-		:sunset_end =&gt; (; zenith = deg2rad(90 + 50 / 60), rising = false),
-		:dusk =&gt; (; zenith = deg2rad(96), rising = false),
-		:night_start =&gt; (; zenith = deg2rad(108), rising = false),
-	)
-	sun_transit_times(observer, time, definitions), moon_rise_set_culm(observer, time)
+    definitions = Dict{Symbol,Any}(
+        :night_end =&gt; (; zenith = deg2rad(108), rising = true),
+        :dawn =&gt; (; zenith = deg2rad(96), rising = true),
+        :sunrise_start =&gt; (; zenith = deg2rad(90 + 50 / 60), rising = true),
+        :sunrise_end =&gt; (; zenith = deg2rad(90.267), rising = true),
+        :noon =&gt; (; zenith = 0.0, rising = true),
+        :sunset_start =&gt; (; zenith = deg2rad(90.267), rising = false),
+        :sunset_end =&gt; (; zenith = deg2rad(90 + 50 / 60), rising = false),
+        :dusk =&gt; (; zenith = deg2rad(96), rising = false),
+        :night_start =&gt; (; zenith = deg2rad(108), rising = false),
+    )
+    sun_transit_times(observer, time, definitions), moon_rise_set_culm(observer, time)
 end
 
 "Calculate and publish the almanac for now on every timer tick."
@@ -306,16 +337,16 @@ Store the date of the command (`yyyy-mm-dd HH:MM:SS`) and calculate and publish 
 - `data`: state change of the command entity; `data["new"]` holds the date text.
 """
 function on_astro_command(app, data)
-	command = get(data, "new", nothing)
-	command isa AbstractString || return nothing
-	input = try
-		DateTime(command, dateformat"yyyy-mm-dd HH:MM:SS")
-	catch
-		@warn "AstroAlmanak command is not a datetime" command
-		return nothing
-	end
-	context(app).state[:input_time] = input
-	_astro_calculate(app, "command")
+    command = get(data, "new", nothing)
+    command isa AbstractString || return nothing
+    input = try
+        DateTime(command, dateformat"yyyy-mm-dd HH:MM:SS")
+    catch
+        @warn "AstroAlmanak command is not a datetime" command
+        return nothing
+    end
+    context(app).state[:input_time] = input
+    _astro_calculate(app, "command")
 end
 
 """
@@ -327,45 +358,76 @@ publish them on the sensor `settings.entity` with the details as attributes.
 - `trig`: name of the run, used in log lines (`"timer"` or `"command"`).
 """
 function _astro_calculate(app, trig)
-	time = _astro_time(app)
-	observer = context(app).state[:observer]
-	earth = celestial_data(AstroEarth, time)
-	earth_dict = Dict(pairs(earth))
-	sun = calc_sun_all(observer, time, sun_celestial_data(earth), earth_dict)
-	moon = calc_moon_all(observer, time)
-	sun_local = sun[:local]
-	moon_local = moon.horizontal
-	positions = [
-		Dict("name" =&gt; "Zon", "altitude" =&gt; sun_local.altitude, "azimuth" =&gt; sun_local.azimuth, "sun_dist" =&gt; "", "earth_dist" =&gt; sun.earth_dist),
-		Dict("name" =&gt; "Maan", "altitude" =&gt; rad2deg(moon_local.altitude), "azimuth" =&gt; rad2deg(moon_local.azimuth), "sun_dist" =&gt; "", "earth_dist" =&gt; moon.ecliptic.radiusvector),
-	]
-	for (name, planet) in (("Mercurius", AstroMercury), ("Venus", AstroVenus), ("Mars", AstroMars), ("Jupiter", AstroJupiter),
-							("Saturnus", AstroSaturn), ("Uranus", AstroUranus), ("Neptunus", AstroNeptunus), ("Pluto", AstroPluto))
-		planet_data = Dict(pairs(celestial_data(planet, time)))
-		result = calc_planet_all(observer, time, planet_data, earth_dict)
-		push!(positions, Dict("name" =&gt; name, "altitude" =&gt; rad2deg(result.horizontal.altitude), "azimuth" =&gt; rad2deg(result.horizontal.azimuth),
-			"sun_dist" =&gt; result.distance, "earth_dist" =&gt; result.distance))
-	end
-	sun_times, moon_times = _astro_events(observer, time)
-	phase = moon_phases(time)
-	phase_names = ("new_moon", "first_quarter", "full_moon", "last_quarter")
-	time0 = AstroTime(HA_Core.TimeUtil.days_before(time.d, 27), time.d.timezone)
-	phase_targets = (0, 2, 4, 6)
-	phase_list = Dict{String,Any}[]
-	for (cycle, reference) in enumerate((time0, time))
-		for (index, target) in enumerate(phase_targets)
-			next_phase = moon_one_phase(reference, target)
-			name = string(phase_names[index], cycle - 1)
-			push!(phase_list, Dict("phase" =&gt; name, "time" =&gt; _astro_time_value(next_phase)))
-		end
-	end
-	attrs = Dict{String,Any}(
-		"pos" =&gt; positions,
-		"sun_t" =&gt; [Dict("event" =&gt; String(name), "time" =&gt; _astro_time_value(value)) for (name, value) in sun_times],
-		"moon_t" =&gt; [Dict("event" =&gt; String(name), "time" =&gt; _astro_time_value(value)) for (name, value) in pairs(moon_times)],
-		"moon_p" =&gt; Dict("age" =&gt; phase.age, "phase" =&gt; phase.phase, "list" =&gt; phase_list),
-	)
-	ProcBase.section(ProcBase.ProcState(Dict("state" =&gt; string(time.d), "attr" =&gt; attrs); trig), Hass.ProcHass.set_sensor_attr(context(app).config.settings.entity); log = true)
+    time = _astro_time(app)
+    observer = context(app).state[:observer]
+    earth = celestial_data(AstroEarth, time)
+    earth_dict = Dict(pairs(earth))
+    sun = calc_sun_all(observer, time, sun_celestial_data(earth), earth_dict)
+    moon = calc_moon_all(observer, time)
+    sun_local = sun[:local]
+    moon_local = moon.horizontal
+    positions = [
+        Dict(
+            "name" =&gt; "Zon",
+            "altitude" =&gt; sun_local.altitude,
+            "azimuth" =&gt; sun_local.azimuth,
+            "sun_dist" =&gt; "",
+            "earth_dist" =&gt; sun.earth_dist,
+        ),
+        Dict(
+            "name" =&gt; "Maan",
+            "altitude" =&gt; rad2deg(moon_local.altitude),
+            "azimuth" =&gt; rad2deg(moon_local.azimuth),
+            "sun_dist" =&gt; "",
+            "earth_dist" =&gt; moon.ecliptic.radiusvector,
+        ),
+    ]
+    for (name, planet) in (
+        ("Mercurius", AstroMercury),
+        ("Venus", AstroVenus),
+        ("Mars", AstroMars),
+        ("Jupiter", AstroJupiter),
+        ("Saturnus", AstroSaturn),
+        ("Uranus", AstroUranus),
+        ("Neptunus", AstroNeptunus),
+        ("Pluto", AstroPluto),
+    )
+        planet_data = Dict(pairs(celestial_data(planet, time)))
+        result = calc_planet_all(observer, time, planet_data, earth_dict)
+        push!(
+            positions,
+            Dict(
+                "name" =&gt; name,
+                "altitude" =&gt; rad2deg(result.horizontal.altitude),
+                "azimuth" =&gt; rad2deg(result.horizontal.azimuth),
+                "sun_dist" =&gt; result.distance,
+                "earth_dist" =&gt; result.distance,
+            ),
+        )
+    end
+    sun_times, moon_times = _astro_events(observer, time)
+    phase = moon_phases(time)
+    phase_names = ("new_moon", "first_quarter", "full_moon", "last_quarter")
+    time0 = AstroTime(HA_Core.TimeUtil.days_before(time.d, 27), time.d.timezone)
+    phase_targets = (0, 2, 4, 6)
+    phase_list = Dict{String,Any}[]
+    for (cycle, reference) in enumerate((time0, time))
+        for (index, target) in enumerate(phase_targets)
+            next_phase = moon_one_phase(reference, target)
+            name = string(phase_names[index], cycle - 1)
+            push!(phase_list, Dict("phase" =&gt; name, "time" =&gt; _astro_time_value(next_phase)))
+        end
+    end
+    attrs = Dict{String,Any}(
+        "pos" =&gt; positions,
+        "sun_t" =&gt; [Dict("event" =&gt; String(name), "time" =&gt; _astro_time_value(value)) for (name, value) in sun_times],
+        "moon_t" =&gt; [Dict("event" =&gt; String(name), "time" =&gt; _astro_time_value(value)) for (name, value) in pairs(moon_times)],
+        "moon_p" =&gt; Dict("age" =&gt; phase.age, "phase" =&gt; phase.phase, "list" =&gt; phase_list),
+    )
+    state = StepBase.PipelineState(Dict("state" =&gt; string(time.d), "attr" =&gt; attrs); trig)
+    StepBase.section(state; log = true) do
+        Hass.StepHass.set_sensor_attr(; id = context(app).config.settings.entity, state = state)
+    end
 end</code></pre></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>

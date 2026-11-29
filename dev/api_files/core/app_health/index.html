@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>base/core/app_health.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../assets/materialdocs.css?v=9b5b8b1f">
+  <link rel="stylesheet" href="../../../assets/materialdocs.css?v=bad75196">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="base/core/app_health.jl — HASSapps_JL">
   <meta property="og:title" content="base/core/app_health.jl — HASSapps_JL">
@@ -49,6 +49,7 @@
         <a href="../../../1_functional_description/system-overview/">System overview</a>
         <a href="../../../1_functional_description/app-lifecycle/">App lifecycle</a>
         <a href="../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+        <a href="../../../1_functional_description/steps/">Steps</a>
       </div>
       <div class="md-nav-section md-nav-collapsed">
         <span class="md-nav-section-title">Development</span>
@@ -81,6 +82,7 @@
           <a href="../../../api_files/core/app_reload/">App reload</a>
           <a href="../../../api_files/core/app_stats/">App stats</a>
           <a href="../../../api_files/core/app_health/" class="md-nav-active">App health</a>
+          <a href="../../../api_files/core/link_status/">Link status</a>
           <a href="../../../api_files/core/callback_watch/">Callback watch</a>
           <a href="../../../api_files/core/logging/">Logging</a>
           <a href="../../../api_files/core/project_store/">Project store</a>
@@ -90,21 +92,20 @@
           <a href="../../../api_files/core/time_util/">Time utilities</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
-          <span class="md-nav-section-title">Procs</span>
-          <a href="../../../api_files/modules/procs/proc_base/">Base</a>
-          <a href="../../../api_files/modules/procs/proc_buffer/">Buffer</a>
-          <a href="../../../api_files/modules/procs/proc_conversion/">Conversion</a>
-          <a href="../../../api_files/modules/procs/proc_regex/">Regex</a>
-          <a href="../../../api_files/modules/procs/proc_stat/">Stat</a>
-          <a href="../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+          <span class="md-nav-section-title">Steps</span>
+          <a href="../../../api_files/modules/steps/step_base/">Base</a>
+          <a href="../../../api_files/modules/steps/step_buffer/">Buffer</a>
+          <a href="../../../api_files/modules/steps/step_conversion/">Conversion</a>
+          <a href="../../../api_files/modules/steps/step_regex/">Regex</a>
+          <a href="../../../api_files/modules/steps/step_stat/">Stat</a>
+          <a href="../../../api_files/modules/steps/step_tolerance/">Tolerance</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Hass</span>
           <a href="../../../api_files/integrations/hass/hass/">Module</a>
           <a href="../../../api_files/integrations/hass/types/">Types</a>
           <a href="../../../api_files/integrations/hass/connection/">Connection</a>
-          <a href="../../../api_files/integrations/hass/api/">API</a>
-          <a href="../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+          <a href="../../../api_files/integrations/hass/step_hass/">StepHass</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HassSim</span>
@@ -117,10 +118,12 @@
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HttpCall</span>
           <a href="../../../api_files/integrations/http_call/http_call/">Module</a>
+          <a href="../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../api_files/integrations/modbus/modbus/">Module</a>
+          <a href="../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
         </div>
       </div>
       <div class="md-nav-section md-nav-collapsed">
@@ -170,6 +173,10 @@
             <span class="md-nav-section-title">a_nosort</span>
             <a href="../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
             <a href="../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_system</span>
+            <a href="../../../api_files/project/apps/a_system/integration_monitor/">Integration Monitor</a>
           </div>
         </div>
       </div>
@@ -251,6 +258,34 @@
     catch
         return (; retry = 0, reconn = 0)
     end
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core._app_names-Tuple{Any, AbstractString}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core._app_names</code><span class="md-kind">function</span><span class="md-docstring-sig">_app_names(entry, name::AbstractString)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the names an app shows under in the health sensor: the names of its <code class="md-code-inline">app_names</code> hook, else the name of its file, else the app name. A stopped app or a failing hook gives the default.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">entry</code>: registration data of the app.</p>
+</li>
+<li><p><code class="md-code-inline">name</code>: app name.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_health.jl.html#L211-L222" target="_blank" rel="noopener">base/core/app_health.jl, lines 211-222</a><pre><code class="language-julia">function _app_names(entry, name::AbstractString)
+    names = String[]
+    if entry.app !== nothing
+        try
+            names = String.(Base.invokelatest(app_names, entry.app))
+        catch
+        end
+    end
+    isempty(names) || return names
+    stem = splitext(basename(entry.file))[1]
+    return [isempty(stem) ? String(name) : stem]
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core._check_all!-Tuple{Engine}">
@@ -342,7 +377,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_health.jl.html#L338-L382" target="_blank" rel="noopener">base/core/app_health.jl, lines 338-382</a><pre><code class="language-julia">function _health_loop(engine::Engine)
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_health.jl.html#L360-L408" target="_blank" rel="noopener">base/core/app_health.jl, lines 360-408</a><pre><code class="language-julia">function _health_loop(engine::Engine)
     interval = Float64(_supervisor_setting(engine, "scheduler_interval", 60))
     log_interval = Int(_supervisor_setting(engine, "log_interval", 10))
     logs = get(engine.store.config, "logs", Dict{String,Any}())
@@ -372,8 +407,12 @@ end</code></pre></div>
                 cycle += 1
                 if log_interval &gt; 0 &amp;&amp; cycle % log_interval == 0
                     with_logger(status_logger) do
-                        for row in health_snapshot(engine)["apps"]
+                        snapshot = health_snapshot(engine)
+                        for row in snapshot["apps"]
                             @info "App status" app = row["name"] status = row["status"] run = row["run"] ok = row["ok"] fail = row["fail"] restarts = row["restarts"]
+                        end
+                        for row in snapshot["links"]
+                            @info "Link status" link = row["name"] state = row["state"] since = row["since"] last_ok = row["last_ok"] ok = row["n_ok"] fail = row["n_fail"] reconn = row["n_reconnect"] error = row["last_error"]
                         end
                     end
                 end
@@ -403,7 +442,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_health.jl.html#L294-L304" target="_blank" rel="noopener">base/core/app_health.jl, lines 294-304</a><pre><code class="language-julia">function _publish!(engine::Engine, live::Bool)
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_health.jl.html#L316-L326" target="_blank" rel="noopener">base/core/app_health.jl, lines 316-326</a><pre><code class="language-julia">function _publish!(engine::Engine, live::Bool)
     snapshot = health_snapshot(engine; live)
         for (key, hook) in lock(() -&gt; collect(_HEALTH_HOOKS), _HOOK_LOCK)
         try
@@ -506,7 +545,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_health.jl.html#L324-L329" target="_blank" rel="noopener">base/core/app_health.jl, lines 324-329</a><pre><code class="language-julia">function _sleep_while_running(engine::Engine, seconds::Real)
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_health.jl.html#L346-L351" target="_blank" rel="noopener">base/core/app_health.jl, lines 346-351</a><pre><code class="language-julia">function _sleep_while_running(engine::Engine, seconds::Real)
     deadline = time() + seconds
     while engine.running &amp;&amp; time() &lt; deadline
         sleep(min(0.2, max(deadline - time(), 0.0)))
@@ -532,7 +571,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Touch the process heartbeat after a successful supervisor cycle.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_health.jl.html#L307-L315" target="_blank" rel="noopener">base/core/app_health.jl, lines 307-315</a><pre><code class="language-julia">function _touch_process_heartbeat!(engine::Engine)
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_health.jl.html#L329-L337" target="_blank" rel="noopener">base/core/app_health.jl, lines 329-337</a><pre><code class="language-julia">function _touch_process_heartbeat!(engine::Engine)
     heartbeat_path = joinpath(engine.store.log_dir, "heartbeat")
     try
         touch(heartbeat_path)
@@ -572,7 +611,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_health.jl.html#L263-L281" target="_blank" rel="noopener">base/core/app_health.jl, lines 263-281</a><pre><code class="language-julia">function health_command!(engine::Engine, text::AbstractString)
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_health.jl.html#L285-L303" target="_blank" rel="noopener">base/core/app_health.jl, lines 285-303</a><pre><code class="language-julia">function health_command!(engine::Engine, text::AbstractString)
     engine.stopping &amp;&amp; return nothing
     parts = split(strip(text), ":"; limit = 2)
     length(parts) == 2 || return nothing
@@ -610,9 +649,9 @@ end</code></pre></div>
 </li>
 </ul>
 <p><strong>Returns</strong></p>
-<p>A dict with <code class="md-code-inline">&quot;live&quot;</code>, <code class="md-code-inline">&quot;interval&quot;</code> (minutes), <code class="md-code-inline">&quot;apps&quot;</code> (one row per app) and <code class="md-code-inline">&quot;triggers&quot;</code> (one row per callback). Rows count <code class="md-code-inline">run</code>, <code class="md-code-inline">ok</code>, <code class="md-code-inline">fail</code>, <code class="md-code-inline">soft</code>, <code class="md-code-inline">silent</code> and <code class="md-code-inline">spawn</code>; app rows also have <code class="md-code-inline">today</code>, <code class="md-code-inline">retry</code> and <code class="md-code-inline">reconn</code> (see <code class="md-code-inline">app_counters</code>).</p>
+<p>A dict with <code class="md-code-inline">&quot;live&quot;</code>, <code class="md-code-inline">&quot;interval&quot;</code> (minutes), <code class="md-code-inline">&quot;apps&quot;</code> (one row per app), <code class="md-code-inline">&quot;triggers&quot;</code> (one row per callback) and <code class="md-code-inline">&quot;links&quot;</code> (one row per link, see <code class="md-code-inline">link_snapshot</code>). Rows count <code class="md-code-inline">run</code>, <code class="md-code-inline">ok</code>, <code class="md-code-inline">fail</code>, <code class="md-code-inline">soft</code>, <code class="md-code-inline">silent</code> and <code class="md-code-inline">spawn</code>; app rows also have <code class="md-code-inline">names</code> (see <code class="md-code-inline">app_names</code>), <code class="md-code-inline">today</code>, <code class="md-code-inline">retry</code> and <code class="md-code-inline">reconn</code> (see <code class="md-code-inline">app_counters</code>).</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_health.jl.html#L216-L254" target="_blank" rel="noopener">base/core/app_health.jl, lines 216-254</a><pre><code class="language-julia">function health_snapshot(engine::Engine; live::Bool = true)
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_health.jl.html#L237-L276" target="_blank" rel="noopener">base/core/app_health.jl, lines 237-276</a><pre><code class="language-julia">function health_snapshot(engine::Engine; live::Bool = true)
     now_ts = time()
     apps = Dict{String,Any}[]
     triggers = Dict{String,Any}[]
@@ -631,6 +670,7 @@ end</code></pre></div>
         lock(m.lock) do
             row = counts(m.counters)
             row["name"] = name
+            row["names"] = _app_names(entry, name)
             row["retry"] = counters.retry
             row["reconn"] = counters.reconn
             row["status"] = string(m.status)
@@ -649,7 +689,7 @@ end</code></pre></div>
         end
     end
     interval = Float64(_supervisor_setting(engine, "scheduler_interval", 60))
-    return Dict{String,Any}("live" =&gt; live, "interval" =&gt; interval / 60, "apps" =&gt; apps, "triggers" =&gt; triggers)
+    return Dict{String,Any}("live" =&gt; live, "interval" =&gt; interval / 60, "apps" =&gt; apps, "triggers" =&gt; triggers, "links" =&gt; link_snapshot())
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core.heartbeat!-Tuple{AbstractApp}">
@@ -706,6 +746,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../siteinfo.js"></script>
   <script src="../../../../versions.js"></script>
-  <script src="../../../assets/materialdocs.js?v=9b5b8b1f"></script>
+  <script src="../../../assets/materialdocs.js?v=bad75196"></script>
 </body>
 </html>

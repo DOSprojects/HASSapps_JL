@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>project/apps/a_modbus/solis.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../../../assets/materialdocs.css?v=ff567121">
+  <link rel="stylesheet" href="../../../../../assets/materialdocs.css?v=4d8979ba">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="project/apps/a_modbus/solis.jl — HASSapps_JL">
   <meta property="og:title" content="project/apps/a_modbus/solis.jl — HASSapps_JL">
@@ -49,6 +49,7 @@
         <a href="../../../../../1_functional_description/system-overview/">System overview</a>
         <a href="../../../../../1_functional_description/app-lifecycle/">App lifecycle</a>
         <a href="../../../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+        <a href="../../../../../1_functional_description/steps/">Steps</a>
       </div>
       <div class="md-nav-section md-nav-collapsed">
         <span class="md-nav-section-title">Development</span>
@@ -81,6 +82,7 @@
           <a href="../../../../../api_files/core/app_reload/">App reload</a>
           <a href="../../../../../api_files/core/app_stats/">App stats</a>
           <a href="../../../../../api_files/core/app_health/">App health</a>
+          <a href="../../../../../api_files/core/link_status/">Link status</a>
           <a href="../../../../../api_files/core/callback_watch/">Callback watch</a>
           <a href="../../../../../api_files/core/logging/">Logging</a>
           <a href="../../../../../api_files/core/project_store/">Project store</a>
@@ -90,21 +92,20 @@
           <a href="../../../../../api_files/core/time_util/">Time utilities</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
-          <span class="md-nav-section-title">Procs</span>
-          <a href="../../../../../api_files/modules/procs/proc_base/">Base</a>
-          <a href="../../../../../api_files/modules/procs/proc_buffer/">Buffer</a>
-          <a href="../../../../../api_files/modules/procs/proc_conversion/">Conversion</a>
-          <a href="../../../../../api_files/modules/procs/proc_regex/">Regex</a>
-          <a href="../../../../../api_files/modules/procs/proc_stat/">Stat</a>
-          <a href="../../../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+          <span class="md-nav-section-title">Steps</span>
+          <a href="../../../../../api_files/modules/steps/step_base/">Base</a>
+          <a href="../../../../../api_files/modules/steps/step_buffer/">Buffer</a>
+          <a href="../../../../../api_files/modules/steps/step_conversion/">Conversion</a>
+          <a href="../../../../../api_files/modules/steps/step_regex/">Regex</a>
+          <a href="../../../../../api_files/modules/steps/step_stat/">Stat</a>
+          <a href="../../../../../api_files/modules/steps/step_tolerance/">Tolerance</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Hass</span>
           <a href="../../../../../api_files/integrations/hass/hass/">Module</a>
           <a href="../../../../../api_files/integrations/hass/types/">Types</a>
           <a href="../../../../../api_files/integrations/hass/connection/">Connection</a>
-          <a href="../../../../../api_files/integrations/hass/api/">API</a>
-          <a href="../../../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+          <a href="../../../../../api_files/integrations/hass/step_hass/">StepHass</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HassSim</span>
@@ -117,10 +118,12 @@
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HttpCall</span>
           <a href="../../../../../api_files/integrations/http_call/http_call/">Module</a>
+          <a href="../../../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../../../api_files/integrations/modbus/modbus/">Module</a>
+          <a href="../../../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
         </div>
       </div>
       <div class="md-nav-section md-nav-collapsed">
@@ -171,6 +174,10 @@
             <a href="../../../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
             <a href="../../../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
           </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_system</span>
+            <a href="../../../../../api_files/project/apps/a_system/integration_monitor/">Integration Monitor</a>
+          </div>
         </div>
       </div>
       <a href="../../../../../todos/">TODOs</a>
@@ -180,7 +187,7 @@
       <div class="md-article-actions"><a class="md-icon-btn md-edit-link" href="https://github.com/DOSprojects/HASSapps_JL/blob/0000000000000000000000000000000000000000/docs/src_final/api_files/project/apps/a_modbus/solis.md" title="View source on GitHub" aria-label="View source on GitHub"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></a></div>
 <h1 id="project/apps/a_modbus/solis.jl" class="md-heading"><code class="md-code-inline">project/apps/a_modbus/solis.jl</code><a href="#project/apps/a_modbus/solis.jl" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
 <p>Solis hybrid-inverter Modbus app.</p>
-<p>Owns one lazy <code class="md-code-inline">Modbus.Connection</code>, polls inverter, PV, battery, grid, energy, and schedule register blocks, decodes telemetry into Home Assistant sensors and binary sensors, and handles configured control writes. Connection settings and the command entity are held in <code class="md-code-inline">AppConfig</code>; each poll publishes Modbus status counters.</p>
+<p>Owns one lazy <code class="md-code-inline">Modbus.Connection</code>, polls inverter, PV, battery, grid, energy, and schedule register blocks, decodes telemetry into Home Assistant sensors and binary sensors, and handles configured control writes. Connection settings and the command entity are held in <code class="md-code-inline">AppConfig</code>.</p>
 <h1 id="Poll-groups" class="md-heading">Poll groups<a href="#Poll-groups" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
 <ul class="md-list-tight">
 <li><p><code class="md-code-inline">on_solis_energy_status</code>: PV totals, inverter status, temperature, frequency, and faults.</p>
@@ -206,7 +213,7 @@
 </ul>
 </div>
 <div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L34-L36" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 34-36</a><pre><code class="language-julia">mutable struct AppSolis &lt;: AbstractApp
-	ctx::AppContext
+    ctx::AppContext
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core.app_config-Tuple{Type{AppSolis}}">
@@ -217,18 +224,34 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Static configuration of the app: log file and level, the command entity, and the settings: the <code class="md-code-inline">modbus</code> connection (host, port, device id, <code class="md-code-inline">timeout</code> in s, <code class="md-code-inline">retries</code> and <code class="md-code-inline">retry_delay</code> per request, <code class="md-code-inline">fail_after</code>, <code class="md-code-inline">retry</code>, <code class="md-code-inline">retry_max</code> and <code class="md-code-inline">retry_stable</code> for a link that is down) and the <code class="md-code-inline">polls</code> timers (<code class="md-code-inline">offset</code> and <code class="md-code-inline">interval</code> in s per register block).</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L43-L55" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 43-55</a><pre><code class="language-julia">app_config(::Type{AppSolis}) = AppConfig(
-	monitor_prefix = "solis",
-	log_file = "/applog/solis.log",
-	log_level = "INFO",
-	commands = (; command_entity = "input_text.solis_cmd"),
-	# timeout in s, extra attempts per request, pause between attempts in s; link down after fail_after failed rounds in a row,
-	# then wait retry s (doubles per round, at most retry_max) and start again at retry after retry_stable s of good service.
-	settings = (;
-		modbus = (; host = "192.168.0.198", port = 8899, device_id = 1, timeout = 2, retries = 2, retry_delay = 0.5, fail_after = 2, retry = 10, retry_max = 120, retry_stable = 60),
-		polls = (; energy_status = (; offset = 2, interval = 121), pv_ac = (; offset = 4, interval = 31), battery_energy = (; offset = 1, interval = 32),
-			grid = (; offset = 3, interval = 20), schedule = (; offset = 6, interval = 120)),
-	),
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L43-L71" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 43-71</a><pre><code class="language-julia">app_config(::Type{AppSolis}) = AppConfig(
+    monitor_prefix = "solis",
+    log_file = "/applog/solis.log",
+    log_level = "INFO",
+    commands = (; command_entity = "input_text.solis_cmd"),
+    # timeout in s, extra attempts per request, pause between attempts in s; link down after fail_after failed rounds in a row,
+    # then wait retry s (doubles per round, at most retry_max) and start again at retry after retry_stable s of good service.
+    settings = (;
+        modbus = (;
+            host = "192.168.0.198",
+            port = 8899,
+            device_id = 1,
+            timeout = 2,
+            retries = 2,
+            retry_delay = 0.5,
+            fail_after = 2,
+            retry = 10,
+            retry_max = 120,
+            retry_stable = 60,
+        ),
+        polls = (;
+            energy_status = (; offset = 2, interval = 121),
+            pv_ac = (; offset = 4, interval = 31),
+            battery_energy = (; offset = 1, interval = 32),
+            grid = (; offset = 3, interval = 20),
+            schedule = (; offset = 6, interval = 120),
+        ),
+    ),
 )</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core.app_counters-Tuple{AppSolis}">
@@ -239,9 +262,9 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Return the retry and reconnect counters of the connection for the health sensor.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L61-L64" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 61-64</a><pre><code class="language-julia">function app_counters(app::AppSolis)
-	conn = get(context(app).state, :modbus, nothing)
-	return conn === nothing ? (; retry = 0, reconn = 0) : Modbus.counters(conn)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L77-L80" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 77-80</a><pre><code class="language-julia">function app_counters(app::AppSolis)
+    conn = get(context(app).state, :modbus, nothing)
+    return conn === nothing ? (; retry = 0, reconn = 0) : Modbus.counters(conn)
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core.initialize!-Tuple{AppSolis}">
@@ -252,22 +275,28 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Create the Modbus connection and register the command handler and one timer per register block.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L67-L83" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 67-83</a><pre><code class="language-julia">function initialize!(app::AppSolis)
-	cfg = context(app).config.settings.modbus
-	isempty(cfg.host) &amp;&amp; error("Solis needs a host in AppConfig.settings.modbus")
-	context(app).state[:modbus] = Modbus.Connection(
-		cfg.host, cfg.port;
-		device_id = cfg.device_id, timeout = cfg.timeout,
-		retries = cfg.retries, retry_delay = cfg.retry_delay, fail_after = cfg.fail_after,
-		retry = cfg.retry, retry_max = cfg.retry_max, retry_stable = cfg.retry_stable,
-	)
-	polls = context(app).config.settings.polls
-	add_handle!(app, "command", TrigState(context(app).config.commands.command_entity), on_solis_command)
-	add_handle!(app, "energy_status", TrigEvery(polls.energy_status.offset, polls.energy_status.interval), on_solis_energy_status)
-	add_handle!(app, "pv_ac", TrigEvery(polls.pv_ac.offset, polls.pv_ac.interval), on_solis_pv_ac)
-	add_handle!(app, "battery_energy", TrigEvery(polls.battery_energy.offset, polls.battery_energy.interval), on_solis_battery_energy)
-	add_handle!(app, "grid", TrigEvery(polls.grid.offset, polls.grid.interval), on_solis_grid)
-	add_handle!(app, "schedule", TrigEvery(polls.schedule.offset, polls.schedule.interval), on_solis_schedule)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L83-L105" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 83-105</a><pre><code class="language-julia">function initialize!(app::AppSolis)
+    cfg = context(app).config.settings.modbus
+    isempty(cfg.host) &amp;&amp; error("Solis needs a host in AppConfig.settings.modbus")
+    context(app).state[:modbus] = Modbus.Connection(
+        cfg.host,
+        cfg.port;
+        device_id = cfg.device_id,
+        timeout = cfg.timeout,
+        retries = cfg.retries,
+        retry_delay = cfg.retry_delay,
+        fail_after = cfg.fail_after,
+        retry = cfg.retry,
+        retry_max = cfg.retry_max,
+        retry_stable = cfg.retry_stable,
+    )
+    polls = context(app).config.settings.polls
+    add_handle!(app, "command", TrigState(context(app).config.commands.command_entity), on_solis_command)
+    add_handle!(app, "energy_status", TrigEvery(polls.energy_status.offset, polls.energy_status.interval), on_solis_energy_status)
+    add_handle!(app, "pv_ac", TrigEvery(polls.pv_ac.offset, polls.pv_ac.interval), on_solis_pv_ac)
+    add_handle!(app, "battery_energy", TrigEvery(polls.battery_energy.offset, polls.battery_energy.interval), on_solis_battery_energy)
+    add_handle!(app, "grid", TrigEvery(polls.grid.offset, polls.grid.interval), on_solis_grid)
+    add_handle!(app, "schedule", TrigEvery(polls.schedule.offset, polls.schedule.interval), on_solis_schedule)
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core.terminate!-Tuple{AppSolis}">
@@ -278,28 +307,9 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Close the Modbus connection.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L86-L89" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 86-89</a><pre><code class="language-julia">function terminate!(app::AppSolis)
-	conn = get(context(app).state, :modbus, nothing)
-	conn === nothing || Modbus.close!(conn)
-end</code></pre></div>
-</div>
-<div class="md-docstring" id="_solis_publish_status-Tuple{Any, Any}">
-<div class="md-docstring-header">
-<h4 class="md-docstring-binding md-kind-function"><code>_solis_publish_status</code><span class="md-kind">function</span><span class="md-docstring-sig">_solis_publish_status(app, conn)</span></h4>
-<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
-</div>
-<div class="md-docstring-content">
-<p>Publish the status, retry and reconnect counters of the connection and send the queued writes.</p>
-</div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L92-L101" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 92-101</a><pre><code class="language-julia">function _solis_publish_status(app, conn)
-	status = Modbus.status(conn)
-	for (suffix, value) in (("status", status.status), ("retries", status.n_retries), ("reconnect", status.n_reconnect))
-		state = ProcBase.ProcState(value; trig = "modbus_$suffix")
-		ProcBase.section(state; log = true) do
-			Hass.ProcHass.set_sensor("sensor.$(context(app).config.monitor_prefix)_modbus_$suffix")(state)
-		end
-	end
-	Modbus.process_writes!(conn)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L108-L111" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 108-111</a><pre><code class="language-julia">function terminate!(app::AppSolis)
+    conn = get(context(app).state, :modbus, nothing)
+    conn === nothing || Modbus.close!(conn)
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="on_solis_battery_energy-Tuple{Any, Any}">
@@ -310,82 +320,109 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Poll the battery, home, backup, grid power and energy totals (registers 33133 to 33180).</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L267-L343" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 267-343</a><pre><code class="language-julia">function on_solis_battery_energy(app, _)
-	conn = solis_conn(app)
-	state = ProcBase.ProcState(nothing; trig = "battery_energy")
-	direction = Ref(1)
-	ProcBase.section(state; log = true) do
-		state.buffer = Modbus.poll_buffer(conn, 4, 33133, 33180)
-		state.bufferpos = 1
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 1
-		ProcBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
-		Hass.ProcHass.set_sensor("sensor.solis_battery_voltage")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 3
-		ProcBuffer.read_sint16_scale(; state, scale = 0.1, digits = 1)
-		Hass.ProcHass.set_sensor("sensor.solis_battery_current")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 5
-		ProcBuffer.read_uint16(; state)
-		direction[] = state.data
-		Hass.ProcHass.set_sensor("sensor.solis_battery_direction")(state)
-	end
-	for (offset, scale, entity) in ((6, 0.1, "sensor.solis_inverter_llcbus_voltage"), (8, 0.1, "sensor.solis_backup_voltage"), (10, 0.1, "sensor.solis_backup_current"))
-		ProcBase.section(state; log = true) do
-			state.bufferpos = offset + 1
-			ProcBuffer.read_uint16_scale(; state, scale, digits = 1)
-			Hass.ProcHass.set_sensor(entity)(state)
-		end
-	end
-	for (offset, entity) in ((12, "sensor.solis_battery_cap"), (14, "sensor.solis_battery_health"), (16, "sensor.solis_battery_fault1"), (18, "sensor.solis_battery_fault2"))
-		ProcBase.section(state; log = true) do
-			state.bufferpos = offset + 1
-			ProcBuffer.read_uint16(; state)
-			Hass.ProcHass.set_sensor(entity)(state)
-		end
-	end
-	for (offset, entity) in ((20, "sensor.solis_home_power"), (22, "sensor.solis_backup_power"))
-		ProcBase.section(state; log = true) do
-			state.bufferpos = offset + 1
-			ProcBuffer.read_uint16_scale(; state, scale = 0.001, digits = 3)
-			Hass.ProcHass.set_sensor(entity)(state)
-		end
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 25
-		ProcBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
-		state.data *= direction[]
-		Hass.ProcHass.set_sensor("sensor.solis_battery_power")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 29
-		ProcBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
-		Hass.ProcHass.set_sensor("sensor.solis_inverter_grid_power")(state)
-	end
-	for (offset, entity) in ((48, "sensor.solis_battery_energy_charge_t"), (56, "sensor.solis_battery_energy_discharge_t"), (64, "sensor.solis_grid_energy_cons_t"), (72, "sensor.solis_grid_energy_prod_t"), (80, "sensor.solis_home_energy_t"))
-		ProcBase.section(state; log = true) do
-			state.bufferpos = offset + 1
-			ProcBuffer.read_uint32(; state)
-			Hass.ProcHass.set_sensor(entity)(state)
-		end
-	end
-	for (offset, entity) in ((52, "sensor.solis_battery_energy_charge_d"), (54, "sensor.solis_battery_energy_charge_d_1"), (60, "sensor.solis_battery_energy_discharge_d"), (62, "sensor.solis_battery_energy_discharge_d_1"), (68, "sensor.solis_grid_energy_cons_d"), (70, "sensor.solis_grid_energy_cons_d_1"), (76, "sensor.solis_grid_energy_prod_d"), (78, "sensor.solis_grid_energy_prod_d_1"), (84, "sensor.solis_home_energy_d"), (86, "sensor.solis_home_cons_d_1"))
-		ProcBase.section(state; log = true) do
-			state.bufferpos = offset + 1
-				ProcBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
-			Hass.ProcHass.set_sensor(entity)(state)
-		end
-	end
-	timestamp_state = ProcBase.ProcState(localtime_iso(app); trig = "timestamp")
-	ProcBase.section(timestamp_state; log = true) do
-		Hass.ProcHass.set_timestamp("sensor.$(context(app).config.monitor_prefix)")(timestamp_state)
-	end
-	_solis_publish_status(app, conn)
-	return nothing
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L278-L381" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 278-381</a><pre><code class="language-julia">function on_solis_battery_energy(app, _)
+    conn = solis_conn(app)
+    state = StepBase.PipelineState(nothing; trig = "battery_energy")
+    direction = Ref(1)
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.read_buffer(; conn, fc = 4, first = 33133, last = 33180, state)
+        state.bufferpos = 1
+    end
+            state.stop == StepBase.OK || return (Modbus.process_writes!(conn); nothing)
+    StepBase.section(state; log = true) do
+        state.bufferpos = 1
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_battery_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 3
+        StepBuffer.read_sint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_battery_current", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 5
+        StepBuffer.read_uint16(; state)
+        direction[] = state.data
+        Hass.StepHass.set_sensor(; id = "sensor.solis_battery_direction", state)
+    end
+    for (offset, scale, entity) in (
+        (6, 0.1, "sensor.solis_inverter_llcbus_voltage"),
+        (8, 0.1, "sensor.solis_backup_voltage"),
+        (10, 0.1, "sensor.solis_backup_current"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16_scale(; state, scale, digits = 1)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    for (offset, entity) in (
+        (12, "sensor.solis_battery_cap"),
+        (14, "sensor.solis_battery_health"),
+        (16, "sensor.solis_battery_fault1"),
+        (18, "sensor.solis_battery_fault2"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16(; state)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    for (offset, entity) in ((20, "sensor.solis_home_power"), (22, "sensor.solis_backup_power"))
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16_scale(; state, scale = 0.001, digits = 3)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 25
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        state.data *= direction[]
+        Hass.StepHass.set_sensor(; id = "sensor.solis_battery_power", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 29
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_grid_power", state)
+    end
+    for (offset, entity) in (
+        (48, "sensor.solis_battery_energy_charge_t"),
+        (56, "sensor.solis_battery_energy_discharge_t"),
+        (64, "sensor.solis_grid_energy_cons_t"),
+        (72, "sensor.solis_grid_energy_prod_t"),
+        (80, "sensor.solis_home_energy_t"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint32(; state)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    for (offset, entity) in (
+        (52, "sensor.solis_battery_energy_charge_d"),
+        (54, "sensor.solis_battery_energy_charge_d_1"),
+        (60, "sensor.solis_battery_energy_discharge_d"),
+        (62, "sensor.solis_battery_energy_discharge_d_1"),
+        (68, "sensor.solis_grid_energy_cons_d"),
+        (70, "sensor.solis_grid_energy_cons_d_1"),
+        (76, "sensor.solis_grid_energy_prod_d"),
+        (78, "sensor.solis_grid_energy_prod_d_1"),
+        (84, "sensor.solis_home_energy_d"),
+        (86, "sensor.solis_home_cons_d_1"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    timestamp_state = StepBase.PipelineState(localtime_iso(app); trig = "timestamp")
+    StepBase.section(timestamp_state; log = true) do
+        Hass.StepHass.set_timestamp(; prefix = "sensor.$(context(app).config.monitor_prefix)", state = timestamp_state)
+    end
+    Modbus.process_writes!(conn)
+    return nothing
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="on_solis_command-Tuple{Any, Any}">
@@ -403,19 +440,32 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L428-L441" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 428-441</a><pre><code class="language-julia">function on_solis_command(app, data)
-	command = get(data, "new", nothing)
-	command isa AbstractString &amp;&amp; occursin(':', command) || return nothing
-	name, value = split(command, ':'; limit = 2)
-	addresses = Dict("set_c_cur" =&gt; 43141, "set_c_hstrt" =&gt; 43143, "set_c_mstrt" =&gt; 43144, "set_c_hend" =&gt; 43145,
-		"set_c_mend" =&gt; 43146, "set_d_cur" =&gt; 43142, "set_d_hstrt" =&gt; 43147, "set_d_mstrt" =&gt; 43148,
-		"set_d_hend" =&gt; 43149, "set_d_mend" =&gt; 43150, "set_mode" =&gt; 43110)
-	haskey(addresses, name) || return nothing
-	parsed = tryparse(Int, strip(value))
-	parsed === nothing &amp;&amp; (@error("Solis command $command: value is no number"); return nothing)
-	@info("Solis $name: write $value")
-	Modbus.write_registers(solis_conn(app), addresses[name], parsed; force = true)
-	return nothing
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L483-L509" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 483-509</a><pre><code class="language-julia">function on_solis_command(app, data)
+    command = get(data, "new", nothing)
+    command isa AbstractString &amp;&amp; occursin(':', command) || return nothing
+    name, value = split(command, ':'; limit = 2)
+    addresses = Dict(
+        "set_c_cur" =&gt; 43141,
+        "set_c_hstrt" =&gt; 43143,
+        "set_c_mstrt" =&gt; 43144,
+        "set_c_hend" =&gt; 43145,
+        "set_c_mend" =&gt; 43146,
+        "set_d_cur" =&gt; 43142,
+        "set_d_hstrt" =&gt; 43147,
+        "set_d_mstrt" =&gt; 43148,
+        "set_d_hend" =&gt; 43149,
+        "set_d_mend" =&gt; 43150,
+        "set_mode" =&gt; 43110,
+    )
+    haskey(addresses, name) || return nothing
+    parsed = tryparse(Int, strip(value))
+    parsed === nothing &amp;&amp; (@error("Solis command $command: value is no number"); return nothing)
+    @info("Solis $name: write $value")
+    state = StepBase.PipelineState(parsed; trig = "solis_command")
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.write_data(; conn = solis_conn(app), fc = 6, addr = addresses[name], state)
+    end
+    return nothing
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="on_solis_energy_status-Tuple{Any, Any}">
@@ -426,100 +476,100 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Poll the PV totals, inverter status, temperature, frequency and faults (registers 33029 to 33121).</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L108-L202" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 108-202</a><pre><code class="language-julia">function on_solis_energy_status(app, _)
-	conn = solis_conn(app)
-	state = ProcBase.ProcState(nothing; trig = "energy_status")
-	ProcBase.section(state; log = true) do
-		state.buffer = Modbus.poll_buffer(conn, 4, 33029, 33121)
-		state.bufferpos = 1
-	end
-	state.stop == ProcBase.OK || return (_solis_publish_status(app, conn); nothing)
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 1
-		ProcBuffer.read_uint32(; state)
-		Hass.ProcHass.set_sensor("sensor.solis_pv_energy_t")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 5
-		ProcBuffer.read_uint32(; state)
-		Hass.ProcHass.set_sensor("sensor.solis_pv_energy_m")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 9
-		ProcBuffer.read_uint32(; state)
-		Hass.ProcHass.set_sensor("sensor.solis_pv_energy_m_1")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 13
-		ProcBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
-		Hass.ProcHass.set_sensor("sensor.solis_pv_energy_d")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 15
-		ProcBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
-		Hass.ProcHass.set_sensor("sensor.solis_pv_energy_d_1")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 17
-		ProcBuffer.read_uint32(; state)
-		Hass.ProcHass.set_sensor("sensor.solis_pv_energy_y")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 21
-		ProcBuffer.read_uint32(; state)
-		Hass.ProcHass.set_sensor("sensor.solis_pv_energy_y_1")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 85
-		ProcBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
-		Hass.ProcHass.set_sensor("sensor.solis_inverter_dcbus_voltage")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 129
-		ProcBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
-		Hass.ProcHass.set_sensor("sensor.solis_inverter_temp")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 131
-		ProcBuffer.read_uint16_scale(; state, scale = 0.01, digits = 2)
-		Hass.ProcHass.set_sensor("sensor.solis_grid_freq")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 175
-		ProcBuffer.read_uint16(; state)
-		Hass.ProcHass.set_sensor("sensor.solis_inverter_fault1")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 177
-		ProcBuffer.read_uint16(; state)
-		Hass.ProcHass.set_sensor("sensor.solis_inverter_fault2")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 179
-		ProcBuffer.read_uint16(; state)
-		Hass.ProcHass.set_sensor("sensor.solis_inverter_fault3")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 181
-		ProcBuffer.read_uint16(; state)
-		Hass.ProcHass.set_sensor("sensor.solis_inverter_fault4")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 183
-		ProcBuffer.read_uint16(; state)
-		Hass.ProcHass.set_sensor("sensor.solis_inverter_fault5")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 185
-		ProcBuffer.read_uint16(; state)
-		Hass.ProcHass.set_sensor("sensor.solis_inverter_status")(state)
-	end
-	timestamp_state = ProcBase.ProcState(localtime_iso(app); trig = "timestamp")
-	ProcBase.section(timestamp_state; log = true) do
-		Hass.ProcHass.set_timestamp("sensor.$(context(app).config.monitor_prefix)")(timestamp_state)
-	end
-	_solis_publish_status(app, conn)
-	return nothing
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L118-L212" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 118-212</a><pre><code class="language-julia">function on_solis_energy_status(app, _)
+    conn = solis_conn(app)
+    state = StepBase.PipelineState(nothing; trig = "energy_status")
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.read_buffer(; conn, fc = 4, first = 33029, last = 33121, state)
+        state.bufferpos = 1
+    end
+            state.stop == StepBase.OK || return (Modbus.process_writes!(conn); nothing)
+    StepBase.section(state; log = true) do
+        state.bufferpos = 1
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_t", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 5
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_m", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 9
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_m_1", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 13
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_d", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 15
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_d_1", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 17
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_y", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 21
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_y_1", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 85
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_dcbus_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 129
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_temp", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 131
+        StepBuffer.read_uint16_scale(; state, scale = 0.01, digits = 2)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_freq", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 175
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_fault1", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 177
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_fault2", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 179
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_fault3", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 181
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_fault4", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 183
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_fault5", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 185
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_status", state)
+    end
+    timestamp_state = StepBase.PipelineState(localtime_iso(app); trig = "timestamp")
+    StepBase.section(timestamp_state; log = true) do
+        Hass.StepHass.set_timestamp(; prefix = "sensor.$(context(app).config.monitor_prefix)", state = timestamp_state)
+    end
+    Modbus.process_writes!(conn)
+    return nothing
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="on_solis_grid-Tuple{Any, Any}">
@@ -530,40 +580,41 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Poll the grid voltage, current and power (registers 33251 to 33274).</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L346-L380" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 346-380</a><pre><code class="language-julia">function on_solis_grid(app, _)
-	conn = solis_conn(app)
-	state = ProcBase.ProcState(nothing; trig = "grid")
-	ProcBase.section(state; log = true) do
-		state.buffer = Modbus.poll_buffer(conn, 4, 33251, 33274)
-		state.bufferpos = 1
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 1
-		ProcBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
-		Hass.ProcHass.set_sensor("sensor.solis_grid_voltage")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 3
-		ProcBuffer.read_uint16_scale(; state, scale = 0.01, digits = 2)
-		Hass.ProcHass.set_sensor("sensor.solis_grid_current")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 13
-		ProcBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
-		Hass.ProcHass.set_sensor("sensor.solis_grid_power_act")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 25
-		ProcBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
-		Hass.ProcHass.set_sensor("sensor.solis_grid_power_react")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 41
-		ProcBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
-		Hass.ProcHass.set_sensor("sensor.solis_grid_power_appar")(state)
-	end
-	_solis_publish_status(app, conn)
-	return nothing
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L384-L419" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 384-419</a><pre><code class="language-julia">function on_solis_grid(app, _)
+    conn = solis_conn(app)
+    state = StepBase.PipelineState(nothing; trig = "grid")
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.read_buffer(; conn, fc = 4, first = 33251, last = 33274, state)
+        state.bufferpos = 1
+    end
+            state.stop == StepBase.OK || return (Modbus.process_writes!(conn); nothing)
+    StepBase.section(state; log = true) do
+        state.bufferpos = 1
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 3
+        StepBuffer.read_uint16_scale(; state, scale = 0.01, digits = 2)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_current", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 13
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_power_act", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 25
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_power_react", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 41
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_power_appar", state)
+    end
+            Modbus.process_writes!(conn)
+    return nothing
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="on_solis_pv_ac-Tuple{Any, Any}">
@@ -574,65 +625,66 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Poll the PV strings and the inverter AC values (registers 33049 to 33084).</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L205-L264" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 205-264</a><pre><code class="language-julia">function on_solis_pv_ac(app, _)
-	conn = solis_conn(app)
-	state = ProcBase.ProcState(nothing; trig = "pv_ac")
-	ProcBase.section(state; log = true) do
-		state.buffer = Modbus.poll_buffer(conn, 4, 33049, 33084)
-		state.bufferpos = 1
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 1
-		ProcBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
-		Hass.ProcHass.set_sensor("sensor.solis_pv_dc1_voltage")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 3
-		ProcBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
-		Hass.ProcHass.set_sensor("sensor.solis_pv_dc1_current")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 5
-		ProcBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
-		Hass.ProcHass.set_sensor("sensor.solis_pv_dc2_voltage")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 7
-		ProcBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
-		Hass.ProcHass.set_sensor("sensor.solis_pv_dc2_current")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 17
-		ProcBuffer.read_uint32(; state)
-		Hass.ProcHass.set_sensor("sensor.solis_pv_dc_power")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 49
-		ProcBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
-		Hass.ProcHass.set_sensor("sensor.solis_inverter_voltage")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 53
-		ProcBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
-		Hass.ProcHass.set_sensor("sensor.solis_inverter_current")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 57
-		ProcBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
-		Hass.ProcHass.set_sensor("sensor.solis_inverter_power_act")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 61
-		ProcBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
-		Hass.ProcHass.set_sensor("sensor.solis_inverter_power_react")(state)
-	end
-	ProcBase.section(state; log = true) do
-		state.bufferpos = 65
-		ProcBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
-		Hass.ProcHass.set_sensor("sensor.solis_inverter_power_appar")(state)
-	end
-	_solis_publish_status(app, conn)
-	return nothing
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L215-L275" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 215-275</a><pre><code class="language-julia">function on_solis_pv_ac(app, _)
+    conn = solis_conn(app)
+    state = StepBase.PipelineState(nothing; trig = "pv_ac")
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.read_buffer(; conn, fc = 4, first = 33049, last = 33084, state)
+        state.bufferpos = 1
+    end
+            state.stop == StepBase.OK || return (Modbus.process_writes!(conn); nothing)
+    StepBase.section(state; log = true) do
+        state.bufferpos = 1
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_dc1_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 3
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_dc1_current", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 5
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_dc2_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 7
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_dc2_current", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 17
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_dc_power", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 49
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 53
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_current", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 57
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_power_act", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 61
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_power_react", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 65
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_power_appar", state)
+    end
+            Modbus.process_writes!(conn)
+    return nothing
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="on_solis_schedule-Tuple{Any, Any}">
@@ -643,41 +695,57 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Poll the charge schedule: mode bits, charge and discharge currents and times (registers 43110 to 43150).</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L383-L418" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 383-418</a><pre><code class="language-julia">function on_solis_schedule(app, _)
-	conn = solis_conn(app)
-	state = ProcBase.ProcState(nothing; trig = "schedule")
-	ProcBase.section(state; log = true) do
-		state.buffer = Modbus.poll_buffer(conn, 3, 43110, 43150)
-		state.bufferpos = 1
-	end
-	for (bit, entity) in ((5, "binary_sensor.solis_s_gridcharge"), (3, "binary_sensor.solis_s_battwakeup"), (2, "binary_sensor.solis_s_offgrid"), (1, "binary_sensor.solis_s_tcharge"), (0, "binary_sensor.solis_s_spontaneous"))
-		ProcBase.section(state; log = true) do
-			state.bufferpos = 1
-			ProcBuffer.read_uint16(; state)
-			state.data = (state.data &amp; (1 &lt;&lt; bit)) != 0
-			Hass.ProcHass.set_binary_sensor(entity)(state)
-		end
-	end
-	for (offset, scale, digits, entity) in ((62, 0.1, 1, "sensor.solis_tcharge_current"), (64, 0.1, 1, "sensor.solis_tdischarge_current"))
-		ProcBase.section(state; log = true) do
-			state.bufferpos = offset + 1
-			ProcBuffer.read_uint16_scale(; state, scale, digits)
-			Hass.ProcHass.set_sensor(entity)(state)
-		end
-	end
-	for (offset, entity) in ((66, "sensor.solis_tcharge_hstart"), (68, "sensor.solis_tcharge_mstart"), (70, "sensor.solis_tcharge_hend"), (72, "sensor.solis_tcharge_mend"), (74, "sensor.solis_tdischarge_hstart"), (76, "sensor.solis_tdischarge_mstart"), (78, "sensor.solis_tdischarge_hend"), (80, "sensor.solis_tdischarge_mend"))
-		ProcBase.section(state; log = true) do
-			state.bufferpos = offset + 1
-				ProcBuffer.read_uint16(; state)
-			Hass.ProcHass.set_sensor(entity)(state)
-		end
-	end
-	timestamp_state = ProcBase.ProcState(localtime_iso(app); trig = "timestamp")
-	ProcBase.section(timestamp_state; log = true) do
-		Hass.ProcHass.set_timestamp("sensor.$(context(app).config.monitor_prefix)")(timestamp_state)
-	end
-	_solis_publish_status(app, conn)
-	return nothing
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L422-L473" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 422-473</a><pre><code class="language-julia">function on_solis_schedule(app, _)
+    conn = solis_conn(app)
+    state = StepBase.PipelineState(nothing; trig = "schedule")
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.read_buffer(; conn, fc = 3, first = 43110, last = 43150, state)
+        state.bufferpos = 1
+    end
+            state.stop == StepBase.OK || return (Modbus.process_writes!(conn); nothing)
+    for (bit, entity) in (
+        (5, "binary_sensor.solis_s_gridcharge"),
+        (3, "binary_sensor.solis_s_battwakeup"),
+        (2, "binary_sensor.solis_s_offgrid"),
+        (1, "binary_sensor.solis_s_tcharge"),
+        (0, "binary_sensor.solis_s_spontaneous"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = 1
+            StepBuffer.read_uint16(; state)
+            state.data = (state.data &amp; (1 &lt;&lt; bit)) != 0
+            Hass.StepHass.set_binary_sensor(; id = entity, state)
+        end
+    end
+    for (offset, scale, digits, entity) in ((62, 0.1, 1, "sensor.solis_tcharge_current"), (64, 0.1, 1, "sensor.solis_tdischarge_current"))
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16_scale(; state, scale, digits)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    for (offset, entity) in (
+        (66, "sensor.solis_tcharge_hstart"),
+        (68, "sensor.solis_tcharge_mstart"),
+        (70, "sensor.solis_tcharge_hend"),
+        (72, "sensor.solis_tcharge_mend"),
+        (74, "sensor.solis_tdischarge_hstart"),
+        (76, "sensor.solis_tdischarge_mstart"),
+        (78, "sensor.solis_tdischarge_hend"),
+        (80, "sensor.solis_tdischarge_mend"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16(; state)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    timestamp_state = StepBase.PipelineState(localtime_iso(app); trig = "timestamp")
+    StepBase.section(timestamp_state; log = true) do
+        Hass.StepHass.set_timestamp(; prefix = "sensor.$(context(app).config.monitor_prefix)", state = timestamp_state)
+    end
+    Modbus.process_writes!(conn)
+    return nothing
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="solis_conn-Tuple{Any}">
@@ -688,7 +756,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Return the Modbus connection of the app.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L58-L58" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 58-58</a><pre><code class="language-julia">solis_conn(app) = context(app).state[:modbus]::Modbus.Connection</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L74-L74" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 74-74</a><pre><code class="language-julia">solis_conn(app) = context(app).state[:modbus]::Modbus.Connection</code></pre></div>
 </div>
       </article>
       <footer class="md-footer">
@@ -707,6 +775,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../../../siteinfo.js"></script>
   <script src="../../../../../../versions.js"></script>
-  <script src="../../../../../assets/materialdocs.js?v=ff567121"></script>
+  <script src="../../../../../assets/materialdocs.js?v=4d8979ba"></script>
 </body>
 </html>

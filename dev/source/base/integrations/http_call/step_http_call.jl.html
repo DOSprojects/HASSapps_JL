@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>base/integrations/http_call/step_http_call.jl</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+body { margin: 0; background: #000; color: #e6edf3; font: 13px/20px Consolas, "Courier New", monospace; }
+h1 { margin: 0; padding: 8px 16px; font: 14px/20px Consolas, monospace; background: #161b22; position: sticky; top: 0; z-index: 2; }
+.wrap { position: relative; display: flex; padding: 8px 0; }
+.gutter { padding: 0 12px; text-align: right; color: #6e7681; user-select: none; }
+.gutter a { display: block; color: inherit; text-decoration: none; }
+pre { margin: 0; flex: 1; overflow-x: auto; }
+pre code.hljs { padding: 0; background: transparent; font: inherit; line-height: 20px; }
+#mark { position: absolute; left: 0; right: 0; background: rgba(88, 166, 255, 0.18); pointer-events: none; display: none; }
+</style></head><body>
+<h1>base/integrations/http_call/step_http_call.jl</h1>
+<div class="wrap"><div id="mark"></div>
+<div class="gutter"><a id="L1" href="#L1">1</a>
+<a id="L2" href="#L2">2</a>
+<a id="L3" href="#L3">3</a>
+<a id="L4" href="#L4">4</a>
+<a id="L5" href="#L5">5</a>
+<a id="L6" href="#L6">6</a>
+<a id="L7" href="#L7">7</a>
+<a id="L8" href="#L8">8</a>
+<a id="L9" href="#L9">9</a>
+<a id="L10" href="#L10">10</a>
+<a id="L11" href="#L11">11</a>
+<a id="L12" href="#L12">12</a>
+<a id="L13" href="#L13">13</a>
+<a id="L14" href="#L14">14</a>
+<a id="L15" href="#L15">15</a>
+<a id="L16" href="#L16">16</a>
+<a id="L17" href="#L17">17</a>
+<a id="L18" href="#L18">18</a>
+<a id="L19" href="#L19">19</a>
+<a id="L20" href="#L20">20</a>
+<a id="L21" href="#L21">21</a>
+<a id="L22" href="#L22">22</a>
+<a id="L23" href="#L23">23</a>
+<a id="L24" href="#L24">24</a>
+<a id="L25" href="#L25">25</a>
+<a id="L26" href="#L26">26</a>
+<a id="L27" href="#L27">27</a>
+<a id="L28" href="#L28">28</a>
+<a id="L29" href="#L29">29</a>
+<a id="L30" href="#L30">30</a>
+<a id="L31" href="#L31">31</a>
+<a id="L32" href="#L32">32</a>
+<a id="L33" href="#L33">33</a>
+<a id="L34" href="#L34">34</a>
+<a id="L35" href="#L35">35</a>
+<a id="L36" href="#L36">36</a>
+<a id="L37" href="#L37">37</a>
+<a id="L38" href="#L38">38</a>
+<a id="L39" href="#L39">39</a>
+<a id="L40" href="#L40">40</a>
+<a id="L41" href="#L41">41</a>
+<a id="L42" href="#L42">42</a>
+<a id="L43" href="#L43">43</a>
+<a id="L44" href="#L44">44</a>
+<a id="L45" href="#L45">45</a>
+<a id="L46" href="#L46">46</a>
+<a id="L47" href="#L47">47</a>
+<a id="L48" href="#L48">48</a>
+<a id="L49" href="#L49">49</a>
+<a id="L50" href="#L50">50</a>
+<a id="L51" href="#L51">51</a>
+<a id="L52" href="#L52">52</a>
+<a id="L53" href="#L53">53</a>
+<a id="L54" href="#L54">54</a>
+<a id="L55" href="#L55">55</a>
+<a id="L56" href="#L56">56</a>
+<a id="L57" href="#L57">57</a>
+<a id="L58" href="#L58">58</a>
+<a id="L59" href="#L59">59</a>
+<a id="L60" href="#L60">60</a>
+<a id="L61" href="#L61">61</a>
+<a id="L62" href="#L62">62</a>
+<a id="L63" href="#L63">63</a>
+<a id="L64" href="#L64">64</a>
+<a id="L65" href="#L65">65</a>
+<a id="L66" href="#L66">66</a>
+<a id="L67" href="#L67">67</a>
+<a id="L68" href="#L68">68</a>
+<a id="L69" href="#L69">69</a>
+<a id="L70" href="#L70">70</a>
+<a id="L71" href="#L71">71</a>
+<a id="L72" href="#L72">72</a>
+<a id="L73" href="#L73">73</a>
+<a id="L74" href="#L74">74</a>
+<a id="L75" href="#L75">75</a>
+<a id="L76" href="#L76">76</a>
+<a id="L77" href="#L77">77</a>
+<a id="L78" href="#L78">78</a></div>
+<pre><code class="language-julia">"""
+HTTP call pipeline steps.
+
+Steps for pipelines that call a web service. A step takes keyword arguments only, like the steps of the `Step*` modules:
+`step(; url, ..., state, stoptype = ERROR)`. A failed request or a rejected payload ends the run with `stoptype`; use `StepBase.section` to isolate that.
+A request that needed more than one attempt logs a warning, unless `stoptype` is `SILENT`.
+
+Steps:
+- `fetch_http`: fetch a URL and put the decoded response in `data` and `buffer` of the run.
+"""
+
+# =============================================================================
+# MODULE StepHttpCall
+# =============================================================================
+
+module StepHttpCall
+
+# =============================================================================
+# IMPORTS
+# =============================================================================
+
+import ..StepBase
+import ..request
+
+# =============================================================================
+# EXPORTS
+# =============================================================================
+
+export fetch_http
+
+# =============================================================================
+# STEPS
+# =============================================================================
+
+"""
+Fetch `url` and put the decoded response in `data` and `buffer` of the run, reset the read position and keep
+whether it was JSON in `state.state[:is_json]`. A failed request stops the run with `stoptype` and the reason and the number of attempts as message.
+
+# Keywords
+- `url::AbstractString`: URL to call.
+- `state::StepBase.PipelineState`: the run state, `data`, `buffer` and `bufferpos` are set.
+- `stoptype::StepBase.StopType=ERROR`: stop type when the request fails or the payload is not accepted; `SILENT` also silences the retry warning.
+- `method::AbstractString="GET"`, `query`, `headers`, `json`, `timeout::Real=10`, `retries`, `retry_delay`, `fail_after`, `retry`, `retry_max`: see [`request`](@ref).
+- `accept::Union{Function,Nothing}=nothing`: `payload -&gt; Bool`; a payload that is not accepted stops the run with `stoptype`.
+"""
+function fetch_http(;
+    url::AbstractString,
+    state::StepBase.PipelineState,
+    stoptype::StepBase.StopType = StepBase.ERROR,
+    method::AbstractString = "GET",
+    query = nothing,
+    headers = Pair{String,String}[],
+    json = nothing,
+    timeout::Real = 10,
+    retries::Integer = 0,
+    retry_delay::Real = 1,
+    fail_after::Integer = 3,
+    retry::Real = 5,
+    retry_max::Real = 120,
+    accept::Union{Function,Nothing} = nothing,
+)
+    attempts = Ref(0)
+    result = try
+        request(method, url; query, headers, json, timeout, retries, retry_delay, fail_after, retry, retry_max, attempts)
+    catch e
+        tries = attempts[] &gt; 1 ? " after $(attempts[]) attempts" : ""
+        throw(StepBase.PipelineStop("HTTP request failed$tries: " * first(sprint(showerror, e), 300), stoptype))
+    end
+    stoptype == StepBase.SILENT || attempts[] &lt;= 1 || @warn "HTTP $method $url succeeded at attempt $(attempts[])"
+    accept === nothing || Base.invokelatest(accept, result.data) || throw(StepBase.PipelineStop("HTTP payload rejected", stoptype))
+    state.data = result.data
+    state.buffer = result.data
+    state.bufferpos = 1
+    state.state[:is_json] = result.is_json
+    return nothing
+end
+
+end # module StepHttpCall</code></pre></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+<script>
+hljs.highlightAll();
+const m = location.hash.match(/^#L(\d+)(?:-L(\d+))?$/);
+if (m) {
+  const from = +m[1], to = +(m[2] || m[1]), mark = document.getElementById("mark");
+  mark.style.top = (8 + (from - 1) * 20) + "px";
+  mark.style.height = ((to - from + 1) * 20) + "px";
+  mark.style.display = "block";
+  window.scrollTo(0, Math.max(0, 8 + (from - 1) * 20 - 120));
+}
+</script></body></html>

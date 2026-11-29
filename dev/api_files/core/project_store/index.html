@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>base/core/project_store.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../assets/materialdocs.css?v=9ea5e60f">
+  <link rel="stylesheet" href="../../../assets/materialdocs.css?v=b0ca4cf0">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="base/core/project_store.jl — HASSapps_JL">
   <meta property="og:title" content="base/core/project_store.jl — HASSapps_JL">
@@ -49,6 +49,7 @@
         <a href="../../../1_functional_description/system-overview/">System overview</a>
         <a href="../../../1_functional_description/app-lifecycle/">App lifecycle</a>
         <a href="../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+        <a href="../../../1_functional_description/steps/">Steps</a>
       </div>
       <div class="md-nav-section md-nav-collapsed">
         <span class="md-nav-section-title">Development</span>
@@ -81,6 +82,7 @@
           <a href="../../../api_files/core/app_reload/">App reload</a>
           <a href="../../../api_files/core/app_stats/">App stats</a>
           <a href="../../../api_files/core/app_health/">App health</a>
+          <a href="../../../api_files/core/link_status/">Link status</a>
           <a href="../../../api_files/core/callback_watch/">Callback watch</a>
           <a href="../../../api_files/core/logging/">Logging</a>
           <a href="../../../api_files/core/project_store/" class="md-nav-active">Project store</a>
@@ -90,21 +92,20 @@
           <a href="../../../api_files/core/time_util/">Time utilities</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
-          <span class="md-nav-section-title">Procs</span>
-          <a href="../../../api_files/modules/procs/proc_base/">Base</a>
-          <a href="../../../api_files/modules/procs/proc_buffer/">Buffer</a>
-          <a href="../../../api_files/modules/procs/proc_conversion/">Conversion</a>
-          <a href="../../../api_files/modules/procs/proc_regex/">Regex</a>
-          <a href="../../../api_files/modules/procs/proc_stat/">Stat</a>
-          <a href="../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+          <span class="md-nav-section-title">Steps</span>
+          <a href="../../../api_files/modules/steps/step_base/">Base</a>
+          <a href="../../../api_files/modules/steps/step_buffer/">Buffer</a>
+          <a href="../../../api_files/modules/steps/step_conversion/">Conversion</a>
+          <a href="../../../api_files/modules/steps/step_regex/">Regex</a>
+          <a href="../../../api_files/modules/steps/step_stat/">Stat</a>
+          <a href="../../../api_files/modules/steps/step_tolerance/">Tolerance</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Hass</span>
           <a href="../../../api_files/integrations/hass/hass/">Module</a>
           <a href="../../../api_files/integrations/hass/types/">Types</a>
           <a href="../../../api_files/integrations/hass/connection/">Connection</a>
-          <a href="../../../api_files/integrations/hass/api/">API</a>
-          <a href="../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+          <a href="../../../api_files/integrations/hass/step_hass/">StepHass</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HassSim</span>
@@ -117,10 +118,12 @@
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HttpCall</span>
           <a href="../../../api_files/integrations/http_call/http_call/">Module</a>
+          <a href="../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../api_files/integrations/modbus/modbus/">Module</a>
+          <a href="../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
         </div>
       </div>
       <div class="md-nav-section md-nav-collapsed">
@@ -171,6 +174,10 @@
             <a href="../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
             <a href="../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
           </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_system</span>
+            <a href="../../../api_files/project/apps/a_system/integration_monitor/">Integration Monitor</a>
+          </div>
         </div>
       </div>
       <a href="../../../todos/">TODOs</a>
@@ -192,7 +199,7 @@
 <li><p><code class="md-code-inline">ProjectStore()</code>: a store with defaults (<code class="md-code-inline">apps</code>, <code class="md-code-inline">integrations</code>, <code class="md-code-inline">modules</code> and <code class="md-code-inline">log</code> folders, UTC), used by tests and tools without a project.</p>
 </li>
 </ul>
-<p>The configuration comes from <code class="md-code-inline">project/_config/project.toml</code> and the secrets from <code class="md-code-inline">project/_config/secrets.toml</code>. The time zone comes from <code class="md-code-inline">[location]</code>.</p>
+<p>The configuration comes from <code class="md-code-inline">project/_config/project.toml</code> and the secrets from <code class="md-code-inline">project/_config/secrets.toml</code>. <code class="md-code-inline">[location]</code> with <code class="md-code-inline">latitude</code>, <code class="md-code-inline">longitude</code>, <code class="md-code-inline">elevation</code> and <code class="md-code-inline">time_zone</code> is required; a missing key is an error.</p>
 <div class="md-docstring" id="Main.HA_Core.ProjectStore">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding md-kind-struct"><code>Main.HA_Core.ProjectStore</code><span class="md-kind">struct</span></h4>
@@ -248,13 +255,16 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/project_store.jl.html#L79-L96" target="_blank" rel="noopener">base/core/project_store.jl, lines 79-96</a><pre><code class="language-julia">function ProjectStore(project_root::AbstractString, config::Dict{String,Any}, secrets::Dict{String,Any})
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/project_store.jl.html#L79-L99" target="_blank" rel="noopener">base/core/project_store.jl, lines 79-99</a><pre><code class="language-julia">function ProjectStore(project_root::AbstractString, config::Dict{String,Any}, secrets::Dict{String,Any})
     root = abspath(String(project_root))
     resolved_config = resolve_secrets(config, secrets)
     engine_config = get(resolved_config, "engine", Dict{String,Any}())
     logs_config = get(resolved_config, "logs", Dict{String,Any}())
     location_config = get(resolved_config, "location", Dict{String,Any}())
-    local_time = LocalTime(String(get(location_config, "time_zone", "UTC")))
+    for key in ("latitude", "longitude", "elevation", "time_zone")
+        haskey(location_config, key) || error("project.toml: [location].$key is required")
+    end
+    local_time = LocalTime(String(location_config["time_zone"]))
     ProjectStore(
         root,
         resolved_config,
@@ -282,7 +292,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/project_store.jl.html#L118-L121" target="_blank" rel="noopener">base/core/project_store.jl, lines 118-121</a><pre><code class="language-julia">function get_secret(store::ProjectStore, name::AbstractString)
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/project_store.jl.html#L122-L125" target="_blank" rel="noopener">base/core/project_store.jl, lines 122-125</a><pre><code class="language-julia">function get_secret(store::ProjectStore, name::AbstractString)
     haskey(store.secrets, name) || error("Secret '$name' is not configured")
     return store.secrets[name]
 end</code></pre></div>
@@ -335,6 +345,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../siteinfo.js"></script>
   <script src="../../../../versions.js"></script>
-  <script src="../../../assets/materialdocs.js?v=9ea5e60f"></script>
+  <script src="../../../assets/materialdocs.js?v=b0ca4cf0"></script>
 </body>
 </html>

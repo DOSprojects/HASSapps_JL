@@ -255,12 +255,22 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L240" href="#L240">240</a>
 <a id="L241" href="#L241">241</a>
 <a id="L242" href="#L242">242</a>
-<a id="L243" href="#L243">243</a></div>
-<pre><code class="language-julia">using .ProcBase
-using .ProcConversion
-using .ProcTolerance
-using .ProcRegex
-using .ProcBuffer
+<a id="L243" href="#L243">243</a>
+<a id="L244" href="#L244">244</a>
+<a id="L245" href="#L245">245</a>
+<a id="L246" href="#L246">246</a>
+<a id="L247" href="#L247">247</a>
+<a id="L248" href="#L248">248</a>
+<a id="L249" href="#L249">249</a>
+<a id="L250" href="#L250">250</a>
+<a id="L251" href="#L251">251</a>
+<a id="L252" href="#L252">252</a>
+<a id="L253" href="#L253">253</a></div>
+<pre><code class="language-julia">using .StepBase
+using .StepConversion
+using .StepTolerance
+using .StepRegex
+using .StepBuffer
 
 """Personal weather station app.
 
@@ -270,7 +280,7 @@ performs calculations, and publishes independent sensor values while skipping mi
 
 # Main helpers
 - `read_field`: validate and convert one incoming field.
-- `ProcBase.apply_function!`: run derived calculations inside isolated pipeline sections.
+- `StepBase.apply_function!`: run derived calculations inside isolated pipeline sections.
 - `rolling_mean!`: maintain bounded wind and gust averages in app state.
 - `dewpoint` and `windchill`: derived weather values.
 
@@ -307,9 +317,9 @@ and `interval`; accepted requests fire the event `"http_pws"`) and the number of
 (`settings.average_points`).
 """
 app_config(::Type{AppPws}) = AppConfig(
-    log_file="/applog/pws.log",
-    log_level="INFO",
-    settings=(; average_points=10, endpoint=(; path="pwsdata", method="POST", interval=60)),
+    log_file = "/applog/pws.log",
+    log_level = "INFO",
+    settings = (; average_points = 10, endpoint = (; path = "pwsdata", method = "POST", interval = 60)),
 )
 
 "Register the HTTP endpoint and the handler of its events."
@@ -366,7 +376,7 @@ function rolling_mean!(app, key::Symbol, value::Real)
     values = get!(() -&gt; Float64[], context(app).state, key)
     push!(values, value)
     length(values) &gt; context(app).config.settings.average_points &amp;&amp; popfirst!(values)
-    return round(sum(values) / length(values); digits=1)
+    return round(sum(values) / length(values); digits = 1)
 end
 
 """
@@ -378,124 +388,134 @@ rolling wind means and wind chill. Missing or invalid fields are skipped.
 - `data`: payload of the post.
 """
 function on_pws(app, data)
-    state = ProcBase.ProcState(data; trig = "pws")
-    ProcBuffer.init_buffer(; state)
+    state = StepBase.PipelineState(data; trig = "pws")
+    StepBuffer.init_buffer(; state)
     # timestamp
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "dateutc")
-        ProcConversion.timestr_to_tstamp(; state, value = state.data, pattern = "yyyy-mm-dd HH:MM:SS")
-                ProcConversion.tstamp_to_timestr(; state, value = state.data)
-        Hass.ProcHass.set_timestamp("sensor.pws")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "dateutc")
+        StepConversion.timestr_to_tstamp(; state, value = state.data, pattern = "yyyy-mm-dd HH:MM:SS")
+        StepConversion.tstamp_to_timestr(; state, value = state.data)
+        Hass.StepHass.set_timestamp(; prefix = "sensor.pws", state = state)
     end
     # indoor temperature, humidity and dewpoint
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "tempinf")
-                ProcConversion.float_o_scale(; state, value = state.data, offset1 = -32, scale = 1 / 1.8, offset2 = 0, digits = 1)
-        Hass.ProcHass.set_sensor("sensor.pws_in_temp")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "tempinf")
+        StepConversion.float_o_scale(; state, value = state.data, offset1 = -32, scale = 1 / 1.8, offset2 = 0, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_in_temp", state = state)
     end
-    t_in = state.stop == ProcBase.OK ? state.data : nothing
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "humidityin")
-                ProcConversion.to_int(; state, value = state.data)
-        Hass.ProcHass.set_sensor("sensor.pws_in_humidity")(state)
+    t_in = state.stop == StepBase.OK ? state.data : nothing
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "humidityin")
+        StepConversion.to_int(; state, value = state.data)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_in_humidity", state = state)
     end
-    h_in = state.stop == ProcBase.OK ? state.data : nothing
-    ProcBase.section(state; log = true) do
-        ProcBase.apply_function!(state, state.data, dewpoint, t_in, h_in, 1)
-        Hass.ProcHass.set_sensor("sensor.pws_in_dewpoint")(state)
+    h_in = state.stop == StepBase.OK ? state.data : nothing
+    StepBase.section(state; log = true) do
+        StepBase.apply_function!(state, state.data, dewpoint, t_in, h_in, 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_in_dewpoint", state = state)
     end
     # outdoor temperature, humidity and dewpoint
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "tempf")
-                ProcConversion.float_o_scale(; state, value = state.data, offset1 = -32, scale = 1 / 1.8, offset2 = 0, digits = 1)
-        Hass.ProcHass.set_sensor("sensor.pws_out_temp")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "tempf")
+        StepConversion.float_o_scale(; state, value = state.data, offset1 = -32, scale = 1 / 1.8, offset2 = 0, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_temp", state = state)
     end
-    t_out = state.stop == ProcBase.OK ? state.data : nothing
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "humidity")
-                ProcConversion.to_int(; state, value = state.data)
-        Hass.ProcHass.set_sensor("sensor.pws_out_humidity")(state)
+    t_out = state.stop == StepBase.OK ? state.data : nothing
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "humidity")
+        StepConversion.to_int(; state, value = state.data)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_humidity", state = state)
     end
-    h_out = state.stop == ProcBase.OK ? state.data : nothing
-    ProcBase.section(state; log = true) do
-        ProcBase.apply_function!(state, state.data, dewpoint, t_out, h_out, 1)
-        Hass.ProcHass.set_sensor("sensor.pws_out_dewpoint")(state)
+    h_out = state.stop == StepBase.OK ? state.data : nothing
+    StepBase.section(state; log = true) do
+        StepBase.apply_function!(state, state.data, dewpoint, t_out, h_out, 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_dewpoint", state = state)
     end
     # barometric pressure
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "baromrelin")
-                ProcConversion.float_scale(; state, value = state.data, scale = 33.8639, digits = 0)
-        Hass.ProcHass.set_sensor("sensor.pws_out_pressure")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "baromrelin")
+        StepConversion.float_scale(; state, value = state.data, scale = 33.8639, digits = 0)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_pressure", state = state)
     end
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "baromabsin")
-                ProcConversion.float_scale(; state, value = state.data, scale = 33.8639, digits = 0)
-        Hass.ProcHass.set_sensor("sensor.pws_out_pressure_a")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "baromabsin")
+        StepConversion.float_scale(; state, value = state.data, scale = 33.8639, digits = 0)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_pressure_a", state = state)
     end
     # wind direction, speed, gust and chill
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "winddir")
-                ProcConversion.to_int(; state, value = state.data)
-        Hass.ProcHass.set_sensor("sensor.pws_out_winddirection")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "winddir")
+        StepConversion.to_int(; state, value = state.data)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_winddirection", state = state)
     end
-    dir = state.stop == ProcBase.OK ? state.data : nothing
-    ProcBase.section(state; log = true) do
-        ProcBase.apply_function!(state, state.data, ProcConversion.compass_point, dir)
-        Hass.ProcHass.set_sensor("sensor.pws_out_windcardinal")(state)
+    dir = state.stop == StepBase.OK ? state.data : nothing
+    StepBase.section(state; log = true) do
+        StepBase.apply_function!(state, state.data, StepConversion.compass_point, dir)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_windcardinal", state = state)
     end
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "windspeedmph")
-                ProcConversion.float_scale(; state, value = state.data, scale = 1 / 0.62150404, digits = 1)
-        Hass.ProcHass.set_sensor("sensor.pws_out_windspeed")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "windspeedmph")
+        StepConversion.float_scale(; state, value = state.data, scale = 1 / 0.62150404, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_windspeed", state = state)
     end
-    wind = state.stop == ProcBase.OK ? state.data : nothing
-    ProcBase.section(state; log = true) do
-        ProcBase.apply_function!(state, state.data, v -&gt; rolling_mean!(app, :wind, v), wind)
-        Hass.ProcHass.set_sensor("sensor.pws_out_windspeed_mean")(state)
+    wind = state.stop == StepBase.OK ? state.data : nothing
+    StepBase.section(state; log = true) do
+        StepBase.apply_function!(state, state.data, v -&gt; rolling_mean!(app, :wind, v), wind)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_windspeed_mean", state = state)
     end
-    ProcBase.section(state; log = true) do
-        ProcBase.apply_function!(state, state.data, windchill, t_out, wind, 1)
-        Hass.ProcHass.set_sensor("sensor.pws_out_windchill")(state)
+    StepBase.section(state; log = true) do
+        StepBase.apply_function!(state, state.data, windchill, t_out, wind, 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_windchill", state = state)
     end
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "windgustmph")
-                ProcConversion.float_scale(; state, value = state.data, scale = 1 / 0.62150404, digits = 1)
-        Hass.ProcHass.set_sensor("sensor.pws_out_windgust")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "windgustmph")
+        StepConversion.float_scale(; state, value = state.data, scale = 1 / 0.62150404, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_windgust", state = state)
     end
-    gust = state.stop == ProcBase.OK ? state.data : nothing
-    ProcBase.section(state; log = true) do
-        ProcBase.apply_function!(state, state.data, v -&gt; rolling_mean!(app, :gust, v), gust)
-        Hass.ProcHass.set_sensor("sensor.pws_out_windgust_mean")(state)
+    gust = state.stop == StepBase.OK ? state.data : nothing
+    StepBase.section(state; log = true) do
+        StepBase.apply_function!(state, state.data, v -&gt; rolling_mean!(app, :gust, v), gust)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_windgust_mean", state = state)
     end
     # rain and precipitation
-    for (key, sensor) in (("maxdailygust", "sensor.pws_out_windgust_d"), ("rainratein", "sensor.pws_out_rain"), ("eventrainin", "sensor.pws_out_rain_evt"), ("hourlyrainin", "sensor.pws_out_rain_h"), ("dailyrainin", "sensor.pws_out_rain_d"), ("weeklyrainin", "sensor.pws_out_rain_w"), ("monthlyrainin", "sensor.pws_out_rain_m"), ("yearlyrainin", "sensor.pws_out_rain_y"), ("totalrainin", "sensor.pws_out_rain_t"))
-        ProcBase.section(state; log = true) do
-            ProcBuffer.dict_get(; state, key)
-            ProcConversion.float_scale(; state, value = state.data, scale = 25.4, digits = 1)
-            Hass.ProcHass.set_sensor(sensor)(state)
+    for (key, sensor) in (
+        ("maxdailygust", "sensor.pws_out_windgust_d"),
+        ("rainratein", "sensor.pws_out_rain"),
+        ("eventrainin", "sensor.pws_out_rain_evt"),
+        ("hourlyrainin", "sensor.pws_out_rain_h"),
+        ("dailyrainin", "sensor.pws_out_rain_d"),
+        ("weeklyrainin", "sensor.pws_out_rain_w"),
+        ("monthlyrainin", "sensor.pws_out_rain_m"),
+        ("yearlyrainin", "sensor.pws_out_rain_y"),
+        ("totalrainin", "sensor.pws_out_rain_t"),
+    )
+        StepBase.section(state; log = true) do
+            StepBuffer.dict_get(; state, key)
+            StepConversion.float_scale(; state, value = state.data, scale = 25.4, digits = 1)
+            Hass.StepHass.set_sensor(; id = sensor, state = state)
         end
     end
     # solar radiation, UV index, vapor pressure deficit and battery
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "solarradiation")
-                ProcConversion.to_float(; state, value = state.data, digits = 1)
-        Hass.ProcHass.set_sensor("sensor.pws_out_solrad")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "solarradiation")
+        StepConversion.to_float(; state, value = state.data, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_solrad", state = state)
     end
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "uv")
-                ProcConversion.to_int(; state, value = state.data)
-        Hass.ProcHass.set_sensor("sensor.pws_out_uvi")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "uv")
+        StepConversion.to_int(; state, value = state.data)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_uvi", state = state)
     end
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "vpd")
-                ProcConversion.float_scale(; state, value = state.data, scale = 33.8639, digits = 1)
-        Hass.ProcHass.set_sensor("sensor.pws_out_vpd")(state)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "vpd")
+        StepConversion.float_scale(; state, value = state.data, scale = 33.8639, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_vpd", state = state)
     end
-    ProcBase.section(state; log = true) do
-        ProcBuffer.dict_get(; state, key = "wh65batt")
-                ProcConversion.to_int(; state, value = state.data)
+    StepBase.section(state; log = true) do
+        StepBuffer.dict_get(; state, key = "wh65batt")
+        StepConversion.to_int(; state, value = state.data)
         state.data = 90 - state.data * 100
-        Hass.ProcHass.set_sensor("sensor.pws_out_batt")(state)
+        Hass.StepHass.set_sensor(; id = "sensor.pws_out_batt", state = state)
     end
     return nothing
 end</code></pre></div>

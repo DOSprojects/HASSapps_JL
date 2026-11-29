@@ -358,7 +358,7 @@ LocalTime(name::AbstractString) = LocalTime(TimeZone(name))
 # Returns
 Current timezone-aware `ZonedDateTime`.
 """
-localtime_now(value::LocalTime) = ZonedDateTime(now(UTC), value.zone)
+localtime_now(value::LocalTime) = ZonedDateTime(now(UTC), value.zone; from_utc = true)
 
 """Return current time in configured timezone as ISO 8601 text with offset, whole seconds, as Home Assistant expects for a timestamp sensor.
 

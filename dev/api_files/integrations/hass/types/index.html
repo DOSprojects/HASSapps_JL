@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>base/integrations/hass/types.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=6469a707">
+  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=5d766441">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="base/integrations/hass/types.jl — HASSapps_JL">
   <meta property="og:title" content="base/integrations/hass/types.jl — HASSapps_JL">
@@ -49,6 +49,7 @@
         <a href="../../../../1_functional_description/system-overview/">System overview</a>
         <a href="../../../../1_functional_description/app-lifecycle/">App lifecycle</a>
         <a href="../../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+        <a href="../../../../1_functional_description/steps/">Steps</a>
       </div>
       <div class="md-nav-section md-nav-collapsed">
         <span class="md-nav-section-title">Development</span>
@@ -81,6 +82,7 @@
           <a href="../../../../api_files/core/app_reload/">App reload</a>
           <a href="../../../../api_files/core/app_stats/">App stats</a>
           <a href="../../../../api_files/core/app_health/">App health</a>
+          <a href="../../../../api_files/core/link_status/">Link status</a>
           <a href="../../../../api_files/core/callback_watch/">Callback watch</a>
           <a href="../../../../api_files/core/logging/">Logging</a>
           <a href="../../../../api_files/core/project_store/">Project store</a>
@@ -90,21 +92,20 @@
           <a href="../../../../api_files/core/time_util/">Time utilities</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
-          <span class="md-nav-section-title">Procs</span>
-          <a href="../../../../api_files/modules/procs/proc_base/">Base</a>
-          <a href="../../../../api_files/modules/procs/proc_buffer/">Buffer</a>
-          <a href="../../../../api_files/modules/procs/proc_conversion/">Conversion</a>
-          <a href="../../../../api_files/modules/procs/proc_regex/">Regex</a>
-          <a href="../../../../api_files/modules/procs/proc_stat/">Stat</a>
-          <a href="../../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+          <span class="md-nav-section-title">Steps</span>
+          <a href="../../../../api_files/modules/steps/step_base/">Base</a>
+          <a href="../../../../api_files/modules/steps/step_buffer/">Buffer</a>
+          <a href="../../../../api_files/modules/steps/step_conversion/">Conversion</a>
+          <a href="../../../../api_files/modules/steps/step_regex/">Regex</a>
+          <a href="../../../../api_files/modules/steps/step_stat/">Stat</a>
+          <a href="../../../../api_files/modules/steps/step_tolerance/">Tolerance</a>
         </div>
         <div class="md-nav-section">
           <span class="md-nav-section-title">Hass</span>
           <a href="../../../../api_files/integrations/hass/hass/">Module</a>
           <a href="../../../../api_files/integrations/hass/types/" class="md-nav-active">Types</a>
           <a href="../../../../api_files/integrations/hass/connection/">Connection</a>
-          <a href="../../../../api_files/integrations/hass/api/">API</a>
-          <a href="../../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+          <a href="../../../../api_files/integrations/hass/step_hass/">StepHass</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HassSim</span>
@@ -117,10 +118,12 @@
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HttpCall</span>
           <a href="../../../../api_files/integrations/http_call/http_call/">Module</a>
+          <a href="../../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../../api_files/integrations/modbus/modbus/">Module</a>
+          <a href="../../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
         </div>
       </div>
       <div class="md-nav-section md-nav-collapsed">
@@ -171,6 +174,10 @@
             <a href="../../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
             <a href="../../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
           </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_system</span>
+            <a href="../../../../api_files/project/apps/a_system/integration_monitor/">Integration Monitor</a>
+          </div>
         </div>
       </div>
       <a href="../../../../todos/">TODOs</a>
@@ -180,7 +187,7 @@
       <div class="md-article-actions"><a class="md-icon-btn md-edit-link" href="https://github.com/DOSprojects/HASSapps_JL/blob/0000000000000000000000000000000000000000/docs/src_final/api_files/integrations/hass/types.md" title="View source on GitHub" aria-label="View source on GitHub"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></a></div>
 <h1 id="base/integrations/hass/types.jl" class="md-heading"><code class="md-code-inline">base/integrations/hass/types.jl</code><a href="#base/integrations/hass/types.jl" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
 <p>Hass types.</p>
-<p>Types and shared helpers of the Home Assistant client. Nothing here talks to Home Assistant; <code class="md-code-inline">connection.jl</code> and <code class="md-code-inline">api.jl</code> build on it.</p>
+<p>Types and shared helpers of the Home Assistant client. Nothing here talks to Home Assistant; <code class="md-code-inline">connection.jl</code> and <code class="md-code-inline">hass.jl</code> build on it.</p>
 <p>Types:</p>
 <ul class="md-list-tight">
 <li><p><code class="md-code-inline">HassError</code>: the one exception of the module. Its <code class="md-code-inline">code</code> is the Home Assistant error code, an HTTP status, or <code class="md-code-inline">&quot;timeout&quot;</code>, <code class="md-code-inline">&quot;disconnected&quot;</code> or <code class="md-code-inline">&quot;not_connected&quot;</code>. Stack traces are not logged for it (see <code class="md-code-inline">HA_Core.log_backtrace</code>).</p>
@@ -213,7 +220,7 @@
 <div class="md-docstring-content">
 <p>The one client of this module.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/types.jl.html#L172-L172" target="_blank" rel="noopener">base/integrations/hass/types.jl, lines 172-172</a><pre><code class="language-julia">const CLIENT = Ref{Union{Client,Nothing}}(nothing)</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/types.jl.html#L175-L175" target="_blank" rel="noopener">base/integrations/hass/types.jl, lines 175-175</a><pre><code class="language-julia">const CLIENT = Ref{Union{Client,Nothing}}(nothing)</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.Hass.Client">
 <div class="md-docstring-header">
@@ -267,11 +274,13 @@
 </li>
 <li><p><code class="md-code-inline">rest_block_until::Float64</code>: Time before which REST calls fail at once; 0 = open.</p>
 </li>
+<li><p><code class="md-code-inline">rest_error::String</code>: Short description of the failure that closed the REST calls.</p>
+</li>
 <li><p><code class="md-code-inline">n_reconnect::Int</code>: Reconnect attempts since the start.</p>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/types.jl.html#L118-L166" target="_blank" rel="noopener">base/integrations/hass/types.jl, lines 118-166</a><pre><code class="language-julia">mutable struct Client
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/types.jl.html#L119-L169" target="_blank" rel="noopener">base/integrations/hass/types.jl, lines 119-169</a><pre><code class="language-julia">mutable struct Client
     engine::Engine
     url::String
     token::String
@@ -293,6 +302,7 @@
     stable::Float64
     rest_backoff::HA_Core.BackoffUtil.Backoff
     rest_block_until::Float64
+    rest_error::String
     n_reconnect::Int
 
     Client(engine, url, token, event_types, timeout, retry, refresh) = new(
@@ -317,6 +327,7 @@
         30.0,
         HA_Core.BackoffUtil.Backoff(; initial = 2.0, max = 30.0),
         0.0,
+        "",
         0,
     )
 end</code></pre></div>
@@ -415,7 +426,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/types.jl.html#L203-L207" target="_blank" rel="noopener">base/integrations/hass/types.jl, lines 203-207</a><pre><code class="language-julia">function check_entity(entity::AbstractString)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/types.jl.html#L206-L210" target="_blank" rel="noopener">base/integrations/hass/types.jl, lines 206-210</a><pre><code class="language-julia">function check_entity(entity::AbstractString)
     occursin(r"^[a-z0-9_]+\.[a-z0-9_]+$", entity) ||
         throw(ArgumentError("Invalid entity id: $entity"))
     return entity
@@ -438,7 +449,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/types.jl.html#L225-L226" target="_blank" rel="noopener">base/integrations/hass/types.jl, lines 225-226</a><pre><code class="language-julia">emit(c::Client, name::String, data::Dict{String,Any}) =
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/types.jl.html#L228-L229" target="_blank" rel="noopener">base/integrations/hass/types.jl, lines 228-229</a><pre><code class="language-julia">emit(c::Client, name::String, data::Dict{String,Any}) =
     isopen(c.engine.events) &amp;&amp; fire_event!(c.engine, name, data)</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.Hass.parse_msg-Tuple{Any}">
@@ -454,7 +465,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/types.jl.html#L194-L194" target="_blank" rel="noopener">base/integrations/hass/types.jl, lines 194-194</a><pre><code class="language-julia">parse_msg(raw) = plain(JSON3.read(raw))</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/types.jl.html#L197-L197" target="_blank" rel="noopener">base/integrations/hass/types.jl, lines 197-197</a><pre><code class="language-julia">parse_msg(raw) = plain(JSON3.read(raw))</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.Hass.plain-Tuple{AbstractDict}">
 <div class="md-docstring-header">
@@ -469,7 +480,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/types.jl.html#L184-L184" target="_blank" rel="noopener">base/integrations/hass/types.jl, lines 184-184</a><pre><code class="language-julia">plain(x::AbstractDict) = Dict{String,Any}(string(k) =&gt; plain(v) for (k, v) in pairs(x))</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/types.jl.html#L187-L187" target="_blank" rel="noopener">base/integrations/hass/types.jl, lines 187-187</a><pre><code class="language-julia">plain(x::AbstractDict) = Dict{String,Any}(string(k) =&gt; plain(v) for (k, v) in pairs(x))</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.Hass.ws_url-Tuple{Main.Hass.Client}">
 <div class="md-docstring-header">
@@ -484,7 +495,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/types.jl.html#L215-L215" target="_blank" rel="noopener">base/integrations/hass/types.jl, lines 215-215</a><pre><code class="language-julia">ws_url(c::Client) = replace(rstrip(c.url, '/'), r"^http" =&gt; "ws") * "/api/websocket"</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/types.jl.html#L218-L218" target="_blank" rel="noopener">base/integrations/hass/types.jl, lines 218-218</a><pre><code class="language-julia">ws_url(c::Client) = replace(rstrip(c.url, '/'), r"^http" =&gt; "ws") * "/api/websocket"</code></pre></div>
 </div>
       </article>
       <footer class="md-footer">
@@ -503,6 +514,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../../siteinfo.js"></script>
   <script src="../../../../../versions.js"></script>
-  <script src="../../../../assets/materialdocs.js?v=6469a707"></script>
+  <script src="../../../../assets/materialdocs.js?v=5d766441"></script>
 </body>
 </html>

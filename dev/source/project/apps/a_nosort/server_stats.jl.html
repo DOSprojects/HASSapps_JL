@@ -308,7 +308,19 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L293" href="#L293">293</a>
 <a id="L294" href="#L294">294</a>
 <a id="L295" href="#L295">295</a>
-<a id="L296" href="#L296">296</a></div>
+<a id="L296" href="#L296">296</a>
+<a id="L297" href="#L297">297</a>
+<a id="L298" href="#L298">298</a>
+<a id="L299" href="#L299">299</a>
+<a id="L300" href="#L300">300</a>
+<a id="L301" href="#L301">301</a>
+<a id="L302" href="#L302">302</a>
+<a id="L303" href="#L303">303</a>
+<a id="L304" href="#L304">304</a>
+<a id="L305" href="#L305">305</a>
+<a id="L306" href="#L306">306</a>
+<a id="L307" href="#L307">307</a>
+<a id="L308" href="#L308">308</a></div>
 <pre><code class="language-julia">"""Docker and host statistics app.
 
 Reads host memory, uptime, load, and selected physical disks, then queries the Docker Engine API for container status,
@@ -357,7 +369,7 @@ Static configuration of the app: log file and level and the settings: the Docker
 app_config(::Type{AppServerStats}) = AppConfig(
     log_file = "/applog/docker.log",
     log_level = "INFO",
-    settings = (; docker_url = "unix:///var/run/docker.sock", interval_stats = 900, log_every = 48,
+    settings = (; docker_url = "unix:///var/run/docker.sock", interval_stats = 900, log_every = 100,
         interval_cpu_load = 60, hass_sensor_stats = "sensor.server_stats", hass_sensor_cpu_load = "sensor.server_cpu_load",
         disk_fstypes = ("ext4",), disk_device_prefixes = ("/dev/sd",),
         meminfo_fields = (MemTotal = "total", MemAvailable = "available", MemFree = "free", SwapFree = "swap_free", SwapTotal = "swap_total")),
@@ -566,9 +578,21 @@ function _publish(app, host, rows)
             attrs["host_uptime"] = group_values
         end
     end
-    Hass.set_state(Hass.client(), cfg.hass_sensor_stats, running; attributes = attrs)
-    Hass.set_state(Hass.client(), cfg.hass_sensor_cpu_load, host.cpu["load15"]; attributes = Dict("load1" =&gt; host.cpu["load1"], "load5" =&gt; host.cpu["load5"]))
+    _publish_sensor(cfg.hass_sensor_stats, running, attrs, "stats")
+    _publish_cpu_load(cfg, host)
 end
+
+"Write `value` and `attrs` to the Home Assistant sensor `id`; `trig` names the run in the log."
+function _publish_sensor(id, value, attrs, trig)
+    state = StepBase.PipelineState(Dict("state" =&gt; value, "attr" =&gt; attrs); trig)
+    StepBase.section(state; log = true) do
+        Hass.StepHass.set_sensor_attr(; id, state)
+    end
+end
+
+"Publish the 15 minute load average with the 1 and 5 minute averages as attributes."
+_publish_cpu_load(cfg, host) =
+    _publish_sensor(cfg.hass_sensor_cpu_load, host.cpu["load15"], Dict("load1" =&gt; host.cpu["load1"], "load5" =&gt; host.cpu["load5"]), "cpu_load")
 
 """
 Publish the 15 minute load average with the 1 and 5 minute averages as attributes.
@@ -580,7 +604,7 @@ Publish the 15 minute load average with the 1 and 5 minute averages as attribute
 function on_cpu_load(app, _)
     host = _host_metrics(app)
     cfg = context(app).config.settings
-    Hass.set_state(Hass.client(), cfg.hass_sensor_cpu_load, host.cpu["load15"]; attributes = Dict("load1" =&gt; host.cpu["load1"], "load5" =&gt; host.cpu["load5"]))
+    _publish_cpu_load(cfg, host)
 end
 
 """

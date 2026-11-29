@@ -796,7 +796,7 @@ Read an entity as number: `on` is 1, `off` is 0 and a date-time is its Unix time
 The number, or `nothing` when the entity is missing or no number.
 """
 function read_number(client, entity)
-    state = Main.Hass.state(client, entity)
+    state = Main.Hass.entity_state(client, entity)
     state === nothing &amp;&amp; return nothing
     raw = state.state
     raw == "on" &amp;&amp; return 1.0

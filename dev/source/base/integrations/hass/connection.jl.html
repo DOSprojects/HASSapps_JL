@@ -498,7 +498,20 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L483" href="#L483">483</a>
 <a id="L484" href="#L484">484</a>
 <a id="L485" href="#L485">485</a>
-<a id="L486" href="#L486">486</a></div>
+<a id="L486" href="#L486">486</a>
+<a id="L487" href="#L487">487</a>
+<a id="L488" href="#L488">488</a>
+<a id="L489" href="#L489">489</a>
+<a id="L490" href="#L490">490</a>
+<a id="L491" href="#L491">491</a>
+<a id="L492" href="#L492">492</a>
+<a id="L493" href="#L493">493</a>
+<a id="L494" href="#L494">494</a>
+<a id="L495" href="#L495">495</a>
+<a id="L496" href="#L496">496</a>
+<a id="L497" href="#L497">497</a>
+<a id="L498" href="#L498">498</a>
+<a id="L499" href="#L499">499</a></div>
 <pre><code class="language-julia">"""
 Hass connection.
 
@@ -623,7 +636,7 @@ function run_monitor_command(c::Client, text::String)
 end
 
 """
-Monitor hook: show the app status in the sensor. Nothing is sent while Home Assistant is not connected.
+Monitor hook: show the app status and the links in the sensor. Nothing is sent while Home Assistant is not connected.
 
 # Arguments
 - `c::Client`: Home Assistant client.
@@ -631,16 +644,9 @@ Monitor hook: show the app status in the sensor. Nothing is sent while Home Assi
 """
 function publish_monitor(c::Client, snapshot::Dict{String,Any})
     c.connected || return nothing
-    aliases = Dict(
-        "AppPws" =&gt; "pws", "AppOpenMeteo" =&gt; "openmeteo", "AppSolis" =&gt; "solis", "AppEnovates" =&gt; "enovates",
-        "AppDsmr" =&gt; "dsmr", "AppAstroAlmanak" =&gt; "almanak", "AppEnergyController" =&gt; "energy_controller",
-        "AppServerStats" =&gt; "[server_stats]", "AppDevices" =&gt; "dev_controller",
-    )
     apps = Dict{String,Any}[]
     for row in snapshot["apps"]
-        names = row["name"] == "AppDevices" ? ("dev_vijverpomp", "dev_vijverlamp", "dev_vijverlucht", "dev_controller") :
-            (get(aliases, row["name"], row["name"]),)
-        for name in names
+        for name in row["names"]
             push!(apps, Dict{String,Any}(
         "name" =&gt; name,
         "mstat" =&gt; 1,
@@ -654,8 +660,21 @@ function publish_monitor(c::Client, snapshot::Dict{String,Any})
             ))
         end
     end
+    links = Dict{String,Any}[
+        Dict{String,Any}(
+            "name" =&gt; row["name"],
+            "state" =&gt; row["state"],
+            "last_ok" =&gt; row["last_ok"],
+            "ok" =&gt; row["n_ok"],
+            "fail" =&gt; row["n_fail"],
+            "reconn" =&gt; row["n_reconnect"],
+            "error" =&gt; row["last_error"],
+        ) for row in snapshot["links"]
+    ]
     attributes = Dict{String,Any}(
         "apps" =&gt; apps,
+        "links" =&gt; links,
+        "links_down" =&gt; count(l -&gt; l["state"] in ("down", "stale"), links),
         "monitor_interval" =&gt; snapshot["interval"],
     )
     set_state(c, c.monitor_sensor, snapshot["live"] ? "on" : "off"; attributes, replace = true)
@@ -805,6 +824,7 @@ function setup(c::Client, conn::Conn)
         refresh_services!(c)
         load_cache!(c)
         c.connected = true
+        HA_Core.link_state!("hass", :up; kind = :request)
         c.rest_block_until = 0.0
         emit(c, "plugin_started", Dict{String,Any}("metadata" =&gt; config(c)))
         refresh_loop(c, conn)
@@ -862,6 +882,7 @@ function disconnect!(c::Client, conn::Conn)
     c.conn === conn &amp;&amp; (c.conn = nothing)
     was = c.connected
     c.connected = false
+    was &amp;&amp; HA_Core.link_state!("hass", :down; kind = :request, error = "connection lost")
     was &amp;&amp; emit(c, "plugin_stopped", Dict{String,Any}())
 end
 
@@ -896,15 +917,18 @@ connection that stayed up for `c.stable` seconds.
 - `c::Client`: Home Assistant client.
 """
 function run(c::Client)
+    HA_Core.link_state!("hass", :down; kind = :request)
     while c.running
         started = time()
         try
             connect_once(c)
         catch e
             c.running &amp;&amp; @warn "Home Assistant connection lost" exception=e
+            c.running &amp;&amp; HA_Core.link_fail!("hass", sprint(showerror, e); kind = :request)
         end
         time() - started &gt;= c.stable &amp;&amp; HA_Core.BackoffUtil.reset_backoff!(c.backoff)
         c.n_reconnect += 1
+        HA_Core.link_reconnect!("hass"; kind = :request)
         delay = HA_Core.BackoffUtil.backoff_wait(c.backoff, () -&gt; c.running)
         c.running &amp;&amp; @info "Home Assistant reconnecting" attempt = c.backoff.failures waited = round(delay; digits = 1)
     end
@@ -975,6 +999,8 @@ function stop!(c::Client)
     catch
     end
     c.task === nothing || wait(c.task)
+    HA_Core.link_remove!("hass")
+    HA_Core.link_remove!("hass:rest")
     CLIENT[] === c &amp;&amp; (CLIENT[] = nothing)
     return nothing
 end

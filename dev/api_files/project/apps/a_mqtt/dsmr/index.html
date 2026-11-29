@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>project/apps/a_mqtt/dsmr.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../../../assets/materialdocs.css?v=ca4ecb8f">
+  <link rel="stylesheet" href="../../../../../assets/materialdocs.css?v=55787e52">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="project/apps/a_mqtt/dsmr.jl — HASSapps_JL">
   <meta property="og:title" content="project/apps/a_mqtt/dsmr.jl — HASSapps_JL">
@@ -49,6 +49,7 @@
         <a href="../../../../../1_functional_description/system-overview/">System overview</a>
         <a href="../../../../../1_functional_description/app-lifecycle/">App lifecycle</a>
         <a href="../../../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+        <a href="../../../../../1_functional_description/steps/">Steps</a>
       </div>
       <div class="md-nav-section md-nav-collapsed">
         <span class="md-nav-section-title">Development</span>
@@ -81,6 +82,7 @@
           <a href="../../../../../api_files/core/app_reload/">App reload</a>
           <a href="../../../../../api_files/core/app_stats/">App stats</a>
           <a href="../../../../../api_files/core/app_health/">App health</a>
+          <a href="../../../../../api_files/core/link_status/">Link status</a>
           <a href="../../../../../api_files/core/callback_watch/">Callback watch</a>
           <a href="../../../../../api_files/core/logging/">Logging</a>
           <a href="../../../../../api_files/core/project_store/">Project store</a>
@@ -90,21 +92,20 @@
           <a href="../../../../../api_files/core/time_util/">Time utilities</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
-          <span class="md-nav-section-title">Procs</span>
-          <a href="../../../../../api_files/modules/procs/proc_base/">Base</a>
-          <a href="../../../../../api_files/modules/procs/proc_buffer/">Buffer</a>
-          <a href="../../../../../api_files/modules/procs/proc_conversion/">Conversion</a>
-          <a href="../../../../../api_files/modules/procs/proc_regex/">Regex</a>
-          <a href="../../../../../api_files/modules/procs/proc_stat/">Stat</a>
-          <a href="../../../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+          <span class="md-nav-section-title">Steps</span>
+          <a href="../../../../../api_files/modules/steps/step_base/">Base</a>
+          <a href="../../../../../api_files/modules/steps/step_buffer/">Buffer</a>
+          <a href="../../../../../api_files/modules/steps/step_conversion/">Conversion</a>
+          <a href="../../../../../api_files/modules/steps/step_regex/">Regex</a>
+          <a href="../../../../../api_files/modules/steps/step_stat/">Stat</a>
+          <a href="../../../../../api_files/modules/steps/step_tolerance/">Tolerance</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Hass</span>
           <a href="../../../../../api_files/integrations/hass/hass/">Module</a>
           <a href="../../../../../api_files/integrations/hass/types/">Types</a>
           <a href="../../../../../api_files/integrations/hass/connection/">Connection</a>
-          <a href="../../../../../api_files/integrations/hass/api/">API</a>
-          <a href="../../../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+          <a href="../../../../../api_files/integrations/hass/step_hass/">StepHass</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HassSim</span>
@@ -117,10 +118,12 @@
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HttpCall</span>
           <a href="../../../../../api_files/integrations/http_call/http_call/">Module</a>
+          <a href="../../../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../../../api_files/integrations/modbus/modbus/">Module</a>
+          <a href="../../../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
         </div>
       </div>
       <div class="md-nav-section md-nav-collapsed">
@@ -170,6 +173,10 @@
             <span class="md-nav-section-title">a_nosort</span>
             <a href="../../../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
             <a href="../../../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_system</span>
+            <a href="../../../../../api_files/project/apps/a_system/integration_monitor/">Integration Monitor</a>
           </div>
         </div>
       </div>
@@ -230,7 +237,7 @@
 </div>
 <div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L110-L116" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 110-116</a><pre><code class="language-julia">const DSMR_CRC16 = map(0:255) do i
     crc = UInt16(i)
-    for _ in 1:8
+    for _ = 1:8
         crc = iseven(crc) ? crc &gt;&gt; 1 : (crc &gt;&gt; 1) ⊻ 0xa001
     end
     crc
@@ -245,17 +252,17 @@ end</code></pre></div>
 <p>Largest change between two readings of a signal that is not a spike.</p>
 </div>
 <div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L92-L104" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 92-104</a><pre><code class="language-julia">const DSMR_TOLERANCE = (
-    cons_t1 = 5, 
-    cons_t2 = 5, 
-    prod_t1 = 5, 
-    prod_t2 = 5, 
-    quart_run = 5, 
-    power_cons = 5, 
-    power_prod = 5, 
-    current = 10, 
-    voltage = 250, 
-    sw_tariff = 1, 
-    sw_pos = 1
+    cons_t1 = 5,
+    cons_t2 = 5,
+    prod_t1 = 5,
+    prod_t2 = 5,
+    quart_run = 5,
+    power_cons = 5,
+    power_prod = 5,
+    current = 10,
+    voltage = 250,
+    sw_tariff = 1,
+    sw_pos = 1,
 )</code></pre></div>
 </div>
 <div class="md-docstring" id="DSMR_TOPICS">
@@ -297,10 +304,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Static configuration of the app: log file and level. The topics, the CRC policy and the spike tolerances are the <code class="md-code-inline">DSMR_*</code> constants.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L135-L138" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 135-138</a><pre><code class="language-julia">app_config(::Type{AppDsmr}) = AppConfig(
-    log_file="/applog/dsmr.log",
-    log_level="INFO",
-)</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L135-L135" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 135-135</a><pre><code class="language-julia">app_config(::Type{AppDsmr}) = AppConfig(log_file = "/applog/dsmr.log", log_level = "INFO")</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core.initialize!-Tuple{AppDsmr}">
 <div class="md-docstring-header">
@@ -310,11 +314,9 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Create the tolerance gates, subscribe the three topics and register a handler per topic.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L141-L152" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 141-152</a><pre><code class="language-julia">function initialize!(app::AppDsmr)
-    context(app).state[:gates] = Dict{Symbol,Any}(
-        key =&gt; ProcTolerance.in_tolerance(; tolerance)
-        for (key, tolerance) in pairs(DSMR_TOLERANCE)
-    )
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L138-L147" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 138-147</a><pre><code class="language-julia">function initialize!(app::AppDsmr)
+    context(app).state[:gates] =
+        Dict{Symbol,Any}(key =&gt; StepTolerance.in_tolerance(; tolerance) for (key, tolerance) in pairs(DSMR_TOLERANCE))
     Mqtt.add_topic!("dsmr_p1"; DSMR_TOPICS.p1..., accept = dsmr_accept_p1)
     Mqtt.add_topic!("dsmr_water"; DSMR_TOPICS.water...)
     Mqtt.add_topic!("dsmr_uptime"; DSMR_TOPICS.uptime...)
@@ -331,15 +333,15 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Unsubscribe the three topics.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L155-L159" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 155-159</a><pre><code class="language-julia">function terminate!(::AppDsmr)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L150-L154" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 150-154</a><pre><code class="language-julia">function terminate!(::AppDsmr)
     for name in ("dsmr_p1", "dsmr_water", "dsmr_uptime")
         Mqtt.delete_topic!(name)
     end
 end</code></pre></div>
 </div>
-<div class="md-docstring" id="_proc_dsmr_month_peaks!-Tuple{ProcState, Any, Any}">
+<div class="md-docstring" id="_step_dsmr_month_peaks!-Tuple{PipelineState, Any, Any}">
 <div class="md-docstring-header">
-<h4 class="md-docstring-binding md-kind-function"><code>_proc_dsmr_month_peaks!</code><span class="md-kind">function</span><span class="md-docstring-sig">_proc_dsmr_month_peaks!(s::ProcBase.ProcState, to_tstamp, zone)</span></h4>
+<h4 class="md-docstring-binding md-kind-function"><code>_step_dsmr_month_peaks!</code><span class="md-kind">function</span><span class="md-docstring-sig">_step_dsmr_month_peaks!(s::StepBase.PipelineState, to_tstamp, zone)</span></h4>
 <a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
 </div>
 <div class="md-docstring-content">
@@ -352,7 +354,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L232-L254" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 232-254</a><pre><code class="language-julia">function _proc_dsmr_month_peaks!(s::ProcBase.ProcState, to_tstamp, zone)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L227-L249" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 227-249</a><pre><code class="language-julia">function _step_dsmr_month_peaks!(s::StepBase.PipelineState, to_tstamp, zone)
     payload = s.buffer isa AbstractString ? s.buffer : s.data isa AbstractString ? s.data : nothing
     payload === nothing &amp;&amp; dsmr_fail("Payload is not a string for month peak parsing")
     found = match(r"0-0:98.1.0\(13\)\(1-0:1.6.0\)\(1-0:1.6.0\)((\((\d{12}[SW])\)\((\d{12}[SW])\)\((\d{2}\.\d{3})\*kW\))*)", payload)
@@ -376,9 +378,9 @@ end</code></pre></div>
     return nothing
 end</code></pre></div>
 </div>
-<div class="md-docstring" id="_proc_dsmr_sensor_peak!-Tuple{ProcState, AbstractString, Any}">
+<div class="md-docstring" id="_step_dsmr_sensor_peak!-Tuple{PipelineState, AbstractString, Any}">
 <div class="md-docstring-header">
-<h4 class="md-docstring-binding md-kind-function"><code>_proc_dsmr_sensor_peak!</code><span class="md-kind">function</span><span class="md-docstring-sig">_proc_dsmr_sensor_peak!(s::ProcBase.ProcState, id::AbstractString, zone)</span></h4>
+<h4 class="md-docstring-binding md-kind-function"><code>_step_dsmr_sensor_peak!</code><span class="md-kind">function</span><span class="md-docstring-sig">_step_dsmr_sensor_peak!(s::StepBase.PipelineState, id::AbstractString, zone)</span></h4>
 <a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
 </div>
 <div class="md-docstring-content">
@@ -391,11 +393,10 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L263-L278" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 263-278</a><pre><code class="language-julia">function _proc_dsmr_sensor_peak!(s::ProcBase.ProcState, id::AbstractString, zone)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L258-L276" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 258-276</a><pre><code class="language-julia">function _step_dsmr_sensor_peak!(s::StepBase.PipelineState, id::AbstractString, zone)
     value = s.data
-    value isa AbstractDict &amp;&amp; haskey(value, "t") &amp;&amp; haskey(value, "v") || dsmr_fail("Missing timestamp/value payload for peak sensor update")
-    ha = Hass.client()
-    Hass.entity_exists(ha, id) || dsmr_fail("Entity $id not found for sensor update")
+    value isa AbstractDict &amp;&amp; haskey(value, "t") &amp;&amp; haskey(value, "v") ||
+        dsmr_fail("Missing timestamp/value payload for peak sensor update")
     month = Base.parse(Int, Dates.format(ZonedDateTime(unix2datetime(value["t"]), zone; from_utc = true), "yymm"))
     qpeaks = get!(() -&gt; Dict{String,Any}[], s.state, :qpeak)
     n = length(qpeaks)
@@ -404,7 +405,11 @@ end</code></pre></div>
     push!(qpeaks, Dict{String,Any}("m" =&gt; month, "t" =&gt; value["t"], "v" =&gt; value["v"]))
     runmeanpeak = n == 13 ? sum(p["v"] for p in qpeaks[2:end]) / 13 : nothing
     runmeanpeak === nothing || (s.state[:runmeanpeak] = runmeanpeak)
-    Hass.set_state(ha, id, value["v"]; attributes = Dict{String,Any}("time" =&gt; value["t"], "peaks" =&gt; qpeaks, "mpeak" =&gt; meanpeak, "rpeak" =&gt; runmeanpeak))
+    s.data = Dict{String,Any}(
+        "state" =&gt; value["v"],
+        "attr" =&gt; Dict{String,Any}("time" =&gt; value["t"], "peaks" =&gt; qpeaks, "mpeak" =&gt; meanpeak, "rpeak" =&gt; runmeanpeak),
+    )
+    Hass.StepHass.set_sensor_attr(; id, state = s)
     return nothing
 end</code></pre></div>
 </div>
@@ -423,7 +428,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L182-L190" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 182-190</a><pre><code class="language-julia">function dsmr_accept_p1(topic, payload)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L177-L185" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 177-185</a><pre><code class="language-julia">function dsmr_accept_p1(topic, payload)
     length(payload) &gt; 1100 || return false
     parts = split(payload, '!')
     length(parts) == 4 || return false
@@ -441,10 +446,10 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Return the CRC-16 of <code class="md-code-inline">txt</code> as upper case hex text.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L166-L172" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 166-172</a><pre><code class="language-julia">function dsmr_crc16(txt::AbstractString)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L161-L167" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 161-167</a><pre><code class="language-julia">function dsmr_crc16(txt::AbstractString)
     crc = 0x0000
     for b in codeunits(txt)
-        crc = (DSMR_CRC16[(crc ⊻ b) &amp; 0xff + 1] ⊻ (crc &gt;&gt; 8)) &amp; 0xffff
+        crc = (DSMR_CRC16[(crc⊻b)&amp;0xff+1] ⊻ (crc &gt;&gt; 8)) &amp; 0xffff
     end
     return uppercase(string(crc; base = 16))
 end</code></pre></div>
@@ -457,7 +462,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Throw a pipeline stop with the type <code class="md-code-inline">ERROR</code> and the message <code class="md-code-inline">msg</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L197-L197" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 197-197</a><pre><code class="language-julia">dsmr_fail(msg) = throw(ProcBase.PipelineStop(msg, ProcBase.ERROR))</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L192-L192" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 192-192</a><pre><code class="language-julia">dsmr_fail(msg) = throw(StepBase.PipelineStop(msg, StepBase.ERROR))</code></pre></div>
 </div>
 <div class="md-docstring" id="dsmr_tstamp_parser-Tuple{Any}">
 <div class="md-docstring-header">
@@ -472,7 +477,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L206-L218" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 206-218</a><pre><code class="language-julia">function dsmr_tstamp_parser(zone)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L201-L213" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 201-213</a><pre><code class="language-julia">function dsmr_tstamp_parser(zone)
     fmt = DateFormat("yymmddHHMMSS")
     return function (text)
         local_time = DateTime(text[1:12], fmt) + Year(2000)
@@ -501,124 +506,126 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L293-L413" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 293-413</a><pre><code class="language-julia">function on_p1(app, data)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L291-L413" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 291-413</a><pre><code class="language-julia">function on_p1(app, data)
     ctx = context(app)
     gates = ctx.state[:gates]
     zone = localtime_tz(ctx.store.local_time)
     to_tstamp = dsmr_tstamp_parser(zone)
-    s = ProcBase.ProcState(data["payload"]; trig = "dsmr_p1")
-    ProcBuffer.init_buffer(; state = s)
+    s = StepBase.PipelineState(data["payload"]; trig = "dsmr_p1")
+    StepBuffer.init_buffer(; state = s)
     # timestamp
-    ProcBase.section(s; log = true) do
-        ProcRegex.tstamp_re(; state = s, pattern = r"0-0:1.0.0\((\d{12}[SW])\)", parse = to_tstamp)
+    StepBase.section(s; log = true) do
+        StepRegex.tstamp_re(; state = s, pattern = r"0-0:1.0.0\((\d{12}[SW])\)", parse = to_tstamp)
         s.data = string(ZonedDateTime(unix2datetime(s.data), zone; from_utc = true))
-        Hass.ProcHass.set_timestamp("sensor.dsmr")(s)
+        Hass.StepHass.set_timestamp(; prefix = "sensor.dsmr", state = s)
     end
     # consumption T1, T2 and total
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:1.8.1\((\d{6}\.\d{3})\*kWh\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:1.8.1\((\d{6}\.\d{3})\*kWh\)", digits = 3)
         gates[:cons_t1](s)
         s.state[:cons_t1] = s.data
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_cons_t1")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_cons_t1", state = s)
     end
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:1.8.2\((\d{6}\.\d{3})\*kWh\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:1.8.2\((\d{6}\.\d{3})\*kWh\)", digits = 3)
         gates[:cons_t2](s)
         s.state[:cons_t2] = s.data
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_cons_t2")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_cons_t2", state = s)
     end
-    ProcBase.section(s; log = true) do
+    StepBase.section(s; log = true) do
         haskey(s.state, :cons_t1) &amp;&amp; haskey(s.state, :cons_t2) ||
-            throw(ProcBase.PipelineStop("cons_t1 and cons_t2 readings missing", ProcBase.SILENT))
+            throw(StepBase.PipelineStop("cons_t1 and cons_t2 readings missing", StepBase.SILENT))
         s.data = round(s.state[:cons_t1] + s.state[:cons_t2]; digits = 3)
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_cons")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_cons", state = s)
     end
     # production T1, T2 and total
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:2.8.1\((\d{6}\.\d{3})\*kWh\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:2.8.1\((\d{6}\.\d{3})\*kWh\)", digits = 3)
         gates[:prod_t1](s)
         s.state[:prod_t1] = s.data
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_prod_t1")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_prod_t1", state = s)
     end
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:2.8.2\((\d{6}\.\d{3})\*kWh\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:2.8.2\((\d{6}\.\d{3})\*kWh\)", digits = 3)
         gates[:prod_t2](s)
         s.state[:prod_t2] = s.data
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_prod_t2")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_prod_t2", state = s)
     end
-    ProcBase.section(s; log = true) do
+    StepBase.section(s; log = true) do
         haskey(s.state, :prod_t1) &amp;&amp; haskey(s.state, :prod_t2) ||
-            throw(ProcBase.PipelineStop("prod_t1 and prod_t2 readings missing", ProcBase.SILENT))
+            throw(StepBase.PipelineStop("prod_t1 and prod_t2 readings missing", StepBase.SILENT))
         s.data = round(s.state[:prod_t1] + s.state[:prod_t2]; digits = 3)
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_prod")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_prod", state = s)
     end
     # immediate readings: tariff, power, current, voltage, switch position
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.int_re(; state = s, pattern = r"0-0:96.14.0\((000[12])\)")
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.int_re(; state = s, pattern = r"0-0:96.14.0\((000[12])\)")
         gates[:sw_tariff](s)
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_sw_tariff")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_sw_tariff", state = s)
     end
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:1.7.0\((\d{2}\.\d{3})\*kW\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:1.7.0\((\d{2}\.\d{3})\*kW\)", digits = 3)
         gates[:power_cons](s)
-        Hass.ProcHass.set_sensor("sensor.dsmr_power_cons")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_power_cons", state = s)
     end
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:2.7.0\((\d{2}\.\d{3})\*kW\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:2.7.0\((\d{2}\.\d{3})\*kW\)", digits = 3)
         gates[:power_prod](s)
-        Hass.ProcHass.set_sensor("sensor.dsmr_power_prod")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_power_prod", state = s)
     end
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:31.7.0\((\d{3}\.\d{2})\*A\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:31.7.0\((\d{3}\.\d{2})\*A\)", digits = 3)
         gates[:current](s)
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_current")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_current", state = s)
     end
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:32.7.0\((\d{3}\.\d{1})\*V\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:32.7.0\((\d{3}\.\d{1})\*V\)", digits = 3)
         gates[:voltage](s)
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_voltage")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_voltage", state = s)
     end
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.int_re(; state = s, pattern = r"0-0:96.3.10\(([012])\)")
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.int_re(; state = s, pattern = r"0-0:96.3.10\(([012])\)")
         gates[:sw_pos](s)
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_sw_pos")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_sw_pos", state = s)
     end
     # quarter-hourly run and peaks
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        ProcRegex.float_re(; state = s, pattern = r"1-0:1.4.0\((\d{2}\.\d{3})\*kW\)", digits = 3)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        StepRegex.float_re(; state = s, pattern = r"1-0:1.4.0\((\d{2}\.\d{3})\*kW\)", digits = 3)
         gates[:quart_run](s)
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_quart_run")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_quart_run", state = s)
     end
-    ProcBase.section(s; log = true, stop = ProcBase.SILENT) do
-        _proc_dsmr_month_peaks!(s, to_tstamp, zone)
+    StepBase.section(s; log = true, stop = StepBase.SILENT) do
+        _step_dsmr_month_peaks!(s, to_tstamp, zone)
         s.state[:qpeak] = s.data
     end
-    ProcBase.section(s; log = true) do
-        ProcRegex.float_and_tstamp_re(; state = s, pattern = r"1-0:1.6.0\((\d{12}[SW])\)\((\d{2}\.\d{3})\*kW\)", digits = 3, parse = to_tstamp)
-        _proc_dsmr_sensor_peak!(s, "sensor.dsmr_elek_quart_month", zone)
+    StepBase.section(s; log = true) do
+        StepRegex.float_and_tstamp_re(;
+            state = s,
+            pattern = r"1-0:1.6.0\((\d{12}[SW])\)\((\d{2}\.\d{3})\*kW\)",
+            digits = 3,
+            parse = to_tstamp,
+        )
+        _step_dsmr_sensor_peak!(s, "sensor.dsmr_elek_quart_month", zone)
     end
-    ProcBase.section(s; log = true) do
+    StepBase.section(s; log = true) do
         value = get(s.state, :meanpeak, nothing)
-        value === nothing &amp;&amp; throw(ProcBase.PipelineStop("meanpeak not available", ProcBase.SILENT))
+        value === nothing &amp;&amp; throw(StepBase.PipelineStop("meanpeak not available", StepBase.SILENT))
         s.data = value
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_quart_mean")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_quart_mean", state = s)
     end
-    ProcBase.section(s; log = true) do
+    StepBase.section(s; log = true) do
         value = get(s.state, :runmeanpeak, nothing)
-        value === nothing &amp;&amp; throw(ProcBase.PipelineStop("runmeanpeak not available", ProcBase.SILENT))
+        value === nothing &amp;&amp; throw(StepBase.PipelineStop("runmeanpeak not available", StepBase.SILENT))
         s.data = value
-        Hass.ProcHass.set_sensor("sensor.dsmr_elek_quart_rmean")(s)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_quart_rmean", state = s)
     end
     # gas meter reading
-    ProcBase.section(s; log = true) do
-        ProcRegex.float_and_tstamp_re(; state = s, pattern = r"0-1:24.2.3\((\d{12}[SW])\)\(([\d.]+)\*m3\)", digits = 3, parse = to_tstamp)
+    StepBase.section(s; log = true) do
+        StepRegex.float_and_tstamp_re(; state = s, pattern = r"0-1:24.2.3\((\d{12}[SW])\)\(([\d.]+)\*m3\)", digits = 3, parse = to_tstamp)
         value = s.data
-        value isa AbstractDict &amp;&amp; haskey(value, "v") &amp;&amp; haskey(value, "t") ||
-            dsmr_fail("Missing value/time payload for sensor update")
-        ha = Hass.client()
-        Hass.entity_exists(ha, "sensor.dsmr_gas_cons") ||
-            dsmr_fail("Entity sensor.dsmr_gas_cons not found for sensor update")
-        Hass.set_state(ha, "sensor.dsmr_gas_cons", value["v"]; attributes = Dict{String,Any}("time" =&gt; value["t"]))
+        value isa AbstractDict &amp;&amp; haskey(value, "v") &amp;&amp; haskey(value, "t") || dsmr_fail("Missing value/time payload for sensor update")
+        s.data = Dict{String,Any}("state" =&gt; value["v"], "attr" =&gt; Dict{String,Any}("time" =&gt; value["t"]))
+        Hass.StepHass.set_sensor_attr(; id = "sensor.dsmr_gas_cons", state = s)
     end
     return nothing
 end</code></pre></div>
@@ -632,10 +639,10 @@ end</code></pre></div>
 <p>Publish the uptime of the meter reader (<code class="md-code-inline">data[&quot;payload&quot;]</code>).</p>
 </div>
 <div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L425-L431" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 425-431</a><pre><code class="language-julia">function on_uptime(app, data)
-    state = ProcBase.ProcState(data["payload"]; trig = "dsmr_uptime")
-    ProcBase.section(state; log = true) do
-        ProcConversion.to_int(; state, value = state.data)
-        Hass.ProcHass.set_sensor("sensor.dsmr_uptime")(state)
+    state = StepBase.PipelineState(data["payload"]; trig = "dsmr_uptime")
+    StepBase.section(state; log = true) do
+        StepConversion.to_int(; state, value = state.data)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_uptime", state)
     end
 end</code></pre></div>
 </div>
@@ -648,10 +655,10 @@ end</code></pre></div>
 <p>Publish the water meter reading (<code class="md-code-inline">data[&quot;payload&quot;]</code>).</p>
 </div>
 <div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_mqtt/dsmr.jl.html#L416-L422" target="_blank" rel="noopener">project/apps/a_mqtt/dsmr.jl, lines 416-422</a><pre><code class="language-julia">function on_water(app, data)
-    state = ProcBase.ProcState(data["payload"]; trig = "dsmr_water")
-    ProcBase.section(state; log = true) do
-        ProcConversion.to_int(; state, value = state.data)
-        Hass.ProcHass.set_sensor("sensor.dsmr_water_cons")(state)
+    state = StepBase.PipelineState(data["payload"]; trig = "dsmr_water")
+    StepBase.section(state; log = true) do
+        StepConversion.to_int(; state, value = state.data)
+        Hass.StepHass.set_sensor(; id = "sensor.dsmr_water_cons", state)
     end
 end</code></pre></div>
 </div>
@@ -672,6 +679,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../../../siteinfo.js"></script>
   <script src="../../../../../../versions.js"></script>
-  <script src="../../../../../assets/materialdocs.js?v=ca4ecb8f"></script>
+  <script src="../../../../../assets/materialdocs.js?v=55787e52"></script>
 </body>
 </html>

@@ -331,41 +331,20 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L316" href="#L316">316</a>
 <a id="L317" href="#L317">317</a>
 <a id="L318" href="#L318">318</a>
-<a id="L319" href="#L319">319</a>
-<a id="L320" href="#L320">320</a>
-<a id="L321" href="#L321">321</a>
-<a id="L322" href="#L322">322</a>
-<a id="L323" href="#L323">323</a>
-<a id="L324" href="#L324">324</a>
-<a id="L325" href="#L325">325</a>
-<a id="L326" href="#L326">326</a>
-<a id="L327" href="#L327">327</a>
-<a id="L328" href="#L328">328</a>
-<a id="L329" href="#L329">329</a>
-<a id="L330" href="#L330">330</a>
-<a id="L331" href="#L331">331</a>
-<a id="L332" href="#L332">332</a>
-<a id="L333" href="#L333">333</a>
-<a id="L334" href="#L334">334</a>
-<a id="L335" href="#L335">335</a>
-<a id="L336" href="#L336">336</a>
-<a id="L337" href="#L337">337</a>
-<a id="L338" href="#L338">338</a>
-<a id="L339" href="#L339">339</a></div>
-<pre><code class="language-julia">using .ProcBase
-using .ProcConversion
-using .ProcTolerance
-using .ProcRegex
-using .ProcBuffer
+<a id="L319" href="#L319">319</a></div>
+<pre><code class="language-julia">using .StepBase
+using .StepConversion
+using .StepTolerance
+using .StepRegex
+using .StepBuffer
 
 """Enovates EV charger Modbus app.
 
-Owns one lazy `Modbus.Connection`, polls charger register blocks, decodes values through `Procs`, publishes telemetry and
-connection counters, and queues setpoint writes from the command helper. Device connection settings and command entities
+Owns one lazy `Modbus.Connection`, polls charger register blocks, decodes values through the `Step*` modules, publishes telemetry and
+queues setpoint writes from the command helper. Device connection settings and command entities
 are defined in `app_config`; `terminate!` closes the connection and removes no shared module state.
 
 # Main helpers
-- `_enovates_publish_status`: publish connection counters and process queued writes.
 - `on_command`: convert current or power commands into register-400 milliamps.
 """
 # =============================================================================
@@ -375,8 +354,8 @@ are defined in `app_config`; `terminate!` closes the connection and removes no s
 # Enovates app: reads the Enovates EV charger over Modbus TCP and publishes the readings to Home Assistant.
 #
 # Every few minutes the app reads the register ranges of the charger with the `Modbus` module and writes the values to the
-# `sensor.enovates_*` entities, which must exist in Home Assistant (the AppDaemon packager creates them). After every poll
-# the app also publishes the counters of the connection to `sensor.enovates_modbus_status/retries/reconnect`.
+# `sensor.enovates_*` entities, which must exist in Home Assistant (the AppDaemon packager creates them). The state of the
+# connection is reported by the link health (`modbus:host:port`), not by sensors.
 #
 # The charger current is set with a command in the input text `input_text.enovates_cmd`, written as `command:value`:
 # - `set_c_cur:16` sets the charging current to 16 A.
@@ -494,33 +473,12 @@ function app_counters(app::AppEnovates)
     return conn === nothing ? (; retry = 0, reconn = 0) : Modbus.counters(conn)
 end
 
-"""
-Publish the status, retry and reconnect counters of the connection and send the queued writes.
-
-# Arguments
-- `app`: the app.
-- `conn`: Modbus connection.
-"""
-function _enovates_publish_status(app, conn)
-    st = Modbus.status(conn)
-    prefix = context(app).config.monitor_prefix
-    for (suffix, value) in (("status", st.status), ("retries", st.n_retries), ("reconnect", st.n_reconnect))
-        state = ProcBase.ProcState(value; trig = "modbus_$suffix")
-        ProcBase.section(state; log = true) do
-            Hass.ProcHass.set_sensor("sensor.$(prefix)_modbus_$suffix")(state)
-        end
-    end
-    Modbus.process_writes!(conn)
-    return nothing
-end
-
 "Poll registers `first` to `last` into the buffer of `state`; a failed poll is logged as a stop of the run and returns `false`."
 function _enovates_poll!(state, conn, first::Integer, last::Integer)
-    ProcBase.section(state; log = true) do
-        state.buffer = Modbus.poll_buffer(conn, 3, first, last)
-        state.bufferpos = 1
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.read_buffer(; conn, fc = 3, first, last, state)
     end
-    return state.stop == ProcBase.OK
+    return state.stop == StepBase.OK
 end
 
 # -----------------------------------------------------------------------------
@@ -530,130 +488,129 @@ end
 "Poll the firmware version (registers 0 to 1)."
 function on_version(app, data)
     conn = _enovates_conn(app)
-    state = ProcBase.ProcState(nothing; trig = "enovates_version")
-    ProcBase.section(state; log = true) do
-        state.buffer = Modbus.poll_buffer(conn, 3, 0, 1)
-        state.bufferpos = 1
-        ProcBuffer.read_uint32(; state)
+    state = StepBase.PipelineState(nothing; trig = "enovates_version")
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.read_buffer(; conn, fc = 3, first = 0, last = 1, state)
+        StepBuffer.read_uint32(; state)
         raw = state.data
         state.data = round((raw &gt;&gt; 16) + (raw &amp; 0xffff) / 100; digits = 2)
-        Hass.ProcHass.set_sensor("sensor.enovates_version")(state)
+        Hass.StepHass.set_sensor(; id = "sensor.enovates_version", state)
     end
-    timestamp_state = ProcBase.ProcState(localtime_iso(app); trig = "timestamp")
-    ProcBase.section(timestamp_state; log = true) do
-        Hass.ProcHass.set_timestamp("sensor.$(context(app).config.monitor_prefix)")(timestamp_state)
+    timestamp_state = StepBase.PipelineState(localtime_iso(app); trig = "timestamp")
+    StepBase.section(timestamp_state; log = true) do
+        Hass.StepHass.set_timestamp(; prefix = "sensor.$(context(app).config.monitor_prefix)", state = timestamp_state)
     end
-    _enovates_publish_status(app, conn)
+    Modbus.process_writes!(conn)
     return nothing
 end
 
 "Poll the OCPP, load shedding, load, contactor and LED states (registers 52 to 56)."
 function on_state(app, data)
     conn = _enovates_conn(app)
-    state = ProcBase.ProcState(nothing; trig = "enovates_state")
+    state = StepBase.PipelineState(nothing; trig = "enovates_state")
     if _enovates_poll!(state, conn, 52, 56)
-        ProcBase.section(state; log = true) do
-            ProcBuffer.read_sint16(; state)
-            Hass.ProcHass.set_sensor("sensor.enovates_occp_state")(state)
+        StepBase.section(state; log = true) do
+            StepBuffer.read_sint16(; state)
+            Hass.StepHass.set_sensor(; id = "sensor.enovates_occp_state", state)
         end
-        ProcBase.section(state; log = true) do
-            ProcBuffer.read_sint16(; state)
-            Hass.ProcHass.set_sensor("sensor.enovates_load_shedding")(state)
+        StepBase.section(state; log = true) do
+            StepBuffer.read_sint16(; state)
+            Hass.StepHass.set_sensor(; id = "sensor.enovates_load_shedding", state)
         end
-        ProcBase.section(state; log = true) do
-            ProcBuffer.read_sint16(; state)
-            Hass.ProcHass.set_sensor("sensor.enovates_load_state")(state)
+        StepBase.section(state; log = true) do
+            StepBuffer.read_sint16(; state)
+            Hass.StepHass.set_sensor(; id = "sensor.enovates_load_state", state)
         end
-        ProcBase.section(state; log = true) do
-            ProcBuffer.read_sint16(; state)
-            Hass.ProcHass.set_sensor("sensor.enovates_cont_state")(state)
+        StepBase.section(state; log = true) do
+            StepBuffer.read_sint16(; state)
+            Hass.StepHass.set_sensor(; id = "sensor.enovates_cont_state", state)
         end
-        ProcBase.section(state; log = true) do
-            ProcBuffer.read_sint16(; state)
-            Hass.ProcHass.set_sensor("sensor.enovates_led_idx")(state)
+        StepBase.section(state; log = true) do
+            StepBuffer.read_sint16(; state)
+            Hass.StepHass.set_sensor(; id = "sensor.enovates_led_idx", state)
         end
     end
-    timestamp_state = ProcBase.ProcState(localtime_iso(app); trig = "timestamp")
-    ProcBase.section(timestamp_state; log = true) do
-        Hass.ProcHass.set_timestamp("sensor.$(context(app).config.monitor_prefix)")(timestamp_state)
+    timestamp_state = StepBase.PipelineState(localtime_iso(app); trig = "timestamp")
+    StepBase.section(timestamp_state; log = true) do
+        Hass.StepHass.set_timestamp(; prefix = "sensor.$(context(app).config.monitor_prefix)", state = timestamp_state)
     end
-    _enovates_publish_status(app, conn)
+    Modbus.process_writes!(conn)
     return nothing
 end
 
 "Poll the current, voltage, power, wallbox current and total energy (registers 200 to 217)."
 function on_power(app, data)
     conn = _enovates_conn(app)
-    state = ProcBase.ProcState(nothing; trig = "enovates_power")
+    state = StepBase.PipelineState(nothing; trig = "enovates_power")
     if _enovates_poll!(state, conn, 200, 217)
-        ProcBase.section(state; log = true) do
-            ProcBuffer.read_sint16_scale(; state, scale = 0.001, digits = 3)
-            Hass.ProcHass.set_sensor("sensor.enovates_current")(state)
+        StepBase.section(state; log = true) do
+            StepBuffer.read_sint16_scale(; state, scale = 0.001, digits = 3)
+            Hass.StepHass.set_sensor(; id = "sensor.enovates_current", state)
         end
-        ProcBase.section(state; log = true) do
+        StepBase.section(state; log = true) do
             state.bufferpos += 4
-            ProcBuffer.read_sint16(; state)
-            Hass.ProcHass.set_sensor("sensor.enovates_voltage")(state)
+            StepBuffer.read_sint16(; state)
+            Hass.StepHass.set_sensor(; id = "sensor.enovates_voltage", state)
         end
-        ProcBase.section(state; log = true) do
+        StepBase.section(state; log = true) do
             state.bufferpos += 4
-            ProcBuffer.read_sint16_scale(; state, scale = 0.001, digits = 3)
-            Hass.ProcHass.set_sensor("sensor.enovates_power")(state)
+            StepBuffer.read_sint16_scale(; state, scale = 0.001, digits = 3)
+            Hass.StepHass.set_sensor(; id = "sensor.enovates_power", state)
         end
-        ProcBase.section(state; log = true) do
+        StepBase.section(state; log = true) do
             state.bufferpos += 4
-            ProcBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
-            Hass.ProcHass.set_sensor("sensor.enovates_wallbox_current")(state)
+            StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+            Hass.StepHass.set_sensor(; id = "sensor.enovates_wallbox_current", state)
         end
-        ProcBase.section(state; log = true) do
+        StepBase.section(state; log = true) do
             state.bufferpos += 8
-            ProcBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
-            Hass.ProcHass.set_sensor("sensor.enovates_e_total")(state)
+            StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+            Hass.StepHass.set_sensor(; id = "sensor.enovates_e_total", state)
         end
     end
-    timestamp_state = ProcBase.ProcState(localtime_iso(app); trig = "timestamp")
-    ProcBase.section(timestamp_state; log = true) do
-        Hass.ProcHass.set_timestamp("sensor.$(context(app).config.monitor_prefix)")(timestamp_state)
+    timestamp_state = StepBase.PipelineState(localtime_iso(app); trig = "timestamp")
+    StepBase.section(timestamp_state; log = true) do
+        Hass.StepHass.set_timestamp(; prefix = "sensor.$(context(app).config.monitor_prefix)", state = timestamp_state)
     end
-    _enovates_publish_status(app, conn)
+    Modbus.process_writes!(conn)
     return nothing
 end
 
 "Poll the mode 3 state (registers 300 to 307)."
 function on_mode3(app, data)
     conn = _enovates_conn(app)
-    state = ProcBase.ProcState(nothing; trig = "enovates_mode3")
+    state = StepBase.PipelineState(nothing; trig = "enovates_mode3")
     if _enovates_poll!(state, conn, 300, 307)
-        ProcBase.section(state; log = true) do
-            ProcBuffer.read_sint16(; state)
-            Hass.ProcHass.set_sensor("sensor.enovates_mode3_state")(state)
+        StepBase.section(state; log = true) do
+            StepBuffer.read_sint16(; state)
+            Hass.StepHass.set_sensor(; id = "sensor.enovates_mode3_state", state)
         end
     end
-    timestamp_state = ProcBase.ProcState(localtime_iso(app); trig = "timestamp")
-    ProcBase.section(timestamp_state; log = true) do
-        Hass.ProcHass.set_timestamp("sensor.$(context(app).config.monitor_prefix)")(timestamp_state)
+    timestamp_state = StepBase.PipelineState(localtime_iso(app); trig = "timestamp")
+    StepBase.section(timestamp_state; log = true) do
+        Hass.StepHass.set_timestamp(; prefix = "sensor.$(context(app).config.monitor_prefix)", state = timestamp_state)
     end
-    _enovates_publish_status(app, conn)
+    Modbus.process_writes!(conn)
     return nothing
 end
 
 "Poll the current setpoint and show it as current and power."
 function on_current_set(app, data)
     conn = _enovates_conn(app)
-    state = ProcBase.ProcState(nothing; trig = "enovates_current_set")
+    state = StepBase.PipelineState(nothing; trig = "enovates_current_set")
     if _enovates_poll!(state, conn, ENOVATES_SETPOINT_REG, ENOVATES_SETPOINT_REG)
-        ProcBase.section(state; log = true) do
-            ProcBuffer.read_uint16_scale(; state, scale = 0.001, digits = 3)
-            Hass.ProcHass.set_sensor("sensor.enovates_current_set")(state)
-            ProcConversion.float_scale(; state, value = state.data, scale = ENOVATES_VOLTAGE / 1000, digits = 3)
-            Hass.ProcHass.set_sensor("sensor.enovates_power_set")(state)
+        StepBase.section(state; log = true) do
+            StepBuffer.read_uint16_scale(; state, scale = 0.001, digits = 3)
+            Hass.StepHass.set_sensor(; id = "sensor.enovates_current_set", state)
+            StepConversion.float_scale(; state, value = state.data, scale = ENOVATES_VOLTAGE / 1000, digits = 3)
+            Hass.StepHass.set_sensor(; id = "sensor.enovates_power_set", state)
         end
     end
-    timestamp_state = ProcBase.ProcState(localtime_iso(app); trig = "timestamp")
-    ProcBase.section(timestamp_state; log = true) do
-        Hass.ProcHass.set_timestamp("sensor.$(context(app).config.monitor_prefix)")(timestamp_state)
+    timestamp_state = StepBase.PipelineState(localtime_iso(app); trig = "timestamp")
+    StepBase.section(timestamp_state; log = true) do
+        Hass.StepHass.set_timestamp(; prefix = "sensor.$(context(app).config.monitor_prefix)", state = timestamp_state)
     end
-    _enovates_publish_status(app, conn)
+    Modbus.process_writes!(conn)
     return nothing
 end
 
@@ -687,7 +644,10 @@ function on_command(app, data)
     end
     @info("Enovates $name: write $text = $milliamps mA")
     conn = _enovates_conn(app)
-    Modbus.write_registers(conn, ENOVATES_SETPOINT_REG, milliamps; force = true)
+    state = StepBase.PipelineState(milliamps; trig = "enovates_command")
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.write_data(; conn, fc = 6, addr = ENOVATES_SETPOINT_REG, state)
+    end
     on_current_set(app, Dict{String,Any}())
     return nothing
 end</code></pre></div>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>base/integrations/hass/hass.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=c775671a">
+  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=8d07ab8d">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="base/integrations/hass/hass.jl — HASSapps_JL">
   <meta property="og:title" content="base/integrations/hass/hass.jl — HASSapps_JL">
@@ -49,6 +49,7 @@
         <a href="../../../../1_functional_description/system-overview/">System overview</a>
         <a href="../../../../1_functional_description/app-lifecycle/">App lifecycle</a>
         <a href="../../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+        <a href="../../../../1_functional_description/steps/">Steps</a>
       </div>
       <div class="md-nav-section md-nav-collapsed">
         <span class="md-nav-section-title">Development</span>
@@ -81,6 +82,7 @@
           <a href="../../../../api_files/core/app_reload/">App reload</a>
           <a href="../../../../api_files/core/app_stats/">App stats</a>
           <a href="../../../../api_files/core/app_health/">App health</a>
+          <a href="../../../../api_files/core/link_status/">Link status</a>
           <a href="../../../../api_files/core/callback_watch/">Callback watch</a>
           <a href="../../../../api_files/core/logging/">Logging</a>
           <a href="../../../../api_files/core/project_store/">Project store</a>
@@ -90,21 +92,20 @@
           <a href="../../../../api_files/core/time_util/">Time utilities</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
-          <span class="md-nav-section-title">Procs</span>
-          <a href="../../../../api_files/modules/procs/proc_base/">Base</a>
-          <a href="../../../../api_files/modules/procs/proc_buffer/">Buffer</a>
-          <a href="../../../../api_files/modules/procs/proc_conversion/">Conversion</a>
-          <a href="../../../../api_files/modules/procs/proc_regex/">Regex</a>
-          <a href="../../../../api_files/modules/procs/proc_stat/">Stat</a>
-          <a href="../../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+          <span class="md-nav-section-title">Steps</span>
+          <a href="../../../../api_files/modules/steps/step_base/">Base</a>
+          <a href="../../../../api_files/modules/steps/step_buffer/">Buffer</a>
+          <a href="../../../../api_files/modules/steps/step_conversion/">Conversion</a>
+          <a href="../../../../api_files/modules/steps/step_regex/">Regex</a>
+          <a href="../../../../api_files/modules/steps/step_stat/">Stat</a>
+          <a href="../../../../api_files/modules/steps/step_tolerance/">Tolerance</a>
         </div>
         <div class="md-nav-section">
           <span class="md-nav-section-title">Hass</span>
           <a href="../../../../api_files/integrations/hass/hass/" class="md-nav-active">Module</a>
           <a href="../../../../api_files/integrations/hass/types/">Types</a>
           <a href="../../../../api_files/integrations/hass/connection/">Connection</a>
-          <a href="../../../../api_files/integrations/hass/api/">API</a>
-          <a href="../../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+          <a href="../../../../api_files/integrations/hass/step_hass/">StepHass</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HassSim</span>
@@ -117,10 +118,12 @@
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HttpCall</span>
           <a href="../../../../api_files/integrations/http_call/http_call/">Module</a>
+          <a href="../../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../../api_files/integrations/modbus/modbus/">Module</a>
+          <a href="../../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
         </div>
       </div>
       <div class="md-nav-section md-nav-collapsed">
@@ -171,6 +174,10 @@
             <a href="../../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
             <a href="../../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
           </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_system</span>
+            <a href="../../../../api_files/project/apps/a_system/integration_monitor/">Integration Monitor</a>
+          </div>
         </div>
       </div>
       <a href="../../../../todos/">TODOs</a>
@@ -192,13 +199,628 @@
 function initialize!(app::MyApp)
     ha = Hass.client()
     S = Hass.services(ha)
-    Hass.state(ha, &quot;sensor.temp&quot;).state
+    Hass.entity_state(ha, &quot;sensor.temp&quot;).state
     S.light.turn_on(entity_id=&quot;light.kitchen&quot;, brightness=120)
     S.notify.notify(message=&quot;Hello&quot;)
 end</code></pre>
 </div>
 <h1 id="Files" class="md-heading">Files<a href="#Files" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
-<p><code class="md-code-inline">types.jl</code> types and helpers, <code class="md-code-inline">connection.jl</code> websocket, events, reconnect, start and stop, <code class="md-code-inline">api.jl</code> cache reads, services, REST and templates, <code class="md-code-inline">proc_hass.jl</code> Home Assistant processor steps.</p>
+<p><code class="md-code-inline">types.jl</code> types and helpers, <code class="md-code-inline">connection.jl</code> websocket, events, reconnect, start and stop, <code class="md-code-inline">step_hass.jl</code> Home Assistant steps. The client functions (cache reads, services, REST and templates) are in this file.</p>
+<div class="md-docstring" id="Main.Hass.ServiceDomain">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>Main.Hass.ServiceDomain</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>The services of one domain; <code class="md-code-inline">getproperty</code> returns a function that calls the service.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+<li><p><code class="md-code-inline">domain::Symbol</code>: Service domain, e.g. <code class="md-code-inline">:light</code>.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L157-L160" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 157-160</a><pre><code class="language-julia">struct ServiceDomain
+    c::Client
+    domain::Symbol
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.Services">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>Main.Hass.Services</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>All services of a client; <code class="md-code-inline">getproperty</code> returns the <a href="../../../../api_files/integrations/hass/hass/#Main.Hass.ServiceDomain"><code class="md-code-inline">ServiceDomain</code></a> of a domain.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L146-L148" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 146-148</a><pre><code class="language-julia">struct Services
+    c::Client
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass._iso-Tuple{AbstractString}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass._iso</code><span class="md-kind">function</span><span class="md-docstring-sig">_iso(x::AbstractString)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Format a time for the REST API: strings pass through, a <code class="md-code-inline">DateTime</code> is taken as UTC.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L415-L415" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 415-415</a><pre><code class="language-julia">_iso(x::AbstractString) = String(x)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass._merged_attributes-Tuple{Main.Hass.Client, AbstractString, Any, Bool}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass._merged_attributes</code><span class="md-kind">function</span><span class="md-docstring-sig">_merged_attributes(c::Client, id::AbstractString, attributes, replace::Bool)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the attributes to send for <code class="md-code-inline">id</code>: the cached ones with <code class="md-code-inline">attributes</code> on top, or only <code class="md-code-inline">attributes</code> with <code class="md-code-inline">replace</code>.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L394-L400" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 394-400</a><pre><code class="language-julia">function _merged_attributes(c::Client, id::AbstractString, attributes, replace::Bool)
+    new = Dict{String,Any}(string(k) =&gt; v for (k, v) in attributes)
+    replace &amp;&amp; return new
+    old = lock(() -&gt; get(c.cache, id, nothing), c.lock)
+    old === nothing &amp;&amp; return new
+    return merge(old.attributes, new)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass._period-Tuple{Any, Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass._period</code><span class="md-kind">function</span><span class="md-docstring-sig">_period(start_time, end_time, days)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return <code class="md-code-inline">(start_time, end_time)</code>; <code class="md-code-inline">days</code> counts back from <code class="md-code-inline">end_time</code> (default now) and replaces <code class="md-code-inline">start_time</code>.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">start_time</code>: start of the period, or <code class="md-code-inline">nothing</code>.</p>
+</li>
+<li><p><code class="md-code-inline">end_time</code>: end of the period, or <code class="md-code-inline">nothing</code>.</p>
+</li>
+<li><p><code class="md-code-inline">days</code>: number of days to look back, or <code class="md-code-inline">nothing</code>.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L427-L433" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 427-433</a><pre><code class="language-julia">function _period(start_time, end_time, days)
+    days === nothing &amp;&amp; return start_time, end_time
+    end_time === nothing &amp;&amp; (end_time = Dates.now(Dates.UTC))
+    end_time isa Dates.AbstractDateTime ||
+        throw(ArgumentError("end_time must be a DateTime when days is used"))
+    return end_time - Dates.Day(days), end_time
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass._response_flag-Tuple{Main.Hass.Client, Any, Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass._response_flag</code><span class="md-kind">function</span><span class="md-docstring-sig">_response_flag(c::Client, domain, service, requested)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the <code class="md-code-inline">response</code> flag for a service call: set when the service must return a response, and when it may return one unless the caller chose.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+<li><p><code class="md-code-inline">domain</code>: service domain.</p>
+</li>
+<li><p><code class="md-code-inline">service</code>: service name.</p>
+</li>
+<li><p><code class="md-code-inline">requested</code>: the caller&#39;s choice, or <code class="md-code-inline">nothing</code>.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L205-L214" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 205-214</a><pre><code class="language-julia">function _response_flag(c::Client, domain, service, requested)
+    info = lock(
+        () -&gt; get(get(c.defs, domain, Dict{String,Any}()), service, Dict{String,Any}()),
+        c.lock,
+    )
+    resp = get(info, "response", nothing)
+    resp isa Dict || return requested
+    get(resp, "optional", true) === false &amp;&amp; return true
+    return requested === nothing ? true : requested
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.call_service-Tuple{Main.Hass.Client, AbstractString}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.call_service</code><span class="md-kind">function</span><span class="md-docstring-sig">call_service(c::Client, service::AbstractString; target = nothing, entity_id = nothing, return_response = nothing, timeout = nothing, data...)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Call <code class="md-code-inline">&quot;domain/service&quot;</code>. Extra keywords are the service data (<code class="md-code-inline">nothing</code> values are dropped). <code class="md-code-inline">return_response</code> is set automatically for services that return a response. Throws <a href="../../../../api_files/integrations/hass/types/#Main.Hass.HassError"><code class="md-code-inline">HassError</code></a> on failure.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+<li><p><code class="md-code-inline">service::AbstractString</code>: <code class="md-code-inline">&quot;domain/service&quot;</code>.</p>
+</li>
+</ul>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">target=nothing</code>: target of the call, e.g. <code class="md-code-inline">Dict(&quot;entity_id&quot; =&gt; ...)</code>.</p>
+</li>
+<li><p><code class="md-code-inline">entity_id=nothing</code>: shorthand for <code class="md-code-inline">target=Dict(&quot;entity_id&quot; =&gt; ...)</code>.</p>
+</li>
+<li><p><code class="md-code-inline">return_response=nothing</code>: ask for a response; <code class="md-code-inline">nothing</code> lets the service definition decide.</p>
+</li>
+<li><p><code class="md-code-inline">timeout=nothing</code>: seconds to wait for the reply; <code class="md-code-inline">nothing</code> uses the client timeout.</p>
+</li>
+<li><p><code class="md-code-inline">data...</code>: service data.</p>
+</li>
+</ul>
+<p><strong>Returns</strong></p>
+<p>The result, which holds the <code class="md-code-inline">&quot;response&quot;</code> when one was requested.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L234-L253" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 234-253</a><pre><code class="language-julia">function call_service(c::Client, service::AbstractString; target = nothing, entity_id = nothing, return_response = nothing, timeout = nothing, data...)
+    parts = split(service, '/'; limit = 2)
+    length(parts) == 2 ||
+        throw(ArgumentError("Service must look like \"domain/service\": $service"))
+    payload = Dict{String,Any}(
+        "type" =&gt; "call_service",
+        "domain" =&gt; parts[1],
+        "service" =&gt; parts[2],
+    )
+    sdata = Dict{String,Any}(string(k) =&gt; v for (k, v) in data if v !== nothing)
+    isempty(sdata) || (payload["service_data"] = sdata)
+    flag = _response_flag(c, parts[1], parts[2], return_response)
+    flag === nothing || (payload["return_response"] = flag)
+    if target !== nothing
+        payload["target"] = target
+    elseif entity_id !== nothing
+        payload["target"] = Dict("entity_id" =&gt; entity_id)
+    end
+    return command(c, payload; timeout = timeout === nothing ? c.timeout : timeout)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.call_ws-Tuple{Main.Hass.Client, AbstractDict}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.call_ws</code><span class="md-kind">function</span><span class="md-docstring-sig">call_ws(c::Client, payload::AbstractDict; timeout = nothing)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Send any websocket message, e.g. <code class="md-code-inline">call_ws(c, Dict(&quot;type&quot; =&gt; &quot;get_panels&quot;))</code>; <code class="md-code-inline">id</code> is added.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+<li><p><code class="md-code-inline">payload::AbstractDict</code>: message to send.</p>
+</li>
+</ul>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">timeout=nothing</code>: seconds to wait for the reply; <code class="md-code-inline">nothing</code> uses the client timeout.</p>
+</li>
+</ul>
+<p><strong>Returns</strong></p>
+<p>The result of the reply.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L287-L291" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 287-291</a><pre><code class="language-julia">call_ws(c::Client, payload::AbstractDict; timeout = nothing) = command(
+    c,
+    Dict{String,Any}(string(k) =&gt; v for (k, v) in pairs(payload));
+    timeout = timeout === nothing ? c.timeout : timeout,
+)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.config-Tuple{Main.Hass.Client}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.config</code><span class="md-kind">function</span><span class="md-docstring-sig">config(c::Client)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return a copy of the Home Assistant config as last fetched (version, time zone, <code class="md-code-inline">state</code>, ...).</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L126-L126" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 126-126</a><pre><code class="language-julia">config(c::Client) = lock(() -&gt; deepcopy(c.config), c.lock)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.entity_exists-Tuple{Main.Hass.Client, AbstractString}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.entity_exists</code><span class="md-kind">function</span><span class="md-docstring-sig">entity_exists(c::Client, id::AbstractString; remote::Bool = false)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return whether the entity exists, in the cache or, with <code class="md-code-inline">remote=true</code>, in Home Assistant itself.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+<li><p><code class="md-code-inline">id::AbstractString</code>: entity ID.</p>
+</li>
+</ul>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">remote::Bool=false</code>: ask Home Assistant instead of the cache.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L108-L118" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 108-118</a><pre><code class="language-julia">function entity_exists(c::Client, id::AbstractString; remote::Bool = false)
+    check_entity(id)
+    remote || return lock(() -&gt; haskey(c.cache, id), c.lock)
+    try
+        rest(c, "GET", "api/states/$id")
+        return true
+    catch e
+        e isa HassError &amp;&amp; e.code == "404" &amp;&amp; return false
+        rethrow()
+    end
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.entity_state-Tuple{Main.Hass.Client, AbstractString}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.entity_state</code><span class="md-kind">function</span><span class="md-docstring-sig">entity_state(c::Client, id::AbstractString)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the cached <a href="../../../../api_files/integrations/hass/types/#Main.Hass.EntityState"><code class="md-code-inline">EntityState</code></a> of <code class="md-code-inline">id</code>, or <code class="md-code-inline">nothing</code>.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+<li><p><code class="md-code-inline">id::AbstractString</code>: entity ID.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L82-L82" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 82-82</a><pre><code class="language-julia">entity_state(c::Client, id::AbstractString) = lock(() -&gt; get(c.cache, id, nothing), c.lock)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.entity_states_cache-Tuple{Main.Hass.Client}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.entity_states_cache</code><span class="md-kind">function</span><span class="md-docstring-sig">entity_states_cache(c::Client; domain::Union{AbstractString, Nothing} = nothing)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return all cached states as <code class="md-code-inline">id =&gt; EntityState</code>.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+</ul>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">domain::Union{AbstractString,Nothing}=nothing</code>: only entities of this domain, e.g. <code class="md-code-inline">&quot;light&quot;</code>.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L93-L96" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 93-96</a><pre><code class="language-julia">entity_states_cache(c::Client; domain::Union{AbstractString,Nothing} = nothing) = lock(
+    () -&gt; filter(p -&gt; domain === nothing || startswith(p.first, domain * "."), c.cache),
+    c.lock,
+)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.fire_event-Tuple{Main.Hass.Client, AbstractString}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.fire_event</code><span class="md-kind">function</span><span class="md-docstring-sig">fire_event(c::Client, event::AbstractString; data...)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Fire an event in Home Assistant: <code class="md-code-inline">fire_event(c, &quot;my_event&quot;; key=value)</code>.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+<li><p><code class="md-code-inline">event::AbstractString</code>: event type.</p>
+</li>
+</ul>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">data...</code>: event data.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L265-L272" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 265-272</a><pre><code class="language-julia">fire_event(c::Client, event::AbstractString; data...) = command(
+    c,
+    Dict{String,Any}(
+        "type" =&gt; "fire_event",
+        "event_type" =&gt; event,
+        "event_data" =&gt; Dict{String,Any}(string(k) =&gt; v for (k, v) in data),
+    ),
+)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.get_history">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.get_history</code><span class="md-kind">function</span><span class="md-docstring-sig">get_history(c::Client, ids::Union{AbstractString, AbstractVector{&lt;:AbstractString}, Nothing} = nothing; days = nothing, start_time = nothing, end_time = nothing, minimal_response = nothing, no_attributes = nothing, significant_changes_only = nothing)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the state history from <code class="md-code-inline">/api/history/period</code>, one list per entity.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+<li><p><code class="md-code-inline">ids=nothing</code>: one entity ID or a vector; <code class="md-code-inline">nothing</code> returns all entities.</p>
+</li>
+</ul>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">days=nothing</code>: look back this many days from <code class="md-code-inline">end_time</code> (default now); replaces <code class="md-code-inline">start_time</code>.</p>
+</li>
+<li><p><code class="md-code-inline">start_time=nothing</code>: <code class="md-code-inline">DateTime</code> (taken as UTC) or ISO 8601 string with an offset.</p>
+</li>
+<li><p><code class="md-code-inline">end_time=nothing</code>: same formats as <code class="md-code-inline">start_time</code>.</p>
+</li>
+<li><p><code class="md-code-inline">minimal_response=nothing</code>: return only changed states and times.</p>
+</li>
+<li><p><code class="md-code-inline">no_attributes=nothing</code>: leave out attributes.</p>
+</li>
+<li><p><code class="md-code-inline">significant_changes_only=nothing</code>: return only significant state changes.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L450-L469" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 450-469</a><pre><code class="language-julia">function get_history(c::Client, ids::Union{AbstractString,AbstractVector{&lt;:AbstractString},Nothing} = nothing; days = nothing, start_time = nothing, end_time = nothing, minimal_response = nothing, no_attributes = nothing, significant_changes_only = nothing)
+    list = ids isa AbstractString ? [ids] : ids
+    list === nothing || foreach(check_entity, list)
+    start_time, end_time = _period(start_time, end_time, days)
+    path =
+        "api/history/period" *
+        (start_time === nothing ? "" : "/" * HTTP.URIs.escapeuri(_iso(start_time)))
+    return rest(
+        c,
+        "GET",
+        path;
+        query = (
+            filter_entity_id = list === nothing ? nothing : join(list, ","),
+            end_time = end_time === nothing ? nothing : _iso(end_time),
+            minimal_response = minimal_response,
+            no_attributes = no_attributes,
+            significant_changes_only = significant_changes_only,
+        ),
+    )
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.get_logbook">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.get_logbook</code><span class="md-kind">function</span><span class="md-docstring-sig">get_logbook(c::Client, id = nothing; days = nothing, start_time = nothing, end_time = nothing)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the logbook entries from <code class="md-code-inline">/api/logbook</code>.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+<li><p><code class="md-code-inline">id=nothing</code>: only this entity; <code class="md-code-inline">nothing</code> returns all.</p>
+</li>
+</ul>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">days=nothing</code>, <code class="md-code-inline">start_time=nothing</code>, <code class="md-code-inline">end_time=nothing</code>: time range as in <a href="../../../../api_files/integrations/hass/hass/#Main.Hass.get_history"><code class="md-code-inline">get_history</code></a>.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L481-L493" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 481-493</a><pre><code class="language-julia">function get_logbook(c::Client, id = nothing; days = nothing, start_time = nothing, end_time = nothing)
+    id === nothing || check_entity(id)
+    start_time, end_time = _period(start_time, end_time, days)
+    path =
+        "api/logbook" *
+        (start_time === nothing ? "" : "/" * HTTP.URIs.escapeuri(_iso(start_time)))
+    return rest(
+        c,
+        "GET",
+        path;
+        query = (entity = id, end_time = end_time === nothing ? nothing : _iso(end_time)),
+    )
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.is_connected-Tuple{Main.Hass.Client}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.is_connected</code><span class="md-kind">function</span><span class="md-docstring-sig">is_connected(c::Client)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return whether the websocket is up and the cache loaded.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L73-L73" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 73-73</a><pre><code class="language-julia">is_connected(c::Client) = c.connected</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.ping-Tuple{Main.Hass.Client}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.ping</code><span class="md-kind">function</span><span class="md-docstring-sig">ping(c::Client; timeout::Real = 1.0)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Measure the round trip time to Home Assistant.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+</ul>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">timeout::Real=1.0</code>: seconds to wait for the reply.</p>
+</li>
+</ul>
+<p><strong>Returns</strong></p>
+<p>The round trip time in seconds.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L305-L309" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 305-309</a><pre><code class="language-julia">function ping(c::Client; timeout::Real = 1.0)
+    t0 = time()
+    command(c, Dict{String,Any}("type" =&gt; "ping"); timeout)
+    return time() - t0
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.remove_entity-Tuple{Main.Hass.Client, AbstractString}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.remove_entity</code><span class="md-kind">function</span><span class="md-docstring-sig">remove_entity(c::Client, id::AbstractString)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Delete an entity in Home Assistant through the REST API.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+<li><p><code class="md-code-inline">id::AbstractString</code>: entity ID.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L409-L412" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 409-412</a><pre><code class="language-julia">function remove_entity(c::Client, id::AbstractString)
+    check_entity(id)
+    return rest(c, "DELETE", "api/states/$id")
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.render_template-Tuple{Main.Hass.Client, AbstractString}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.render_template</code><span class="md-kind">function</span><span class="md-docstring-sig">render_template(c::Client, template::AbstractString; variables = nothing)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Render a Home Assistant template and return the text.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+<li><p><code class="md-code-inline">template::AbstractString</code>: template text.</p>
+</li>
+</ul>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">variables=nothing</code>: values passed to the template.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L509-L513" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 509-513</a><pre><code class="language-julia">function render_template(c::Client, template::AbstractString; variables = nothing)
+    body = Dict{String,Any}("template" =&gt; template)
+    variables === nothing || (body["variables"] = variables)
+    return rest(c, "POST", "api/template"; body)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.rest-Tuple{Main.Hass.Client, String, AbstractString}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.rest</code><span class="md-kind">function</span><span class="md-docstring-sig">rest(c::Client, method::String, path::AbstractString; query = nothing, body = nothing, timeout::Real = 10.0)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Call the Home Assistant REST API with the access token.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+<li><p><code class="md-code-inline">method::String</code>: HTTP method.</p>
+</li>
+<li><p><code class="md-code-inline">path::AbstractString</code>: path below the base URL, e.g. <code class="md-code-inline">&quot;api/states/sensor.x&quot;</code>.</p>
+</li>
+</ul>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">query=nothing</code>: query parameters; <code class="md-code-inline">nothing</code> values are dropped.</p>
+</li>
+<li><p><code class="md-code-inline">body=nothing</code>: value sent as JSON.</p>
+</li>
+<li><p><code class="md-code-inline">timeout::Real=10.0</code>: connect and read timeout in seconds.</p>
+</li>
+</ul>
+<p><strong>Returns</strong></p>
+<p>The parsed JSON when the reply is JSON, otherwise the body text. Throws <a href="../../../../api_files/integrations/hass/types/#Main.Hass.HassError"><code class="md-code-inline">HassError</code></a> on an HTTP error status.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L331-L367" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 331-367</a><pre><code class="language-julia">function rest(c::Client, method::String, path::AbstractString; query = nothing, body = nothing, timeout::Real = 10.0)
+    url = rstrip(c.url, '/') * "/" * lstrip(path, '/')
+    if query !== nothing
+        q = Dict(string(k) =&gt; v for (k, v) in pairs(query) if v !== nothing)
+        isempty(q) || (url *= "?" * HTTP.URIs.escapeuri(q))
+    end
+    headers = ["Authorization" =&gt; "Bearer $(c.token)"]
+    body === nothing || push!(headers, "Content-Type" =&gt; "application/json")
+    wait = c.rest_block_until - time()
+    wait &gt; 0 &amp;&amp; throw(HassError("not_connected", "Home Assistant REST paused for $(ceil(Int, wait)) s after: $(c.rest_error)"))
+    try
+        r = HTTP.request(
+            method,
+            url,
+            headers,
+            body === nothing ? UInt8[] : JSON3.write(body);
+            read_idle_timeout = ceil(Int, timeout),
+            connect_timeout = ceil(Int, timeout),
+        )
+        HA_Core.BackoffUtil.reset_backoff!(c.rest_backoff)
+        HA_Core.link_ok!("hass:rest"; kind = :request)
+        startswith(HTTP.header(r, "Content-Type", ""), "application/json") ?
+        parse_msg(r.body) : String(r.body)
+    catch e
+        if e isa HTTP.StatusError
+            HA_Core.link_ok!("hass:rest"; kind = :request)
+            throw(HassError(string(e.status), "HTTP $method $path failed"))
+        end
+        # A dead Home Assistant would otherwise hold every caller for the full timeout.
+        delay = HA_Core.BackoffUtil.next_delay!(c.rest_backoff)
+        c.rest_block_until = time() + delay
+        c.rest_error = "$method $path: " * first(sprint(showerror, e), 200)
+        HA_Core.link_fail!("hass:rest", c.rest_error; kind = :request)
+        @warn "Home Assistant REST call failed, calls paused for $(round(delay; digits = 1)) s: $(c.rest_error)"
+        rethrow()
+    end
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.service_defs-Tuple{Main.Hass.Client}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.service_defs</code><span class="md-kind">function</span><span class="md-docstring-sig">service_defs(c::Client)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return a copy of the service definitions as last fetched: domain =&gt; service =&gt; details.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L134-L134" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 134-134</a><pre><code class="language-julia">service_defs(c::Client) = lock(() -&gt; deepcopy(c.defs), c.lock)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.services-Tuple{Main.Hass.Client}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.services</code><span class="md-kind">function</span><span class="md-docstring-sig">services(c::Client)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return every Home Assistant service as a call: <code class="md-code-inline">S = Hass.services(ha)</code>, then <code class="md-code-inline">S.light.turn_on(entity_id=&quot;light.kitchen&quot;, brightness=120)</code>, <code class="md-code-inline">S.notify.notify(message=&quot;Hello&quot;)</code>, <code class="md-code-inline">S.homeassistant.turn_off(entity_id=&quot;switch.x&quot;)</code>. Keywords are passed to <a href="../../../../api_files/integrations/hass/hass/#Main.Hass.call_service-Tuple{Main.Hass.Client, AbstractString}"><code class="md-code-inline">call_service</code></a>. The domains and services come from Home Assistant, so tab completion lists them.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L171-L171" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 171-171</a><pre><code class="language-julia">services(c::Client) = Services(c)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.set_state-Tuple{Main.Hass.Client, AbstractString, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.set_state</code><span class="md-kind">function</span><span class="md-docstring-sig">set_state(c::Client, id::AbstractString, state; attributes = Dict{String, Any}(), replace::Bool = false)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Write a state to Home Assistant through the REST API. Like AppDaemon, the cached attributes of the entity are kept and <code class="md-code-inline">attributes</code> are merged into them, so an update with only a value keeps the unit and device class. The cache updates when Home Assistant reports the change. The entity is not restored after a Home Assistant restart.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+<li><p><code class="md-code-inline">id::AbstractString</code>: entity ID.</p>
+</li>
+<li><p><code class="md-code-inline">state</code>: new state; converted to a string.</p>
+</li>
+</ul>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">attributes=Dict()</code>: attributes to set; they override cached attributes of the same name.</p>
+</li>
+<li><p><code class="md-code-inline">replace::Bool=false</code>: send only <code class="md-code-inline">attributes</code> and drop the cached ones.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L383-L391" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 383-391</a><pre><code class="language-julia">function set_state(c::Client, id::AbstractString, state; attributes = Dict{String,Any}(), replace::Bool = false)
+    check_entity(id)
+    return rest(
+        c,
+        "POST",
+        "api/states/$id";
+        body = Dict("state" =&gt; string(state), "attributes" =&gt; _merged_attributes(c, id, attributes, replace)),
+    )
+end</code></pre></div>
+</div>
 <div class="md-docstring" id="Main.Hass.start_integration!-Tuple{Any, Any}">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.start_integration!</code><span class="md-kind">function</span><span class="md-docstring-sig">start_integration!(engine, config)</span></h4>
@@ -214,7 +836,7 @@ end</code></pre>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L65-L79" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 65-79</a><pre><code class="language-julia">function start_integration!(engine, config)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L544-L558" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 544-558</a><pre><code class="language-julia">function start_integration!(engine, config)
     for key in ("retry", "retry_max", "retry_stable")
         haskey(config, key) || error("Missing required configuration: [integrations.hass].$key")
     end
@@ -229,6 +851,29 @@ end</code></pre>
     haskey(monitor, "command") &amp;&amp; (options[:monitor_command] = String(monitor["command"]))
     start!(engine; url = url, token = String(config["token"]), options...)
 end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.template_value-Tuple{Main.Hass.Client, AbstractString}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.template_value</code><span class="md-kind">function</span><span class="md-docstring-sig">template_value(c::Client, expression::AbstractString; variables = nothing)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Evaluate a template expression and return it as a native value (number, <code class="md-code-inline">Bool</code>, <code class="md-code-inline">String</code>, list, <code class="md-code-inline">Dict</code>). Pass values through <code class="md-code-inline">variables</code> instead of building them into the text: <code class="md-code-inline">template_value(c, &quot;device_entities(dev)&quot;; variables=Dict(&quot;dev&quot; =&gt; id))</code>, <code class="md-code-inline">template_value(c, &quot;states(&#39;sensor.x&#39;)&quot;)</code>.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+<li><p><code class="md-code-inline">expression::AbstractString</code>: template expression.</p>
+</li>
+</ul>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">variables=nothing</code>: values passed to the template.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/hass.jl.html#L527-L528" target="_blank" rel="noopener">base/integrations/hass/hass.jl, lines 527-528</a><pre><code class="language-julia">template_value(c::Client, expression::AbstractString; variables = nothing) =
+    parse_msg(render_template(c, "{{ ($expression) | tojson }}"; variables))</code></pre></div>
 </div>
       </article>
       <footer class="md-footer">
@@ -247,6 +892,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../../siteinfo.js"></script>
   <script src="../../../../../versions.js"></script>
-  <script src="../../../../assets/materialdocs.js?v=c775671a"></script>
+  <script src="../../../../assets/materialdocs.js?v=8d07ab8d"></script>
 </body>
 </html>

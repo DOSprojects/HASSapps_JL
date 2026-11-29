@@ -177,7 +177,24 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L162" href="#L162">162</a>
 <a id="L163" href="#L163">163</a>
 <a id="L164" href="#L164">164</a>
-<a id="L165" href="#L165">165</a></div>
+<a id="L165" href="#L165">165</a>
+<a id="L166" href="#L166">166</a>
+<a id="L167" href="#L167">167</a>
+<a id="L168" href="#L168">168</a>
+<a id="L169" href="#L169">169</a>
+<a id="L170" href="#L170">170</a>
+<a id="L171" href="#L171">171</a>
+<a id="L172" href="#L172">172</a>
+<a id="L173" href="#L173">173</a>
+<a id="L174" href="#L174">174</a>
+<a id="L175" href="#L175">175</a>
+<a id="L176" href="#L176">176</a>
+<a id="L177" href="#L177">177</a>
+<a id="L178" href="#L178">178</a>
+<a id="L179" href="#L179">179</a>
+<a id="L180" href="#L180">180</a>
+<a id="L181" href="#L181">181</a>
+<a id="L182" href="#L182">182</a></div>
 <pre><code class="language-julia">"""Energy controller: settings and quarter-hour peak telemetry.
 
 Loads the energy settings from their Home Assistant command entities, follows changes of those entities, and every minute
@@ -247,7 +264,7 @@ function initialize!(app::AppEnergyController)
     end
     add_handle!(app, "quarter_peak", TrigEvery(ctx.config.settings.offset, ctx.config.settings.interval), on_energy_quarter_peak)
     for command in COMMANDS
-        state = Hass.state(Hass.client(), command.entity_id)
+        state = Hass.entity_state(Hass.client(), command.entity_id)
         state === nothing || _apply_setting(app, command.key, state.state)
     end
 end
@@ -334,14 +351,31 @@ Publish the mean power, the running energy and the prediction of one quarter-hou
 - `peak`: the quarter-hour peak state.
 """
 function _publish_quarter_peak(app, device_id, peak)
-    client = Hass.client()
-    Hass.set_state(client, "sensor.ems_quart_$(device_id)_pwr_mean", round(peak.power_mean, digits=2))
-    Hass.set_state(client, peak.out_run, round(peak.energy_run, digits=2); attributes = Dict(
-        "idx" =&gt; peak.idx, "ac" =&gt; round.(peak.power_history_mean, digits=2), "ap" =&gt; round.(peak.power_history_pred, digits=2)))
-    Hass.set_state(client, peak.out_predict, round(peak.power_pred_pwr, digits=2); attributes = Dict(
-        "l" =&gt; round(peak.power_pred_lin, digits=2), "a" =&gt; round(peak.power_pred_alt, digits=2)))
-    Hass.set_state(client, peak.out_predict_prev, round(peak.power_prev_pred_pwr, digits=2); attributes = Dict(
-        "l" =&gt; round(peak.power_prev_pred_lin, digits=2), "a" =&gt; round(peak.power_prev_pred_alt, digits=2)))
+    state = StepBase.PipelineState(nothing; trig = "quarter_peak_$(device_id)")
+    outputs = (
+        ("sensor.ems_quart_$(device_id)_pwr_mean", round(peak.power_mean, digits = 2), Dict{String,Any}()),
+        (
+            peak.out_run,
+            round(peak.energy_run, digits = 2),
+            Dict("idx" =&gt; peak.idx, "ac" =&gt; round.(peak.power_history_mean, digits = 2), "ap" =&gt; round.(peak.power_history_pred, digits = 2)),
+        ),
+        (
+            peak.out_predict,
+            round(peak.power_pred_pwr, digits = 2),
+            Dict("l" =&gt; round(peak.power_pred_lin, digits = 2), "a" =&gt; round(peak.power_pred_alt, digits = 2)),
+        ),
+        (
+            peak.out_predict_prev,
+            round(peak.power_prev_pred_pwr, digits = 2),
+            Dict("l" =&gt; round(peak.power_prev_pred_lin, digits = 2), "a" =&gt; round(peak.power_prev_pred_alt, digits = 2)),
+        ),
+    )
+    for (id, value, attr) in outputs
+        StepBase.section(state; log = true) do
+            state.data = Dict{String,Any}("state" =&gt; value, "attr" =&gt; attr)
+            Hass.StepHass.set_sensor_attr(; id, state)
+        end
+    end
 end</code></pre></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>

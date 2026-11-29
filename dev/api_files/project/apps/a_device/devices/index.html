@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>project/apps/a_device/devices.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../../../assets/materialdocs.css?v=172d369c">
+  <link rel="stylesheet" href="../../../../../assets/materialdocs.css?v=bcde2527">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="project/apps/a_device/devices.jl — HASSapps_JL">
   <meta property="og:title" content="project/apps/a_device/devices.jl — HASSapps_JL">
@@ -49,6 +49,7 @@
         <a href="../../../../../1_functional_description/system-overview/">System overview</a>
         <a href="../../../../../1_functional_description/app-lifecycle/">App lifecycle</a>
         <a href="../../../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+        <a href="../../../../../1_functional_description/steps/">Steps</a>
       </div>
       <div class="md-nav-section md-nav-collapsed">
         <span class="md-nav-section-title">Development</span>
@@ -81,6 +82,7 @@
           <a href="../../../../../api_files/core/app_reload/">App reload</a>
           <a href="../../../../../api_files/core/app_stats/">App stats</a>
           <a href="../../../../../api_files/core/app_health/">App health</a>
+          <a href="../../../../../api_files/core/link_status/">Link status</a>
           <a href="../../../../../api_files/core/callback_watch/">Callback watch</a>
           <a href="../../../../../api_files/core/logging/">Logging</a>
           <a href="../../../../../api_files/core/project_store/">Project store</a>
@@ -90,21 +92,20 @@
           <a href="../../../../../api_files/core/time_util/">Time utilities</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
-          <span class="md-nav-section-title">Procs</span>
-          <a href="../../../../../api_files/modules/procs/proc_base/">Base</a>
-          <a href="../../../../../api_files/modules/procs/proc_buffer/">Buffer</a>
-          <a href="../../../../../api_files/modules/procs/proc_conversion/">Conversion</a>
-          <a href="../../../../../api_files/modules/procs/proc_regex/">Regex</a>
-          <a href="../../../../../api_files/modules/procs/proc_stat/">Stat</a>
-          <a href="../../../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+          <span class="md-nav-section-title">Steps</span>
+          <a href="../../../../../api_files/modules/steps/step_base/">Base</a>
+          <a href="../../../../../api_files/modules/steps/step_buffer/">Buffer</a>
+          <a href="../../../../../api_files/modules/steps/step_conversion/">Conversion</a>
+          <a href="../../../../../api_files/modules/steps/step_regex/">Regex</a>
+          <a href="../../../../../api_files/modules/steps/step_stat/">Stat</a>
+          <a href="../../../../../api_files/modules/steps/step_tolerance/">Tolerance</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Hass</span>
           <a href="../../../../../api_files/integrations/hass/hass/">Module</a>
           <a href="../../../../../api_files/integrations/hass/types/">Types</a>
           <a href="../../../../../api_files/integrations/hass/connection/">Connection</a>
-          <a href="../../../../../api_files/integrations/hass/api/">API</a>
-          <a href="../../../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+          <a href="../../../../../api_files/integrations/hass/step_hass/">StepHass</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HassSim</span>
@@ -117,10 +118,12 @@
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HttpCall</span>
           <a href="../../../../../api_files/integrations/http_call/http_call/">Module</a>
+          <a href="../../../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../../../api_files/integrations/modbus/modbus/">Module</a>
+          <a href="../../../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
         </div>
       </div>
       <div class="md-nav-section md-nav-collapsed">
@@ -171,6 +174,10 @@
             <a href="../../../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
             <a href="../../../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
           </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_system</span>
+            <a href="../../../../../api_files/project/apps/a_system/integration_monitor/">Integration Monitor</a>
+          </div>
         </div>
       </div>
       <a href="../../../../../todos/">TODOs</a>
@@ -215,7 +222,7 @@ end</code></pre></div>
 <a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
 </div>
 <div class="md-docstring-content">
-<p>Static configuration of the app: log file and level, the controller command entity (<code class="md-code-inline">commands.controller</code>) and the settings: <code class="md-code-inline">devices</code> (name, entities, RF payloads, initial state and refresh timer of each device), <code class="md-code-inline">hass_retry</code> (timer that publishes the devices until Home Assistant accepted them) and <code class="md-code-inline">controller</code> (timer, entity, controlled devices, day schedules in HHMM and the wind thresholds with their on and off delays in seconds).</p>
+<p>Static configuration of the app: log file and level, the controller command entity (<code class="md-code-inline">commands.controller</code>) and the settings: <code class="md-code-inline">devices</code> (name, entities, RF payloads, initial state and refresh timer of each device), <code class="md-code-inline">hass_retry</code> (timer that publishes the devices until Home Assistant accepted them) and <code class="md-code-inline">controller</code> (timer, entity, controlled devices, day schedules in HHMM and the wind thresholds with their wait and glitch times in seconds).</p>
 </div>
 <div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L40-L63" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 40-63</a><pre><code class="language-julia">app_config(::Type{AppDevices}) = AppConfig(
     log_file = "/applog/device.log",
@@ -235,12 +242,22 @@ end</code></pre></div>
         interval = 180, offset = 1, entity = "sensor.dev_controller",
         pump = "dev_vijverpomp", uv = "dev_vijverlamp", air = "dev_vijverlucht",
         pump_start = 730, pump_end = 2200, air_start = 1, air_end = 730,
-        pws_speed = (; entity = "sensor.pws_out_windspeed_mean", min = 12, max = 15, on = 3600, off = 300),
-        pws_gust = (; entity = "sensor.pws_out_windgust_mean", min = 14, max = 17, on = 3600, off = 300),
-        meteo_speed = (; entity = "sensor.ometeo_windspeed", min = 18, max = 20, on = 3600, off = 300),
-        meteo_gust = (; entity = "sensor.ometeo_windgust", min = 30, max = 35, on = 3600, off = 300),
+        pws_speed = (; entity = "sensor.pws_out_windspeed_mean", min = 12, max = 15, wait2on = 3600, wait2off = 300, glitch2on = 600, glitch2off = 180),
+        pws_gust = (; entity = "sensor.pws_out_windgust_mean", min = 14, max = 17, wait2on = 3600, wait2off = 300, glitch2on = 600, glitch2off = 180),
+        meteo_speed = (; entity = "sensor.ometeo_windspeed", min = 18, max = 20, wait2on = 3600, wait2off = 300, glitch2on = 600, glitch2off = 180),
+        meteo_gust = (; entity = "sensor.ometeo_windgust", min = 30, max = 35, wait2on = 3600, wait2off = 300, glitch2on = 600, glitch2off = 180),
     )),
 )</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.app_names-Tuple{AppDevices}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.app_names</code><span class="md-kind">function</span><span class="md-docstring-sig">app_names(::AppDevices)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Names of the four controller devices, shown in the health sensor.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L66-L66" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 66-66</a><pre><code class="language-julia">app_names(::AppDevices) = ["dev_vijverpomp", "dev_vijverlamp", "dev_vijverlucht", "dev_controller"]</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core.initialize!-Tuple{AppDevices}">
 <div class="md-docstring-header">
@@ -250,7 +267,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Build the devices and keep them in <code class="md-code-inline">ctx.state</code>, register a command and an update handler per device, the Home Assistant start and retry handlers, and the controller command and timer.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L78-L95" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 78-95</a><pre><code class="language-julia">function initialize!(app::AppDevices)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L81-L117" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 81-117</a><pre><code class="language-julia">function initialize!(app::AppDevices)
     cfg = context(app).config.settings
     devices = Dict{String,Any}()
     for spec in cfg.devices
@@ -260,9 +277,28 @@ end</code></pre></div>
         add_handle!(app, "$(spec.name)_update", TrigEvery(spec.offset, spec.interval), (a, _) -&gt; on_device_update(a, spec.name))
     end
     context(app).state[:devices] = devices
-    context(app).state[:controller] = Dict{Symbol,Any}(
-        :state =&gt; :auto, :thresholds =&gt; Dict{Symbol,Any}(), :pump_auto =&gt; nothing, :air_auto =&gt; nothing)
     ccfg = cfg.controller
+    pws_speed = ccfg.pws_speed
+    threshold_pws_speed = StepStat.analog_threshold(; hyst_min = pws_speed.min, hyst_max = pws_speed.max, t_wait2on = pws_speed.wait2on,
+        t_wait2off = pws_speed.wait2off, t_glitch2on = pws_speed.glitch2on, t_glitch2off = pws_speed.glitch2off, out_invert = true, out_init = false)
+    pws_gust = ccfg.pws_gust
+    threshold_pws_gust = StepStat.analog_threshold(; hyst_min = pws_gust.min, hyst_max = pws_gust.max, t_wait2on = pws_gust.wait2on,
+        t_wait2off = pws_gust.wait2off, t_glitch2on = pws_gust.glitch2on, t_glitch2off = pws_gust.glitch2off, out_invert = true, out_init = false)
+    meteo_speed = ccfg.meteo_speed
+    threshold_meteo_speed = StepStat.analog_threshold(; hyst_min = meteo_speed.min, hyst_max = meteo_speed.max, t_wait2on = meteo_speed.wait2on,
+        t_wait2off = meteo_speed.wait2off, t_glitch2on = meteo_speed.glitch2on, t_glitch2off = meteo_speed.glitch2off, out_invert = true, out_init = false)
+    meteo_gust = ccfg.meteo_gust
+    threshold_meteo_gust = StepStat.analog_threshold(; hyst_min = meteo_gust.min, hyst_max = meteo_gust.max, t_wait2on = meteo_gust.wait2on,
+        t_wait2off = meteo_gust.wait2off, t_glitch2on = meteo_gust.glitch2on, t_glitch2off = meteo_gust.glitch2off, out_invert = true, out_init = false)
+    context(app).state[:controller] = Dict{Symbol,Any}(
+        :state =&gt; :auto, 
+        :pump_auto =&gt; nothing, 
+        :air_auto =&gt; nothing, 
+        :threshold_pws_speed =&gt; threshold_pws_speed,
+        :threshold_pws_gust =&gt; threshold_pws_gust, 
+        :threshold_meteo_speed =&gt; threshold_meteo_speed, 
+        :threshold_meteo_gust =&gt; threshold_meteo_gust
+    )
     add_handle!(app, "hass_started", TrigEvent("plugin_started"), on_hass_started)
     add_handle!(app, "hass_retry", TrigEvery(cfg.hass_retry.offset, cfg.hass_retry.interval), on_hass_retry)
     add_handle!(app, "controller_command", TrigState(context(app).config.commands.controller), on_controller_command)
@@ -277,7 +313,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Close the Modbus connections of the devices.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L98-L102" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 98-102</a><pre><code class="language-julia">function terminate!(app::AppDevices)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L120-L124" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 120-124</a><pre><code class="language-julia">function terminate!(app::AppDevices)
     for device in values(get(context(app).state, :devices, Dict{String,Any}()))
         device isa DeviceModbus &amp;&amp; Modbus.close!(device.connection)
     end
@@ -291,7 +327,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Return whether <code class="md-code-inline">now_time</code> is in the range from <code class="md-code-inline">start_time</code> up to <code class="md-code-inline">end_time</code>; a range may cross midnight.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L158-L160" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 158-160</a><pre><code class="language-julia">function _between(now_time, start_time, end_time)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L180-L182" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 180-182</a><pre><code class="language-julia">function _between(now_time, start_time, end_time)
     start_time &lt;= end_time ? start_time &lt;= now_time &lt; end_time : now_time &gt;= start_time || now_time &lt; end_time
 end</code></pre></div>
 </div>
@@ -303,8 +339,8 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Return the state of <code class="md-code-inline">entity</code> as a number, or <code class="md-code-inline">0.0</code> when it is missing or no number.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L194-L202" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 194-202</a><pre><code class="language-julia">function _sensor_value(entity)
-    value = Hass.state(Hass.client(), entity)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L202-L210" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 202-210</a><pre><code class="language-julia">function _sensor_value(entity)
+    value = Hass.entity_state(Hass.client(), entity)
     value === nothing &amp;&amp; return 0.0
     try
         Float64(value.state)
@@ -313,43 +349,27 @@ end</code></pre></div>
     end
 end</code></pre></div>
 </div>
-<div class="md-docstring" id="_wind_gate!-NTuple{4, Any}">
+<div class="md-docstring" id="_wind_calm-Tuple{Any, Any}">
 <div class="md-docstring-header">
-<h4 class="md-docstring-binding md-kind-function"><code>_wind_gate!</code><span class="md-kind">function</span><span class="md-docstring-sig">_wind_gate!(app, key, value, cfg)</span></h4>
+<h4 class="md-docstring-binding md-kind-function"><code>_wind_calm</code><span class="md-kind">function</span><span class="md-docstring-sig">_wind_calm(threshold, value)</span></h4>
 <a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
 </div>
 <div class="md-docstring-content">
-<p>Hysteresis gate of one wind threshold: it opens after the value stayed above <code class="md-code-inline">cfg.max</code> for <code class="md-code-inline">cfg.on</code> seconds and closes after it stayed below <code class="md-code-inline">cfg.min</code> for <code class="md-code-inline">cfg.off</code> seconds.</p>
+<p>Run one wind threshold on a sensor value. The threshold output is <code class="md-code-inline">true</code> while the wind is calm: it turns on after the value stayed at or below <code class="md-code-inline">min</code> for the glitch time and off after it stayed at or above <code class="md-code-inline">max</code>. It starts <code class="md-code-inline">false</code>, so a restart waits for calm wind.</p>
 <p><strong>Arguments</strong></p>
 <ul class="md-list-tight">
-<li><p><code class="md-code-inline">app</code>: the app; the gate state is kept in its controller state.</p>
-</li>
-<li><p><code class="md-code-inline">key</code>: name of the threshold, e.g. <code class="md-code-inline">:pws_speed</code>.</p>
+<li><p><code class="md-code-inline">threshold</code>: threshold built in <code class="md-code-inline">initialize!</code>.</p>
 </li>
 <li><p><code class="md-code-inline">value</code>: current wind value.</p>
 </li>
-<li><p><code class="md-code-inline">cfg</code>: threshold settings (<code class="md-code-inline">min</code>, <code class="md-code-inline">max</code>, <code class="md-code-inline">on</code>, <code class="md-code-inline">off</code>).</p>
-</li>
 </ul>
 <p><strong>Returns</strong></p>
-<p><code class="md-code-inline">true</code> while the gate is open.</p>
+<p><code class="md-code-inline">true</code> while the wind is calm.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L175-L191" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 175-191</a><pre><code class="language-julia">function _wind_gate!(app, key, value, cfg)
-    state = get!(context(app).state[:controller][:thresholds], key) do
-        (; active = false, candidate = nothing, since = 0.0)
-    end
-    now_seconds = time()
-    if state.active
-        value &lt; cfg.min || return true
-        state.candidate === nothing &amp;&amp; (state = (; active = true, candidate = false, since = now_seconds); context(app).state[:controller][:thresholds][key] = state)
-        now_seconds - state.since &gt;= cfg.off &amp;&amp; (state = (; active = false, candidate = nothing, since = now_seconds); context(app).state[:controller][:thresholds][key] = state)
-    elseif value &gt; cfg.max
-        state.candidate === nothing &amp;&amp; (state = (; active = false, candidate = true, since = now_seconds); context(app).state[:controller][:thresholds][key] = state)
-        now_seconds - state.since &gt;= cfg.on &amp;&amp; (state = (; active = true, candidate = nothing, since = now_seconds); context(app).state[:controller][:thresholds][key] = state)
-    else
-        state.candidate === nothing || (state = (; active = state.active, candidate = nothing, since = now_seconds); context(app).state[:controller][:thresholds][key] = state)
-    end
-    state.active
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L195-L199" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 195-199</a><pre><code class="language-julia">function _wind_calm(threshold, value)
+    state = StepBase.PipelineState(value; trig = "wind")
+    threshold(state)
+    return state.data::Bool
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="device_by_name-Tuple{Any, Any}">
@@ -367,7 +387,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L72-L72" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 72-72</a><pre><code class="language-julia">device_by_name(app, name) = context(app).state[:devices][name]::Union{DeviceRF,DeviceModbus}</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L75-L75" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 75-75</a><pre><code class="language-julia">device_by_name(app, name) = context(app).state[:devices][name]::Union{DeviceRF,DeviceModbus}</code></pre></div>
 </div>
 <div class="md-docstring" id="on_controller_command-Tuple{Any, Any}">
 <div class="md-docstring-header">
@@ -384,7 +404,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L212-L224" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 212-224</a><pre><code class="language-julia">function on_controller_command(app, data)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L220-L232" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 220-232</a><pre><code class="language-julia">function on_controller_command(app, data)
     command = get(data, "new", nothing)
     command isa AbstractString &amp;&amp; occursin(':', command) || return nothing
     name, raw = split(command, ':'; limit = 2)
@@ -404,7 +424,7 @@ end</code></pre></div>
 <a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
 </div>
 <div class="md-docstring-content">
-<p>Evaluate the wind gates and the day schedules, switch the pump, UV lamp and air device automatically when the request changed, and publish the controller state with its attributes.</p>
+<p>Evaluate the wind thresholds and the day schedules, switch the pump, UV lamp and air device automatically when the request changed, and publish the controller state with its attributes.</p>
 <p><strong>Arguments</strong></p>
 <ul class="md-list-tight">
 <li><p><code class="md-code-inline">app</code>: the app.</p>
@@ -413,17 +433,17 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L234-L260" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 234-260</a><pre><code class="language-julia">function on_controller_update(app, _)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L242-L272" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 242-272</a><pre><code class="language-julia">function on_controller_update(app, _)
     cfg = context(app).config.settings.controller
     runtime = context(app).state[:controller]
-    values = (
-        pws_speed = _wind_gate!(app, :pws_speed, _sensor_value(cfg.pws_speed.entity), cfg.pws_speed),
-        pws_gust = _wind_gate!(app, :pws_gust, _sensor_value(cfg.pws_gust.entity), cfg.pws_gust),
-        meteo_speed = _wind_gate!(app, :meteo_speed, _sensor_value(cfg.meteo_speed.entity), cfg.meteo_speed),
-        meteo_gust = _wind_gate!(app, :meteo_gust, _sensor_value(cfg.meteo_gust.entity), cfg.meteo_gust),
+    calm = (
+        pws_speed = _wind_calm(runtime[:threshold_pws_speed], _sensor_value(cfg.pws_speed.entity)),
+        pws_gust = _wind_calm(runtime[:threshold_pws_gust], _sensor_value(cfg.pws_gust.entity)),
+        meteo_speed = _wind_calm(runtime[:threshold_meteo_speed], _sensor_value(cfg.meteo_speed.entity)),
+        meteo_gust = _wind_calm(runtime[:threshold_meteo_gust], _sensor_value(cfg.meteo_gust.entity)),
     )
-    wind_ok = all(values)
-    current_time = Time(now())
+    wind_ok = all(calm)
+    current_time = localtime_time(context(app).store.local_time)
     pump_auto = runtime[:state] == :off ? false : runtime[:state] == :manual ? true : wind_ok &amp;&amp; _between(current_time, hhmm_to_time(get(runtime, :pump_start, cfg.pump_start)), hhmm_to_time(get(runtime, :pump_end, cfg.pump_end)))
     air_auto = runtime[:state] == :off ? false : runtime[:state] == :manual ? true : wind_ok &amp;&amp; _between(current_time, hhmm_to_time(get(runtime, :air_start, cfg.air_start)), hhmm_to_time(get(runtime, :air_end, cfg.air_end)))
     pump_auto != runtime[:pump_auto] &amp;&amp; (runtime[:pump_auto] = pump_auto; Device.set_auto!(device_by_name(app, cfg.pump), pump_auto); Device.set_auto!(device_by_name(app, cfg.uv), pump_auto))
@@ -433,12 +453,16 @@ end</code></pre></div>
     pump_end = get(runtime, :pump_end, cfg.pump_end)
     air_start = get(runtime, :air_start, cfg.air_start)
     air_end = get(runtime, :air_end, cfg.air_end)
-    attrs = Dict("day_regime" =&gt; Int(_between(current_time, hhmm_to_time(pump_start), hhmm_to_time(pump_end))),
-        "wind_ok" =&gt; Int(wind_ok), "pws_windspeed" =&gt; values.pws_speed, "pws_windgust" =&gt; values.pws_gust,
-        "meteo_windspeed" =&gt; values.meteo_speed, "meteo_windgust" =&gt; values.meteo_gust,
-        "pump_uv_auto" =&gt; Int(pump_auto), "air_auto" =&gt; Int(air_auto),
+    attrs = Dict("pump_regime" =&gt; Int(_between(current_time, hhmm_to_time(pump_start), hhmm_to_time(pump_end))),
+        "air_regime" =&gt; Int(_between(current_time, hhmm_to_time(air_start), hhmm_to_time(air_end))),
+        "wind_ok" =&gt; Int(wind_ok), "pws_windspeed" =&gt; Int(calm.pws_speed), "pws_windgust" =&gt; Int(calm.pws_gust),
+        "meteo_windspeed" =&gt; Int(calm.meteo_speed), "meteo_windgust" =&gt; Int(calm.meteo_gust),
+        "pump_actief" =&gt; Int(pump_auto), "air_actief" =&gt; Int(air_auto),
         "pump_start" =&gt; pump_start, "pump_end" =&gt; pump_end, "air_start" =&gt; air_start, "air_end" =&gt; air_end)
-    Hass.set_state(Hass.client(), cfg.entity, state_value; attributes = attrs)
+    state = StepBase.PipelineState(Dict("state" =&gt; state_value, "attr" =&gt; attrs); trig = "controller")
+    StepBase.section(state; log = true) do
+        Hass.StepHass.set_sensor_attr(; id = cfg.entity, state)
+    end
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="on_device_command-Tuple{Any, Any, Any}">
@@ -458,7 +482,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L152-L155" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 152-155</a><pre><code class="language-julia">function on_device_command(app, name, data)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L174-L177" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 174-177</a><pre><code class="language-julia">function on_device_command(app, name, data)
     command = get(data, "entity", nothing) == context(app).config.settings.devices[findfirst(x -&gt; x.name == name, context(app).config.settings.devices)].command ? get(data, "new", nothing) : data
     Device.process_command!(device_by_name(app, name), command)
 end</code></pre></div>
@@ -478,7 +502,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L136-L142" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 136-142</a><pre><code class="language-julia">function on_device_update(app, name)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L158-L164" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 158-164</a><pre><code class="language-julia">function on_device_update(app, name)
     try
         Device.publish!(device_by_name(app, name))
     catch error
@@ -494,7 +518,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Publish the devices again until the first publication succeeded.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L125-L127" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 125-127</a><pre><code class="language-julia">function on_hass_retry(app, _)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L147-L149" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 147-149</a><pre><code class="language-julia">function on_hass_retry(app, _)
     get(context(app).state, :hass_published, false) || on_hass_started(app, nothing)
 end</code></pre></div>
 </div>
@@ -513,7 +537,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L111-L122" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 111-122</a><pre><code class="language-julia">function on_hass_started(app, _)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_device/devices.jl.html#L133-L144" target="_blank" rel="noopener">project/apps/a_device/devices.jl, lines 133-144</a><pre><code class="language-julia">function on_hass_started(app, _)
     try
         for device in values(context(app).state[:devices])
             Device.publish!(device)
@@ -543,6 +567,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../../../siteinfo.js"></script>
   <script src="../../../../../../versions.js"></script>
-  <script src="../../../../../assets/materialdocs.js?v=172d369c"></script>
+  <script src="../../../../../assets/materialdocs.js?v=bcde2527"></script>
 </body>
 </html>

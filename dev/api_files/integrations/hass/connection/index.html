@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>base/integrations/hass/connection.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=5355ad6a">
+  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=425ac028">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="base/integrations/hass/connection.jl — HASSapps_JL">
   <meta property="og:title" content="base/integrations/hass/connection.jl — HASSapps_JL">
@@ -49,6 +49,7 @@
         <a href="../../../../1_functional_description/system-overview/">System overview</a>
         <a href="../../../../1_functional_description/app-lifecycle/">App lifecycle</a>
         <a href="../../../../1_functional_description/triggers-and-events/">Triggers and events</a>
+        <a href="../../../../1_functional_description/steps/">Steps</a>
       </div>
       <div class="md-nav-section md-nav-collapsed">
         <span class="md-nav-section-title">Development</span>
@@ -81,6 +82,7 @@
           <a href="../../../../api_files/core/app_reload/">App reload</a>
           <a href="../../../../api_files/core/app_stats/">App stats</a>
           <a href="../../../../api_files/core/app_health/">App health</a>
+          <a href="../../../../api_files/core/link_status/">Link status</a>
           <a href="../../../../api_files/core/callback_watch/">Callback watch</a>
           <a href="../../../../api_files/core/logging/">Logging</a>
           <a href="../../../../api_files/core/project_store/">Project store</a>
@@ -90,21 +92,20 @@
           <a href="../../../../api_files/core/time_util/">Time utilities</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
-          <span class="md-nav-section-title">Procs</span>
-          <a href="../../../../api_files/modules/procs/proc_base/">Base</a>
-          <a href="../../../../api_files/modules/procs/proc_buffer/">Buffer</a>
-          <a href="../../../../api_files/modules/procs/proc_conversion/">Conversion</a>
-          <a href="../../../../api_files/modules/procs/proc_regex/">Regex</a>
-          <a href="../../../../api_files/modules/procs/proc_stat/">Stat</a>
-          <a href="../../../../api_files/modules/procs/proc_tolerance/">Tolerance</a>
+          <span class="md-nav-section-title">Steps</span>
+          <a href="../../../../api_files/modules/steps/step_base/">Base</a>
+          <a href="../../../../api_files/modules/steps/step_buffer/">Buffer</a>
+          <a href="../../../../api_files/modules/steps/step_conversion/">Conversion</a>
+          <a href="../../../../api_files/modules/steps/step_regex/">Regex</a>
+          <a href="../../../../api_files/modules/steps/step_stat/">Stat</a>
+          <a href="../../../../api_files/modules/steps/step_tolerance/">Tolerance</a>
         </div>
         <div class="md-nav-section">
           <span class="md-nav-section-title">Hass</span>
           <a href="../../../../api_files/integrations/hass/hass/">Module</a>
           <a href="../../../../api_files/integrations/hass/types/">Types</a>
           <a href="../../../../api_files/integrations/hass/connection/" class="md-nav-active">Connection</a>
-          <a href="../../../../api_files/integrations/hass/api/">API</a>
-          <a href="../../../../api_files/integrations/hass/proc_hass/">ProcHass</a>
+          <a href="../../../../api_files/integrations/hass/step_hass/">StepHass</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HassSim</span>
@@ -117,10 +118,12 @@
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">HttpCall</span>
           <a href="../../../../api_files/integrations/http_call/http_call/">Module</a>
+          <a href="../../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../../api_files/integrations/modbus/modbus/">Module</a>
+          <a href="../../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
         </div>
       </div>
       <div class="md-nav-section md-nav-collapsed">
@@ -171,6 +174,10 @@
             <a href="../../../../api_files/project/apps/a_nosort/astro_almanak/">Astro Almanak</a>
             <a href="../../../../api_files/project/apps/a_nosort/server_stats/">Server Stats</a>
           </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_system</span>
+            <a href="../../../../api_files/project/apps/a_system/integration_monitor/">Integration Monitor</a>
+          </div>
         </div>
       </div>
       <a href="../../../../todos/">TODOs</a>
@@ -209,7 +216,7 @@
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L329-L336" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 329-336</a><pre><code class="language-julia">function authenticate(ws, token::String)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L336-L343" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 336-343</a><pre><code class="language-julia">function authenticate(ws, token::String)
     msg = parse_msg(HTTP.WebSockets.receive(ws))
     get(msg, "type", "") == "auth_required" ||
         error("Unexpected first message from Home Assistant")
@@ -226,7 +233,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>The client started with <a href="../../../../api_files/integrations/hass/connection/#Main.Hass.start!-Tuple{Engine}"><code class="md-code-inline">start!</code></a>. Use it once in <code class="md-code-inline">initialize!</code>: <code class="md-code-inline">ha = Hass.client()</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L482-L486" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 482-486</a><pre><code class="language-julia">function client()
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L495-L499" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 495-499</a><pre><code class="language-julia">function client()
     c = CLIENT[]
     c === nothing &amp;&amp; throw(ArgumentError("No Home Assistant client started"))
     return c
@@ -307,7 +314,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L373-L388" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 373-388</a><pre><code class="language-julia">function connect_once(c::Client)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L381-L396" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 381-396</a><pre><code class="language-julia">function connect_once(c::Client)
     HTTP.WebSockets.open(ws_url(c); connect_timeout = ceil(Int, c.timeout)) do ws
         authenticate(ws, c.token)
         conn = Conn(ws)
@@ -339,7 +346,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L346-L365" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 346-365</a><pre><code class="language-julia">function disconnect!(c::Client, conn::Conn)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L353-L373" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 353-373</a><pre><code class="language-julia">function disconnect!(c::Client, conn::Conn)
     lost = Dict{String,Any}(
         "type" =&gt; "result",
         "success" =&gt; false,
@@ -357,6 +364,7 @@ end</code></pre></div>
     c.conn === conn &amp;&amp; (c.conn = nothing)
     was = c.connected
     c.connected = false
+    was &amp;&amp; HA_Core.link_state!("hass", :down; kind = :request, error = "connection lost")
     was &amp;&amp; emit(c, "plugin_stopped", Dict{String,Any}())
 end</code></pre></div>
 </div>
@@ -373,7 +381,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L246-L250" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 246-250</a><pre><code class="language-julia">function load_cache!(c::Client)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L252-L256" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 252-256</a><pre><code class="language-julia">function load_cache!(c::Client)
     states = command(c, Dict{String,Any}("type" =&gt; "get_states"))
     cache = Dict{String,EntityState}(s["entity_id"] =&gt; EntityState(s) for s in states)
     lock(() -&gt; c.cache = cache, c.lock)
@@ -394,7 +402,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L171-L188" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 171-188</a><pre><code class="language-julia">function on_event(c::Client, ev::Dict{String,Any})
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L177-L194" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 177-194</a><pre><code class="language-julia">function on_event(c::Client, ev::Dict{String,Any})
     type = ev["event_type"]
     data = get(ev, "data", nothing)
     data isa Dict{String,Any} || (data = Dict{String,Any}())
@@ -430,7 +438,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L198-L206" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 198-206</a><pre><code class="language-julia">function on_message(c::Client, conn::Conn, msg::Dict{String,Any})
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L204-L212" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 204-212</a><pre><code class="language-julia">function on_message(c::Client, conn::Conn, msg::Dict{String,Any})
     type = get(msg, "type", "")
     if type == "result" || type == "pong"
         ch = lock(() -&gt; get(conn.pending, msg["id"], nothing), conn.lock)
@@ -479,7 +487,7 @@ end</code></pre></div>
 <a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
 </div>
 <div class="md-docstring-content">
-<p>Monitor hook: show the app status in the sensor. Nothing is sent while Home Assistant is not connected.</p>
+<p>Monitor hook: show the app status and the links in the sensor. Nothing is sent while Home Assistant is not connected.</p>
 <p><strong>Arguments</strong></p>
 <ul class="md-list-tight">
 <li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
@@ -488,18 +496,11 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L131-L162" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 131-162</a><pre><code class="language-julia">function publish_monitor(c::Client, snapshot::Dict{String,Any})
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L131-L168" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 131-168</a><pre><code class="language-julia">function publish_monitor(c::Client, snapshot::Dict{String,Any})
     c.connected || return nothing
-    aliases = Dict(
-        "AppPws" =&gt; "pws", "AppOpenMeteo" =&gt; "openmeteo", "AppSolis" =&gt; "solis", "AppEnovates" =&gt; "enovates",
-        "AppDsmr" =&gt; "dsmr", "AppAstroAlmanak" =&gt; "almanak", "AppEnergyController" =&gt; "energy_controller",
-        "AppServerStats" =&gt; "[server_stats]", "AppDevices" =&gt; "dev_controller",
-    )
     apps = Dict{String,Any}[]
     for row in snapshot["apps"]
-        names = row["name"] == "AppDevices" ? ("dev_vijverpomp", "dev_vijverlamp", "dev_vijverlucht", "dev_controller") :
-            (get(aliases, row["name"], row["name"]),)
-        for name in names
+        for name in row["names"]
             push!(apps, Dict{String,Any}(
         "name" =&gt; name,
         "mstat" =&gt; 1,
@@ -513,8 +514,21 @@ end</code></pre></div>
             ))
         end
     end
+    links = Dict{String,Any}[
+        Dict{String,Any}(
+            "name" =&gt; row["name"],
+            "state" =&gt; row["state"],
+            "last_ok" =&gt; row["last_ok"],
+            "ok" =&gt; row["n_ok"],
+            "fail" =&gt; row["n_fail"],
+            "reconn" =&gt; row["n_reconnect"],
+            "error" =&gt; row["last_error"],
+        ) for row in snapshot["links"]
+    ]
     attributes = Dict{String,Any}(
         "apps" =&gt; apps,
+        "links" =&gt; links,
+        "links_down" =&gt; count(l -&gt; l["state"] in ("down", "stale"), links),
         "monitor_interval" =&gt; snapshot["interval"],
     )
     set_state(c, c.monitor_sensor, snapshot["live"] ? "on" : "off"; attributes, replace = true)
@@ -536,7 +550,7 @@ end</code></pre></div>
 <p><strong>Returns</strong></p>
 <p>The config, or an empty <code class="md-code-inline">Dict</code> when the reply is not a <code class="md-code-inline">Dict</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L221-L226" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 221-226</a><pre><code class="language-julia">function refresh_config!(c::Client)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L227-L232" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 227-232</a><pre><code class="language-julia">function refresh_config!(c::Client)
     cfg = command(c, Dict{String,Any}("type" =&gt; "get_config"))
     cfg isa Dict{String,Any} || return Dict{String,Any}()
     lock(() -&gt; c.config = cfg, c.lock)
@@ -558,7 +572,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L260-L276" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 260-276</a><pre><code class="language-julia">function refresh_loop(c::Client, conn::Conn)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L266-L282" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 266-282</a><pre><code class="language-julia">function refresh_loop(c::Client, conn::Conn)
     c.refresh &gt; 0 || return
     while conn.alive
         until = time() + c.refresh
@@ -589,7 +603,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L234-L238" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 234-238</a><pre><code class="language-julia">function refresh_services!(c::Client)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L240-L244" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 240-244</a><pre><code class="language-julia">function refresh_services!(c::Client)
     defs = command(c, Dict{String,Any}("type" =&gt; "get_services"))
     defs isa Dict{String,Any} &amp;&amp; lock(() -&gt; c.defs = defs, c.lock)
     return nothing
@@ -608,16 +622,19 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L397-L410" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 397-410</a><pre><code class="language-julia">function run(c::Client)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L405-L421" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 405-421</a><pre><code class="language-julia">function run(c::Client)
+    HA_Core.link_state!("hass", :down; kind = :request)
     while c.running
         started = time()
         try
             connect_once(c)
         catch e
             c.running &amp;&amp; @warn "Home Assistant connection lost" exception=e
+            c.running &amp;&amp; HA_Core.link_fail!("hass", sprint(showerror, e); kind = :request)
         end
         time() - started &gt;= c.stable &amp;&amp; HA_Core.BackoffUtil.reset_backoff!(c.backoff)
         c.n_reconnect += 1
+        HA_Core.link_reconnect!("hass"; kind = :request)
         delay = HA_Core.BackoffUtil.backoff_wait(c.backoff, () -&gt; c.running)
         c.running &amp;&amp; @info "Home Assistant reconnecting" attempt = c.backoff.failures waited = round(delay; digits = 1)
     end
@@ -662,7 +679,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L286-L320" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 286-320</a><pre><code class="language-julia">function setup(c::Client, conn::Conn)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L292-L327" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 292-327</a><pre><code class="language-julia">function setup(c::Client, conn::Conn)
     try
         if c.event_types === nothing
             command(c, Dict{String,Any}("type" =&gt; "subscribe_events"))
@@ -683,6 +700,7 @@ end</code></pre></div>
         refresh_services!(c)
         load_cache!(c)
         c.connected = true
+        HA_Core.link_state!("hass", :up; kind = :request)
         c.rest_block_until = 0.0
         emit(c, "plugin_started", Dict{String,Any}("metadata" =&gt; config(c)))
         refresh_loop(c, conn)
@@ -736,7 +754,7 @@ end</code></pre></div>
 <p><strong>Returns</strong></p>
 <p>The <a href="../../../../api_files/integrations/hass/types/#Main.Hass.Client"><code class="md-code-inline">Client</code></a>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L437-L459" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 437-459</a><pre><code class="language-julia">function start!(engine::Engine; url::AbstractString, token::AbstractString, events::Union{Vector{String},Nothing} = nothing, timeout::Real = 10.0, retry::Real = 5.0, retry_max::Real = 60.0, retry_stable::Real = 30.0, refresh::Real = 600.0, monitor_sensor::AbstractString = "", monitor_command::AbstractString = "")
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L448-L470" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 448-470</a><pre><code class="language-julia">function start!(engine::Engine; url::AbstractString, token::AbstractString, events::Union{Vector{String},Nothing} = nothing, timeout::Real = 10.0, retry::Real = 5.0, retry_max::Real = 60.0, retry_stable::Real = 30.0, refresh::Real = 600.0, monitor_sensor::AbstractString = "", monitor_command::AbstractString = "")
     occursin(r"^https?://", url) ||
         throw(ArgumentError("url must start with http:// or https://"))
     isempty(monitor_sensor) || check_entity(monitor_sensor)
@@ -773,7 +791,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L467-L479" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 467-479</a><pre><code class="language-julia">function stop!(c::Client)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L478-L492" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 478-492</a><pre><code class="language-julia">function stop!(c::Client)
     c.running || return nothing
     c.running = false
     isempty(c.monitor_sensor) || HA_Core.delete_health_hook!("hass")
@@ -783,6 +801,8 @@ end</code></pre></div>
     catch
     end
     c.task === nothing || wait(c.task)
+    HA_Core.link_remove!("hass")
+    HA_Core.link_remove!("hass:rest")
     CLIENT[] === c &amp;&amp; (CLIENT[] = nothing)
     return nothing
 end</code></pre></div>
@@ -804,6 +824,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../../siteinfo.js"></script>
   <script src="../../../../../versions.js"></script>
-  <script src="../../../../assets/materialdocs.js?v=5355ad6a"></script>
+  <script src="../../../../assets/materialdocs.js?v=425ac028"></script>
 </body>
 </html>
