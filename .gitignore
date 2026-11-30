@@ -1,0 +1,10 @@
+.venv/
+log/
+__pycache__/
+docs/build_local/
+docs/src_generated/
+docs/src_final/
+z_apps/
+z_appdaemon/
+project/_config/secrets.toml
+secrets.toml

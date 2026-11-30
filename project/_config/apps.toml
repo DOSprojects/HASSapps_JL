@@ -1,0 +1,15 @@
+apps = [
+    # "a_demo/example1.jl",
+    # "a_demo/example_hass.jl",
+    # "a_demo/example_pyllant.jl",   # needs the Home Assistant integration set in settings.platform
+    "a_http/pws.jl",
+    "a_http/openmeteo.jl",
+    "a_mqtt/dsmr.jl",
+    # "a_modbus/enovates.jl",
+    "a_modbus/solis.jl",
+    "a_nosort/astro_almanak.jl",
+    "a_device/devices.jl",
+    "a_nosort/server_stats.jl",
+    "a_controller/energy_controller.jl",
+    # "a_system/integration_monitor.jl",   # enable after setting the links (settings.links)
+]

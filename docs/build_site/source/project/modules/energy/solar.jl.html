@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>project/modules/energy/solar.jl</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+body { margin: 0; background: #000; color: #e6edf3; font: 13px/20px Consolas, "Courier New", monospace; }
+h1 { margin: 0; padding: 8px 16px; font: 14px/20px Consolas, monospace; background: #161b22; position: sticky; top: 0; z-index: 2; }
+.wrap { position: relative; display: flex; padding: 8px 0; }
+.gutter { padding: 0 12px; text-align: right; color: #6e7681; user-select: none; }
+.gutter a { display: block; color: inherit; text-decoration: none; }
+pre { margin: 0; flex: 1; overflow-x: auto; }
+pre code.hljs { padding: 0; background: transparent; font: inherit; line-height: 20px; }
+#mark { position: absolute; left: 0; right: 0; background: rgba(88, 166, 255, 0.18); pointer-events: none; display: none; }
+</style></head><body>
+<h1>project/modules/energy/solar.jl</h1>
+<div class="wrap"><div id="mark"></div>
+<div class="gutter"><a id="L1" href="#L1">1</a>
+<a id="L2" href="#L2">2</a>
+<a id="L3" href="#L3">3</a>
+<a id="L4" href="#L4">4</a>
+<a id="L5" href="#L5">5</a>
+<a id="L6" href="#L6">6</a>
+<a id="L7" href="#L7">7</a>
+<a id="L8" href="#L8">8</a>
+<a id="L9" href="#L9">9</a>
+<a id="L10" href="#L10">10</a>
+<a id="L11" href="#L11">11</a>
+<a id="L12" href="#L12">12</a>
+<a id="L13" href="#L13">13</a>
+<a id="L14" href="#L14">14</a>
+<a id="L15" href="#L15">15</a>
+<a id="L16" href="#L16">16</a>
+<a id="L17" href="#L17">17</a>
+<a id="L18" href="#L18">18</a>
+<a id="L19" href="#L19">19</a>
+<a id="L20" href="#L20">20</a>
+<a id="L21" href="#L21">21</a>
+<a id="L22" href="#L22">22</a>
+<a id="L23" href="#L23">23</a>
+<a id="L24" href="#L24">24</a>
+<a id="L25" href="#L25">25</a>
+<a id="L26" href="#L26">26</a>
+<a id="L27" href="#L27">27</a>
+<a id="L28" href="#L28">28</a>
+<a id="L29" href="#L29">29</a>
+<a id="L30" href="#L30">30</a>
+<a id="L31" href="#L31">31</a>
+<a id="L32" href="#L32">32</a>
+<a id="L33" href="#L33">33</a>
+<a id="L34" href="#L34">34</a>
+<a id="L35" href="#L35">35</a>
+<a id="L36" href="#L36">36</a>
+<a id="L37" href="#L37">37</a>
+<a id="L38" href="#L38">38</a>
+<a id="L39" href="#L39">39</a>
+<a id="L40" href="#L40">40</a>
+<a id="L41" href="#L41">41</a>
+<a id="L42" href="#L42">42</a>
+<a id="L43" href="#L43">43</a>
+<a id="L44" href="#L44">44</a>
+<a id="L45" href="#L45">45</a>
+<a id="L46" href="#L46">46</a>
+<a id="L47" href="#L47">47</a>
+<a id="L48" href="#L48">48</a>
+<a id="L49" href="#L49">49</a>
+<a id="L50" href="#L50">50</a>
+<a id="L51" href="#L51">51</a>
+<a id="L52" href="#L52">52</a>
+<a id="L53" href="#L53">53</a>
+<a id="L54" href="#L54">54</a>
+<a id="L55" href="#L55">55</a>
+<a id="L56" href="#L56">56</a>
+<a id="L57" href="#L57">57</a>
+<a id="L58" href="#L58">58</a>
+<a id="L59" href="#L59">59</a>
+<a id="L60" href="#L60">60</a>
+<a id="L61" href="#L61">61</a>
+<a id="L62" href="#L62">62</a>
+<a id="L63" href="#L63">63</a>
+<a id="L64" href="#L64">64</a>
+<a id="L65" href="#L65">65</a>
+<a id="L66" href="#L66">66</a>
+<a id="L67" href="#L67">67</a>
+<a id="L68" href="#L68">68</a>
+<a id="L69" href="#L69">69</a>
+<a id="L70" href="#L70">70</a>
+<a id="L71" href="#L71">71</a>
+<a id="L72" href="#L72">72</a>
+<a id="L73" href="#L73">73</a>
+<a id="L74" href="#L74">74</a>
+<a id="L75" href="#L75">75</a>
+<a id="L76" href="#L76">76</a>
+<a id="L77" href="#L77">77</a>
+<a id="L78" href="#L78">78</a>
+<a id="L79" href="#L79">79</a>
+<a id="L80" href="#L80">80</a>
+<a id="L81" href="#L81">81</a>
+<a id="L82" href="#L82">82</a>
+<a id="L83" href="#L83">83</a>
+<a id="L84" href="#L84">84</a>
+<a id="L85" href="#L85">85</a>
+<a id="L86" href="#L86">86</a>
+<a id="L87" href="#L87">87</a>
+<a id="L88" href="#L88">88</a>
+<a id="L89" href="#L89">89</a>
+<a id="L90" href="#L90">90</a>
+<a id="L91" href="#L91">91</a>
+<a id="L92" href="#L92">92</a>
+<a id="L93" href="#L93">93</a>
+<a id="L94" href="#L94">94</a>
+<a id="L95" href="#L95">95</a>
+<a id="L96" href="#L96">96</a>
+<a id="L97" href="#L97">97</a>
+<a id="L98" href="#L98">98</a>
+<a id="L99" href="#L99">99</a>
+<a id="L100" href="#L100">100</a>
+<a id="L101" href="#L101">101</a>
+<a id="L102" href="#L102">102</a>
+<a id="L103" href="#L103">103</a>
+<a id="L104" href="#L104">104</a>
+<a id="L105" href="#L105">105</a>
+<a id="L106" href="#L106">106</a>
+<a id="L107" href="#L107">107</a>
+<a id="L108" href="#L108">108</a>
+<a id="L109" href="#L109">109</a>
+<a id="L110" href="#L110">110</a>
+<a id="L111" href="#L111">111</a>
+<a id="L112" href="#L112">112</a>
+<a id="L113" href="#L113">113</a>
+<a id="L114" href="#L114">114</a>
+<a id="L115" href="#L115">115</a>
+<a id="L116" href="#L116">116</a>
+<a id="L117" href="#L117">117</a>
+<a id="L118" href="#L118">118</a>
+<a id="L119" href="#L119">119</a>
+<a id="L120" href="#L120">120</a>
+<a id="L121" href="#L121">121</a>
+<a id="L122" href="#L122">122</a>
+<a id="L123" href="#L123">123</a>
+<a id="L124" href="#L124">124</a>
+<a id="L125" href="#L125">125</a>
+<a id="L126" href="#L126">126</a>
+<a id="L127" href="#L127">127</a>
+<a id="L128" href="#L128">128</a>
+<a id="L129" href="#L129">129</a>
+<a id="L130" href="#L130">130</a>
+<a id="L131" href="#L131">131</a>
+<a id="L132" href="#L132">132</a>
+<a id="L133" href="#L133">133</a>
+<a id="L134" href="#L134">134</a>
+<a id="L135" href="#L135">135</a>
+<a id="L136" href="#L136">136</a>
+<a id="L137" href="#L137">137</a>
+<a id="L138" href="#L138">138</a>
+<a id="L139" href="#L139">139</a>
+<a id="L140" href="#L140">140</a>
+<a id="L141" href="#L141">141</a>
+<a id="L142" href="#L142">142</a>
+<a id="L143" href="#L143">143</a>
+<a id="L144" href="#L144">144</a>
+<a id="L145" href="#L145">145</a>
+<a id="L146" href="#L146">146</a>
+<a id="L147" href="#L147">147</a>
+<a id="L148" href="#L148">148</a>
+<a id="L149" href="#L149">149</a>
+<a id="L150" href="#L150">150</a>
+<a id="L151" href="#L151">151</a>
+<a id="L152" href="#L152">152</a>
+<a id="L153" href="#L153">153</a>
+<a id="L154" href="#L154">154</a>
+<a id="L155" href="#L155">155</a>
+<a id="L156" href="#L156">156</a>
+<a id="L157" href="#L157">157</a>
+<a id="L158" href="#L158">158</a>
+<a id="L159" href="#L159">159</a>
+<a id="L160" href="#L160">160</a>
+<a id="L161" href="#L161">161</a>
+<a id="L162" href="#L162">162</a>
+<a id="L163" href="#L163">163</a>
+<a id="L164" href="#L164">164</a>
+<a id="L165" href="#L165">165</a>
+<a id="L166" href="#L166">166</a>
+<a id="L167" href="#L167">167</a>
+<a id="L168" href="#L168">168</a>
+<a id="L169" href="#L169">169</a>
+<a id="L170" href="#L170">170</a>
+<a id="L171" href="#L171">171</a>
+<a id="L172" href="#L172">172</a>
+<a id="L173" href="#L173">173</a>
+<a id="L174" href="#L174">174</a>
+<a id="L175" href="#L175">175</a>
+<a id="L176" href="#L176">176</a>
+<a id="L177" href="#L177">177</a>
+<a id="L178" href="#L178">178</a>
+<a id="L179" href="#L179">179</a>
+<a id="L180" href="#L180">180</a>
+<a id="L181" href="#L181">181</a>
+<a id="L182" href="#L182">182</a>
+<a id="L183" href="#L183">183</a>
+<a id="L184" href="#L184">184</a>
+<a id="L185" href="#L185">185</a>
+<a id="L186" href="#L186">186</a>
+<a id="L187" href="#L187">187</a>
+<a id="L188" href="#L188">188</a>
+<a id="L189" href="#L189">189</a>
+<a id="L190" href="#L190">190</a>
+<a id="L191" href="#L191">191</a>
+<a id="L192" href="#L192">192</a>
+<a id="L193" href="#L193">193</a>
+<a id="L194" href="#L194">194</a>
+<a id="L195" href="#L195">195</a>
+<a id="L196" href="#L196">196</a>
+<a id="L197" href="#L197">197</a>
+<a id="L198" href="#L198">198</a>
+<a id="L199" href="#L199">199</a>
+<a id="L200" href="#L200">200</a>
+<a id="L201" href="#L201">201</a>
+<a id="L202" href="#L202">202</a>
+<a id="L203" href="#L203">203</a>
+<a id="L204" href="#L204">204</a>
+<a id="L205" href="#L205">205</a>
+<a id="L206" href="#L206">206</a>
+<a id="L207" href="#L207">207</a>
+<a id="L208" href="#L208">208</a>
+<a id="L209" href="#L209">209</a>
+<a id="L210" href="#L210">210</a>
+<a id="L211" href="#L211">211</a>
+<a id="L212" href="#L212">212</a>
+<a id="L213" href="#L213">213</a>
+<a id="L214" href="#L214">214</a>
+<a id="L215" href="#L215">215</a>
+<a id="L216" href="#L216">216</a>
+<a id="L217" href="#L217">217</a>
+<a id="L218" href="#L218">218</a>
+<a id="L219" href="#L219">219</a>
+<a id="L220" href="#L220">220</a>
+<a id="L221" href="#L221">221</a>
+<a id="L222" href="#L222">222</a>
+<a id="L223" href="#L223">223</a>
+<a id="L224" href="#L224">224</a>
+<a id="L225" href="#L225">225</a>
+<a id="L226" href="#L226">226</a>
+<a id="L227" href="#L227">227</a>
+<a id="L228" href="#L228">228</a>
+<a id="L229" href="#L229">229</a>
+<a id="L230" href="#L230">230</a>
+<a id="L231" href="#L231">231</a>
+<a id="L232" href="#L232">232</a>
+<a id="L233" href="#L233">233</a>
+<a id="L234" href="#L234">234</a>
+<a id="L235" href="#L235">235</a>
+<a id="L236" href="#L236">236</a>
+<a id="L237" href="#L237">237</a>
+<a id="L238" href="#L238">238</a>
+<a id="L239" href="#L239">239</a>
+<a id="L240" href="#L240">240</a>
+<a id="L241" href="#L241">241</a>
+<a id="L242" href="#L242">242</a>
+<a id="L243" href="#L243">243</a>
+<a id="L244" href="#L244">244</a>
+<a id="L245" href="#L245">245</a>
+<a id="L246" href="#L246">246</a>
+<a id="L247" href="#L247">247</a>
+<a id="L248" href="#L248">248</a>
+<a id="L249" href="#L249">249</a>
+<a id="L250" href="#L250">250</a>
+<a id="L251" href="#L251">251</a>
+<a id="L252" href="#L252">252</a>
+<a id="L253" href="#L253">253</a>
+<a id="L254" href="#L254">254</a>
+<a id="L255" href="#L255">255</a>
+<a id="L256" href="#L256">256</a>
+<a id="L257" href="#L257">257</a>
+<a id="L258" href="#L258">258</a>
+<a id="L259" href="#L259">259</a>
+<a id="L260" href="#L260">260</a>
+<a id="L261" href="#L261">261</a>
+<a id="L262" href="#L262">262</a>
+<a id="L263" href="#L263">263</a>
+<a id="L264" href="#L264">264</a>
+<a id="L265" href="#L265">265</a>
+<a id="L266" href="#L266">266</a>
+<a id="L267" href="#L267">267</a>
+<a id="L268" href="#L268">268</a>
+<a id="L269" href="#L269">269</a>
+<a id="L270" href="#L270">270</a>
+<a id="L271" href="#L271">271</a>
+<a id="L272" href="#L272">272</a>
+<a id="L273" href="#L273">273</a>
+<a id="L274" href="#L274">274</a>
+<a id="L275" href="#L275">275</a>
+<a id="L276" href="#L276">276</a>
+<a id="L277" href="#L277">277</a>
+<a id="L278" href="#L278">278</a>
+<a id="L279" href="#L279">279</a>
+<a id="L280" href="#L280">280</a>
+<a id="L281" href="#L281">281</a>
+<a id="L282" href="#L282">282</a>
+<a id="L283" href="#L283">283</a>
+<a id="L284" href="#L284">284</a>
+<a id="L285" href="#L285">285</a>
+<a id="L286" href="#L286">286</a>
+<a id="L287" href="#L287">287</a>
+<a id="L288" href="#L288">288</a>
+<a id="L289" href="#L289">289</a>
+<a id="L290" href="#L290">290</a>
+<a id="L291" href="#L291">291</a>
+<a id="L292" href="#L292">292</a>
+<a id="L293" href="#L293">293</a>
+<a id="L294" href="#L294">294</a>
+<a id="L295" href="#L295">295</a>
+<a id="L296" href="#L296">296</a>
+<a id="L297" href="#L297">297</a>
+<a id="L298" href="#L298">298</a>
+<a id="L299" href="#L299">299</a>
+<a id="L300" href="#L300">300</a>
+<a id="L301" href="#L301">301</a>
+<a id="L302" href="#L302">302</a>
+<a id="L303" href="#L303">303</a>
+<a id="L304" href="#L304">304</a>
+<a id="L305" href="#L305">305</a>
+<a id="L306" href="#L306">306</a>
+<a id="L307" href="#L307">307</a>
+<a id="L308" href="#L308">308</a>
+<a id="L309" href="#L309">309</a>
+<a id="L310" href="#L310">310</a>
+<a id="L311" href="#L311">311</a>
+<a id="L312" href="#L312">312</a>
+<a id="L313" href="#L313">313</a>
+<a id="L314" href="#L314">314</a>
+<a id="L315" href="#L315">315</a>
+<a id="L316" href="#L316">316</a>
+<a id="L317" href="#L317">317</a>
+<a id="L318" href="#L318">318</a>
+<a id="L319" href="#L319">319</a>
+<a id="L320" href="#L320">320</a>
+<a id="L321" href="#L321">321</a>
+<a id="L322" href="#L322">322</a>
+<a id="L323" href="#L323">323</a>
+<a id="L324" href="#L324">324</a>
+<a id="L325" href="#L325">325</a>
+<a id="L326" href="#L326">326</a>
+<a id="L327" href="#L327">327</a>
+<a id="L328" href="#L328">328</a>
+<a id="L329" href="#L329">329</a>
+<a id="L330" href="#L330">330</a>
+<a id="L331" href="#L331">331</a>
+<a id="L332" href="#L332">332</a>
+<a id="L333" href="#L333">333</a>
+<a id="L334" href="#L334">334</a>
+<a id="L335" href="#L335">335</a>
+<a id="L336" href="#L336">336</a>
+<a id="L337" href="#L337">337</a>
+<a id="L338" href="#L338">338</a>
+<a id="L339" href="#L339">339</a>
+<a id="L340" href="#L340">340</a>
+<a id="L341" href="#L341">341</a>
+<a id="L342" href="#L342">342</a>
+<a id="L343" href="#L343">343</a>
+<a id="L344" href="#L344">344</a>
+<a id="L345" href="#L345">345</a>
+<a id="L346" href="#L346">346</a>
+<a id="L347" href="#L347">347</a>
+<a id="L348" href="#L348">348</a>
+<a id="L349" href="#L349">349</a>
+<a id="L350" href="#L350">350</a>
+<a id="L351" href="#L351">351</a>
+<a id="L352" href="#L352">352</a>
+<a id="L353" href="#L353">353</a>
+<a id="L354" href="#L354">354</a>
+<a id="L355" href="#L355">355</a>
+<a id="L356" href="#L356">356</a>
+<a id="L357" href="#L357">357</a>
+<a id="L358" href="#L358">358</a>
+<a id="L359" href="#L359">359</a>
+<a id="L360" href="#L360">360</a>
+<a id="L361" href="#L361">361</a>
+<a id="L362" href="#L362">362</a>
+<a id="L363" href="#L363">363</a>
+<a id="L364" href="#L364">364</a>
+<a id="L365" href="#L365">365</a>
+<a id="L366" href="#L366">366</a>
+<a id="L367" href="#L367">367</a>
+<a id="L368" href="#L368">368</a>
+<a id="L369" href="#L369">369</a>
+<a id="L370" href="#L370">370</a>
+<a id="L371" href="#L371">371</a>
+<a id="L372" href="#L372">372</a>
+<a id="L373" href="#L373">373</a>
+<a id="L374" href="#L374">374</a>
+<a id="L375" href="#L375">375</a>
+<a id="L376" href="#L376">376</a>
+<a id="L377" href="#L377">377</a>
+<a id="L378" href="#L378">378</a>
+<a id="L379" href="#L379">379</a>
+<a id="L380" href="#L380">380</a>
+<a id="L381" href="#L381">381</a>
+<a id="L382" href="#L382">382</a>
+<a id="L383" href="#L383">383</a>
+<a id="L384" href="#L384">384</a>
+<a id="L385" href="#L385">385</a>
+<a id="L386" href="#L386">386</a>
+<a id="L387" href="#L387">387</a>
+<a id="L388" href="#L388">388</a>
+<a id="L389" href="#L389">389</a>
+<a id="L390" href="#L390">390</a>
+<a id="L391" href="#L391">391</a>
+<a id="L392" href="#L392">392</a>
+<a id="L393" href="#L393">393</a>
+<a id="L394" href="#L394">394</a>
+<a id="L395" href="#L395">395</a>
+<a id="L396" href="#L396">396</a>
+<a id="L397" href="#L397">397</a>
+<a id="L398" href="#L398">398</a>
+<a id="L399" href="#L399">399</a>
+<a id="L400" href="#L400">400</a>
+<a id="L401" href="#L401">401</a>
+<a id="L402" href="#L402">402</a>
+<a id="L403" href="#L403">403</a>
+<a id="L404" href="#L404">404</a>
+<a id="L405" href="#L405">405</a>
+<a id="L406" href="#L406">406</a>
+<a id="L407" href="#L407">407</a>
+<a id="L408" href="#L408">408</a>
+<a id="L409" href="#L409">409</a>
+<a id="L410" href="#L410">410</a>
+<a id="L411" href="#L411">411</a>
+<a id="L412" href="#L412">412</a>
+<a id="L413" href="#L413">413</a>
+<a id="L414" href="#L414">414</a>
+<a id="L415" href="#L415">415</a>
+<a id="L416" href="#L416">416</a>
+<a id="L417" href="#L417">417</a>
+<a id="L418" href="#L418">418</a>
+<a id="L419" href="#L419">419</a>
+<a id="L420" href="#L420">420</a>
+<a id="L421" href="#L421">421</a>
+<a id="L422" href="#L422">422</a>
+<a id="L423" href="#L423">423</a>
+<a id="L424" href="#L424">424</a>
+<a id="L425" href="#L425">425</a>
+<a id="L426" href="#L426">426</a>
+<a id="L427" href="#L427">427</a>
+<a id="L428" href="#L428">428</a>
+<a id="L429" href="#L429">429</a>
+<a id="L430" href="#L430">430</a>
+<a id="L431" href="#L431">431</a>
+<a id="L432" href="#L432">432</a>
+<a id="L433" href="#L433">433</a>
+<a id="L434" href="#L434">434</a>
+<a id="L435" href="#L435">435</a>
+<a id="L436" href="#L436">436</a>
+<a id="L437" href="#L437">437</a>
+<a id="L438" href="#L438">438</a>
+<a id="L439" href="#L439">439</a>
+<a id="L440" href="#L440">440</a>
+<a id="L441" href="#L441">441</a>
+<a id="L442" href="#L442">442</a>
+<a id="L443" href="#L443">443</a>
+<a id="L444" href="#L444">444</a>
+<a id="L445" href="#L445">445</a>
+<a id="L446" href="#L446">446</a>
+<a id="L447" href="#L447">447</a>
+<a id="L448" href="#L448">448</a>
+<a id="L449" href="#L449">449</a>
+<a id="L450" href="#L450">450</a>
+<a id="L451" href="#L451">451</a>
+<a id="L452" href="#L452">452</a>
+<a id="L453" href="#L453">453</a>
+<a id="L454" href="#L454">454</a>
+<a id="L455" href="#L455">455</a>
+<a id="L456" href="#L456">456</a>
+<a id="L457" href="#L457">457</a>
+<a id="L458" href="#L458">458</a>
+<a id="L459" href="#L459">459</a>
+<a id="L460" href="#L460">460</a>
+<a id="L461" href="#L461">461</a>
+<a id="L462" href="#L462">462</a>
+<a id="L463" href="#L463">463</a>
+<a id="L464" href="#L464">464</a>
+<a id="L465" href="#L465">465</a>
+<a id="L466" href="#L466">466</a>
+<a id="L467" href="#L467">467</a>
+<a id="L468" href="#L468">468</a>
+<a id="L469" href="#L469">469</a>
+<a id="L470" href="#L470">470</a>
+<a id="L471" href="#L471">471</a>
+<a id="L472" href="#L472">472</a>
+<a id="L473" href="#L473">473</a>
+<a id="L474" href="#L474">474</a>
+<a id="L475" href="#L475">475</a>
+<a id="L476" href="#L476">476</a>
+<a id="L477" href="#L477">477</a>
+<a id="L478" href="#L478">478</a>
+<a id="L479" href="#L479">479</a>
+<a id="L480" href="#L480">480</a>
+<a id="L481" href="#L481">481</a>
+<a id="L482" href="#L482">482</a>
+<a id="L483" href="#L483">483</a>
+<a id="L484" href="#L484">484</a>
+<a id="L485" href="#L485">485</a>
+<a id="L486" href="#L486">486</a>
+<a id="L487" href="#L487">487</a>
+<a id="L488" href="#L488">488</a>
+<a id="L489" href="#L489">489</a>
+<a id="L490" href="#L490">490</a>
+<a id="L491" href="#L491">491</a>
+<a id="L492" href="#L492">492</a>
+<a id="L493" href="#L493">493</a>
+<a id="L494" href="#L494">494</a>
+<a id="L495" href="#L495">495</a>
+<a id="L496" href="#L496">496</a>
+<a id="L497" href="#L497">497</a>
+<a id="L498" href="#L498">498</a>
+<a id="L499" href="#L499">499</a>
+<a id="L500" href="#L500">500</a>
+<a id="L501" href="#L501">501</a>
+<a id="L502" href="#L502">502</a>
+<a id="L503" href="#L503">503</a>
+<a id="L504" href="#L504">504</a>
+<a id="L505" href="#L505">505</a>
+<a id="L506" href="#L506">506</a>
+<a id="L507" href="#L507">507</a>
+<a id="L508" href="#L508">508</a>
+<a id="L509" href="#L509">509</a>
+<a id="L510" href="#L510">510</a>
+<a id="L511" href="#L511">511</a>
+<a id="L512" href="#L512">512</a>
+<a id="L513" href="#L513">513</a>
+<a id="L514" href="#L514">514</a>
+<a id="L515" href="#L515">515</a>
+<a id="L516" href="#L516">516</a>
+<a id="L517" href="#L517">517</a>
+<a id="L518" href="#L518">518</a>
+<a id="L519" href="#L519">519</a>
+<a id="L520" href="#L520">520</a>
+<a id="L521" href="#L521">521</a>
+<a id="L522" href="#L522">522</a>
+<a id="L523" href="#L523">523</a>
+<a id="L524" href="#L524">524</a>
+<a id="L525" href="#L525">525</a>
+<a id="L526" href="#L526">526</a>
+<a id="L527" href="#L527">527</a>
+<a id="L528" href="#L528">528</a>
+<a id="L529" href="#L529">529</a>
+<a id="L530" href="#L530">530</a>
+<a id="L531" href="#L531">531</a>
+<a id="L532" href="#L532">532</a>
+<a id="L533" href="#L533">533</a>
+<a id="L534" href="#L534">534</a>
+<a id="L535" href="#L535">535</a>
+<a id="L536" href="#L536">536</a>
+<a id="L537" href="#L537">537</a>
+<a id="L538" href="#L538">538</a>
+<a id="L539" href="#L539">539</a>
+<a id="L540" href="#L540">540</a>
+<a id="L541" href="#L541">541</a>
+<a id="L542" href="#L542">542</a>
+<a id="L543" href="#L543">543</a>
+<a id="L544" href="#L544">544</a>
+<a id="L545" href="#L545">545</a>
+<a id="L546" href="#L546">546</a>
+<a id="L547" href="#L547">547</a>
+<a id="L548" href="#L548">548</a>
+<a id="L549" href="#L549">549</a>
+<a id="L550" href="#L550">550</a>
+<a id="L551" href="#L551">551</a>
+<a id="L552" href="#L552">552</a>
+<a id="L553" href="#L553">553</a>
+<a id="L554" href="#L554">554</a>
+<a id="L555" href="#L555">555</a>
+<a id="L556" href="#L556">556</a>
+<a id="L557" href="#L557">557</a>
+<a id="L558" href="#L558">558</a>
+<a id="L559" href="#L559">559</a>
+<a id="L560" href="#L560">560</a>
+<a id="L561" href="#L561">561</a>
+<a id="L562" href="#L562">562</a>
+<a id="L563" href="#L563">563</a>
+<a id="L564" href="#L564">564</a>
+<a id="L565" href="#L565">565</a>
+<a id="L566" href="#L566">566</a>
+<a id="L567" href="#L567">567</a>
+<a id="L568" href="#L568">568</a>
+<a id="L569" href="#L569">569</a>
+<a id="L570" href="#L570">570</a>
+<a id="L571" href="#L571">571</a>
+<a id="L572" href="#L572">572</a>
+<a id="L573" href="#L573">573</a>
+<a id="L574" href="#L574">574</a>
+<a id="L575" href="#L575">575</a>
+<a id="L576" href="#L576">576</a>
+<a id="L577" href="#L577">577</a>
+<a id="L578" href="#L578">578</a>
+<a id="L579" href="#L579">579</a>
+<a id="L580" href="#L580">580</a>
+<a id="L581" href="#L581">581</a>
+<a id="L582" href="#L582">582</a>
+<a id="L583" href="#L583">583</a>
+<a id="L584" href="#L584">584</a>
+<a id="L585" href="#L585">585</a>
+<a id="L586" href="#L586">586</a>
+<a id="L587" href="#L587">587</a>
+<a id="L588" href="#L588">588</a>
+<a id="L589" href="#L589">589</a>
+<a id="L590" href="#L590">590</a>
+<a id="L591" href="#L591">591</a>
+<a id="L592" href="#L592">592</a>
+<a id="L593" href="#L593">593</a>
+<a id="L594" href="#L594">594</a>
+<a id="L595" href="#L595">595</a>
+<a id="L596" href="#L596">596</a>
+<a id="L597" href="#L597">597</a>
+<a id="L598" href="#L598">598</a>
+<a id="L599" href="#L599">599</a>
+<a id="L600" href="#L600">600</a>
+<a id="L601" href="#L601">601</a>
+<a id="L602" href="#L602">602</a>
+<a id="L603" href="#L603">603</a>
+<a id="L604" href="#L604">604</a>
+<a id="L605" href="#L605">605</a>
+<a id="L606" href="#L606">606</a>
+<a id="L607" href="#L607">607</a>
+<a id="L608" href="#L608">608</a>
+<a id="L609" href="#L609">609</a>
+<a id="L610" href="#L610">610</a>
+<a id="L611" href="#L611">611</a>
+<a id="L612" href="#L612">612</a>
+<a id="L613" href="#L613">613</a>
+<a id="L614" href="#L614">614</a>
+<a id="L615" href="#L615">615</a>
+<a id="L616" href="#L616">616</a>
+<a id="L617" href="#L617">617</a>
+<a id="L618" href="#L618">618</a>
+<a id="L619" href="#L619">619</a>
+<a id="L620" href="#L620">620</a>
+<a id="L621" href="#L621">621</a>
+<a id="L622" href="#L622">622</a>
+<a id="L623" href="#L623">623</a>
+<a id="L624" href="#L624">624</a>
+<a id="L625" href="#L625">625</a>
+<a id="L626" href="#L626">626</a>
+<a id="L627" href="#L627">627</a>
+<a id="L628" href="#L628">628</a>
+<a id="L629" href="#L629">629</a>
+<a id="L630" href="#L630">630</a>
+<a id="L631" href="#L631">631</a>
+<a id="L632" href="#L632">632</a>
+<a id="L633" href="#L633">633</a>
+<a id="L634" href="#L634">634</a>
+<a id="L635" href="#L635">635</a>
+<a id="L636" href="#L636">636</a>
+<a id="L637" href="#L637">637</a>
+<a id="L638" href="#L638">638</a>
+<a id="L639" href="#L639">639</a>
+<a id="L640" href="#L640">640</a>
+<a id="L641" href="#L641">641</a>
+<a id="L642" href="#L642">642</a>
+<a id="L643" href="#L643">643</a>
+<a id="L644" href="#L644">644</a>
+<a id="L645" href="#L645">645</a>
+<a id="L646" href="#L646">646</a>
+<a id="L647" href="#L647">647</a>
+<a id="L648" href="#L648">648</a>
+<a id="L649" href="#L649">649</a>
+<a id="L650" href="#L650">650</a>
+<a id="L651" href="#L651">651</a>
+<a id="L652" href="#L652">652</a>
+<a id="L653" href="#L653">653</a>
+<a id="L654" href="#L654">654</a>
+<a id="L655" href="#L655">655</a>
+<a id="L656" href="#L656">656</a>
+<a id="L657" href="#L657">657</a>
+<a id="L658" href="#L658">658</a>
+<a id="L659" href="#L659">659</a>
+<a id="L660" href="#L660">660</a>
+<a id="L661" href="#L661">661</a>
+<a id="L662" href="#L662">662</a>
+<a id="L663" href="#L663">663</a>
+<a id="L664" href="#L664">664</a>
+<a id="L665" href="#L665">665</a>
+<a id="L666" href="#L666">666</a>
+<a id="L667" href="#L667">667</a>
+<a id="L668" href="#L668">668</a>
+<a id="L669" href="#L669">669</a>
+<a id="L670" href="#L670">670</a>
+<a id="L671" href="#L671">671</a>
+<a id="L672" href="#L672">672</a>
+<a id="L673" href="#L673">673</a>
+<a id="L674" href="#L674">674</a>
+<a id="L675" href="#L675">675</a>
+<a id="L676" href="#L676">676</a>
+<a id="L677" href="#L677">677</a>
+<a id="L678" href="#L678">678</a>
+<a id="L679" href="#L679">679</a>
+<a id="L680" href="#L680">680</a>
+<a id="L681" href="#L681">681</a>
+<a id="L682" href="#L682">682</a>
+<a id="L683" href="#L683">683</a>
+<a id="L684" href="#L684">684</a>
+<a id="L685" href="#L685">685</a>
+<a id="L686" href="#L686">686</a>
+<a id="L687" href="#L687">687</a>
+<a id="L688" href="#L688">688</a>
+<a id="L689" href="#L689">689</a>
+<a id="L690" href="#L690">690</a>
+<a id="L691" href="#L691">691</a>
+<a id="L692" href="#L692">692</a>
+<a id="L693" href="#L693">693</a>
+<a id="L694" href="#L694">694</a>
+<a id="L695" href="#L695">695</a>
+<a id="L696" href="#L696">696</a>
+<a id="L697" href="#L697">697</a>
+<a id="L698" href="#L698">698</a>
+<a id="L699" href="#L699">699</a>
+<a id="L700" href="#L700">700</a>
+<a id="L701" href="#L701">701</a>
+<a id="L702" href="#L702">702</a></div>
+<pre><code class="language-julia">"""
+Solar module for photovoltaic power calculations.
+Provides structures and functions for solar installations, panel specifications,
+obstructions, and related calculations.
+
+# Example
+
+```julia
+include("solar.jl")
+using .Solar
+using TimeZones
+
+spec = SolarSpec(50.8, 4.35, 35, 180, 0.4,
+                 0.5, 2.0, 4,
+                 -0.004, 45, 25, 0.01, 10,
+                 TimeZone("Europe/Brussels"),
+                 [(0.0, 0.0, 1.0, 1.0, 0.0, 1.0)])
+tstamp = 1706702400.0  # one UTC instant; selects the local calendar day
+
+calc_pv_power(spec, tstamp, 25.0)
+# 0.36471478790267603
+
+day_total, hourly_power = calc_day_power(spec, tstamp)  # cloud-free power for 24 local hours
+# day_total == 2.437295179881923
+round.(hourly_power, digits=3)
+# [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+#  0.03, 0.14, 0.234, 0.306, 0.351, 0.365, 0.347, 0.299,
+#  0.223, 0.126, 0.017, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+calc_panel_shadows(spec, tstamp)         # one Boolean value per panel
+# Bool[0, 1, 1, 0]
+
+daily_shadows = calc_day_shadows(spec, tstamp)
+length(daily_shadows)                    # one entry per local hour
+# 24
+
+daily_panel_shadows = calc_day_panel_shadows(spec, tstamp)
+daily_panel_shadows[14]                  # panel flags for the 14th local hour
+# Bool[0, 1, 1, 0]
+
+clouds = fill(50, 24)                    # 50 percent cloud for every hour
+max_power = fill(2.0, 24)
+shadows = daily_panel_shadows            # one Boolean panel array per hour
+real_total, real_hourly = calc_real_power_shadow(clouds, max_power, shadows)
+real_total
+# 36.703125
+round.(real_hourly, digits=3)
+# [1.812, 1.812, 1.812, 1.812, 1.812, 1.812, 1.812, 1.812,
+#  1.812, 1.812, 0.906, 0.906, 0.453, 0.906, 0.453, 0.906,
+#  1.359, 1.812, 1.812, 1.812, 1.812, 1.812, 1.812, 1.812]
+```
+
+Angles supplied to `SolarSpec` and obstruction tuples are in degrees. Timestamps
+are UTC Unix timestamps. Obstruction tuples contain
+`(distance, azimuth, width, depth, orientation, height)`.
+
+"""
+# =============================================================================
+# MODULE SOLAR
+# =============================================================================
+
+module Solar
+
+using Dates
+using TimeZones
+
+export SolarSpec, calc_real_power, calc_real_power_shadow,
+    calc_ometeo_clouds, calc_pv_power, calc_day_power, calc_shadows, calc_day_shadows,
+    calc_panel_shadows, calc_day_panel_shadows
+
+const _SOLAR_CONSTANT = 1.361
+const _DIFFUSE_FRACTION = 0.1
+# Fraction of a panel area that must be covered before it is considered shaded.
+const _SHADE_FRACTION_THRESHOLD = 0.15
+
+"Fixed geographic location for a solar installation. Angles are stored in radians.
+
+Fields:
+- `latitude`: geographic latitude in radians.
+- `longitude`: geographic longitude in degrees for the solar-time correction.
+- `timezone`: installation timezone.
+"
+struct _SolarLocation
+    latitude::Float64
+    longitude::Float64
+    timezone::TimeZone
+end
+
+"Construct `_SolarLocation` from degree coordinates and a timezone.
+
+# Arguments
+- `latitude`, `longitude`: geographic coordinates in degrees.
+- `timezone`: installation timezone.
+
+# Returns
+An internal location with latitude stored in radians.
+"
+function _SolarLocation(latitude::Real, longitude::Real, timezone::TimeZone)
+    _SolarLocation(deg2rad(Float64(latitude)), Float64(longitude), timezone)
+end
+
+"Panel, thermal and inverter specification for one installation.
+
+Panel tilt and azimuth are stored in radians. Width and height describe one
+panel; `panels_n` panels are arranged in one row along the array width.
+"
+struct _InstallationSpec
+    inverter_power::Float64
+    panels_n::Int
+    panel_width::Float64
+    panel_height::Float64
+    panel_tilt::Float64
+    panel_azimuth::Float64
+    panel_power::Float64
+    panel_temp_coefficient::Float64
+    panel_noct::Float64
+    panel_temp_rated::Float64
+    panel_roof_effect_coeff::Float64
+end
+
+"Construct the internal installation specification from public units.
+
+# Arguments
+- `inverter_power`: inverter limit in kW.
+- `panel_width`, `panel_height`: dimensions of one panel in metres.
+- `panels_n`: number of panels in the row.
+- Remaining arguments: panel orientation and thermal parameters.
+
+# Returns
+An internal installation with tilt and azimuth stored in radians.
+"
+function _InstallationSpec(inverter_power::Real, panel_width::Real, panel_height::Real, panels_n::Integer,
+                           panel_tilt::Real, panel_azimuth::Real, panel_power::Real,
+                           panel_temp_coefficient::Real, panel_noct::Real, panel_temp_rated::Real, panel_roof_effect_coeff::Real)
+    if panels_n &lt;= 0
+        throw(ArgumentError("panels_n must be positive"))
+    end
+    _InstallationSpec(Float64(inverter_power), Int(panels_n), Float64(panel_width), Float64(panel_height),
+                      deg2rad(Float64(panel_tilt)), deg2rad(Float64(panel_azimuth)),
+                      Float64(panel_power),
+                      Float64(panel_temp_coefficient),
+                      Float64(panel_noct), Float64(panel_temp_rated),
+                      Float64(panel_roof_effect_coeff))
+end
+
+"One fixed rectangular box relative to the centre of the PV array.
+
+`distance` and `azimuth` locate the obstruction centre. Distance is measured
+in metres; azimuth is measured clockwise from north and stored internally as
+east/north centre coordinates. `width` and `depth` are horizontal footprint
+dimensions in metres. `orientation` is the footprint width-axis bearing,
+measured clockwise from north and stored internally in radians. `height` is
+the vertical box dimension in metres above the roof or ground plane.
+"
+struct _Obstruction
+    center_x::Float64
+    center_y::Float64
+    width::Float64
+    depth::Float64
+    orientation::Float64
+    height::Float64
+end
+
+"Construct an internal cuboid obstruction from polar position and degree angles.
+
+# Arguments
+- `distance`, `azimuth`: obstruction centre relative to the array.
+- `width`, `depth`, `height`: cuboid dimensions in metres.
+- `orientation`: footprint width-axis bearing in degrees.
+
+# Returns
+An obstruction with east/north centre coordinates and radian orientation.
+"
+function _Obstruction(distance::Real, azimuth::Real, width::Real, depth::Real,
+                      orientation::Real, height::Real)
+    distance_value = Float64(distance)
+    azimuth_rad = deg2rad(Float64(azimuth))
+    _Obstruction(distance_value * sin(azimuth_rad), distance_value * cos(azimuth_rad),
+                 Float64(width), Float64(depth), deg2rad(Float64(orientation)),
+                 Float64(height))
+end
+
+"Fixed collection of obstructions; solar position varies by calculation time.
+
+The coordinate convention is x=east, y=north, z=up. Obstruction azimuth
+locates the object relative to the array; the sun azimuth determines the
+direction of its shadow.
+"
+struct _ShadowSpec
+    obstructions::Vector{_Obstruction}
+end
+
+"Normalize an iterable of obstruction tuples into internal obstruction objects.
+
+# Arguments
+- `obstructions`: obstruction objects or six-value obstruction tuples.
+
+# Returns
+An internal static obstruction collection.
+"
+function _ShadowSpec(obstructions)
+    _ShadowSpec([obstruction isa _Obstruction ? obstruction :
+                 _Obstruction(obstruction[1], obstruction[2], obstruction[3],
+                              obstruction[4], obstruction[5], obstruction[6])
+                 for obstruction in obstructions])
+end
+
+"PV array composed of a location, installation specification, and obstructions.
+
+The public constructor accepts angles in degrees and stores them in radians in
+the internal specifications.
+"
+struct SolarSpec
+    location::_SolarLocation
+    installation::_InstallationSpec
+    shadow::_ShadowSpec
+end
+
+"Construct a public solar specification from installation and obstruction inputs.
+
+# Arguments
+- Positional arguments define location, panel installation, timezone, and obstructions.
+
+# Returns
+A `SolarSpec` containing internal location, installation, and shadow data.
+"
+function SolarSpec(latitude::Real, longitude::Real, panel_tilt::Real, panel_azimuth::Real, panel_power::Real,
+                 panel_width::Real, panel_height::Real, panels_n::Integer,
+                 panel_temp_coefficient::Real, panel_noct::Real, panel_temp_rated::Real,
+                 panel_roof_effect_coeff::Real, inverter_power::Real, timezone::TimeZone,
+                 obstructions)
+    SolarSpec(_SolarLocation(latitude, longitude, timezone),
+              _InstallationSpec(inverter_power, panel_width, panel_height, panels_n, panel_tilt, panel_azimuth, panel_power,
+                                panel_temp_coefficient, panel_noct, panel_temp_rated,
+                                panel_roof_effect_coeff),
+          _ShadowSpec(obstructions))
+end
+
+# =============================================================================
+# LOCAL SOLAR POWER CALCULATIONS
+# =============================================================================
+
+"Clamp power to the physical inverter range.
+
+# Arguments
+- `power`: raw power in kW.
+- `inverter_power`: non-negative inverter limit in kW.
+
+# Returns
+Non-negative inverter-limited power in kW.
+"
+_inverter_power(power::Real, inverter_power::Real) = max(0.0, min(power, inverter_power))
+
+"Calculate bypassed array power after removing shaded panels.
+
+# Arguments
+- `n_panels`: total panel count.
+- `n_shaded_panels`: panels removed by bypass diodes.
+- `power_per_panel`: power per panel in kW.
+
+# Returns
+Remaining array power in kW.
+"
+_panel_bypass(n_panels::Integer, n_shaded_panels::Integer, power_per_panel::Real) = (n_panels - n_shaded_panels) * power_per_panel
+
+"Extract the 24 local-hour cloud forecast for the date containing `tstamp`.
+
+# Arguments
+- `tstamp`: UTC Unix timestamp.
+- `times`: Open-Meteo local-time labels in `yyyy-mm-ddTHH:MM` format.
+- `clouds`: integer cloud percentages corresponding to `times`.
+- `tz`: IANA timezone name used by the forecast labels.
+
+# Returns
+`(mean_cloud, hourly_clouds)`, where `hourly_clouds` has 24 entries and
+missing hours default to 100 percent cloud.
+"
+function calc_ometeo_clouds(tstamp::Real, times, clouds, tz::AbstractString="Europe/Brussels")
+    zone = TimeZone(tz)
+    local_time = astimezone(ZonedDateTime(unix2datetime(tstamp), tz"UTC"), zone)
+    day_start = ZonedDateTime(Date(local_time), zone)
+    cloud_daily = fill(100, 24)
+    cloud_mean = 0
+    for hour_index in 0:23
+        instant = day_start.utc_datetime + Hour(hour_index)
+        label = Dates.format(astimezone(ZonedDateTime(instant, tz"UTC"), zone), dateformat"yyyy-mm-ddTHH:MM")
+        index = findfirst(==(label), times)
+        if index === nothing
+            continue
+        end
+        cloud_daily[hour_index + 1] = clouds[index]
+        cloud_mean += clouds[index]
+    end
+    return cloud_mean / 24, cloud_daily
+end
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# SOLAR POWER CALCULATIONS
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+"Calculate instantaneous PV output in kW.
+
+# Arguments
+- `array`: solar installation specification.
+- `tstamp`: UTC Unix timestamp.
+- `temp`: ambient temperature in degrees Celsius.
+
+# Returns
+PV output in kW, or zero when the sun is below the usable horizon or the
+panel faces away from the sun.
+"
+function calc_pv_power(array::SolarSpec, tstamp::Real, temp::Real)
+    sun_elevation, sun_azimuth = _solar_position(array, tstamp)
+    if sun_elevation &lt;= 0
+        return 0.0
+    end
+    zenith = deg2rad(90 - sun_elevation)
+    cos_zenith = cos(zenith)
+    tilt_rad = array.installation.panel_tilt
+    az_rad = array.installation.panel_azimuth
+    cos_incidence = cos(zenith) * cos(tilt_rad) + sin(zenith) * sin(tilt_rad) * cos(deg2rad(sun_azimuth) - az_rad)
+    if cos_incidence &lt;= 0 || zenith &gt;= deg2rad(96.07995)
+        return 0.0
+    end
+    air_mass = 1 / (cos(zenith) + 0.50572 * (96.07995 - rad2deg(zenith))^(-1.6364))
+    extraterrestrial = _SOLAR_CONSTANT * 0.7^(air_mass^0.678)
+    direct = extraterrestrial * cos_incidence
+    if !isfinite(direct) || direct &lt;= 0
+        return 0.0
+    end
+    global_irradiance = direct + extraterrestrial * _DIFFUSE_FRACTION
+    temperature_correction = array.installation.panel_temp_coefficient * (temp + ((array.installation.panel_noct - 20) / 800) * global_irradiance + array.installation.panel_roof_effect_coeff * global_irradiance - array.installation.panel_temp_rated)
+    return global_irradiance * array.installation.panel_power * (1 + temperature_correction)
+end
+
+"Calculate cloud-free hourly PV output for the local calendar day.
+
+# Arguments
+- `array`: solar installation specification.
+- `tstamp`: UTC Unix timestamp used to select the local calendar date.
+
+# Returns
+`(total_power, hourly_power)`, with 24 inverter-limited hourly kW values.
+"
+function calc_day_power(array::SolarSpec, tstamp::Real)
+    zone = array.location.timezone
+    local_time = astimezone(ZonedDateTime(unix2datetime(tstamp), tz"UTC"), zone)
+    day_start = ZonedDateTime(Date(local_time), zone)
+    powers = Float64[]
+    power_total = 0.0
+    for hour_index in 0:23
+        instant = day_start.utc_datetime + Hour(hour_index)
+        power = _inverter_power(calc_pv_power(array, datetime2unix(instant), array.installation.panel_temp_rated), array.installation.inverter_power)
+        push!(powers, power)
+        power_total += power
+    end
+    return power_total, powers
+end
+
+"Apply the cloud attenuation model to hourly maximum power.
+
+# Arguments
+- `clouds`: cloud percentages in the range 0..100.
+- `max_power`: cloud-free hourly power values in kW.
+
+# Returns
+`(total_power, hourly_power)` with one attenuated value per input hour.
+"
+function calc_real_power(clouds, max_power)
+    if length(clouds) != length(max_power)
+        throw(ArgumentError("clouds and max_power must have equal lengths"))
+    end
+    powers = Float64[]
+    power_total = 0.0
+    for (cloud, max_power_value) in zip(clouds, max_power)
+        power = (1 - 0.75 * (cloud / 100)^3) * max_power_value
+        push!(powers, power)
+        power_total += power
+    end
+    return (power_total, powers)
+end
+
+"Apply cloud attenuation and panel shading to hourly maximum power.
+
+# Arguments
+- `clouds`: cloud percentages in the range 0..100.
+- `max_power`: cloud-free hourly power values in kW.
+- `shadows`: one Boolean panel-shading vector per hour.
+
+# Returns
+`(total_power, hourly_power)` with one cloud- and shade-adjusted value per hour.
+"
+function calc_real_power_shadow(clouds, max_power, shadows)
+    if length(clouds) != length(max_power)
+        throw(ArgumentError("clouds and max_power must have equal lengths"))
+    end
+    if length(shadows) != length(max_power)
+        throw(ArgumentError("shadows and max_power must have equal lengths"))
+    end
+    powers = Float64[]
+    power_total = 0.0
+    for (cloud, max_power_value, panel_shadows) in zip(clouds, max_power, shadows)
+        if isempty(panel_shadows)
+            throw(ArgumentError("each hourly shadow vector must contain at least one panel"))
+        end
+        shaded_panels = count(identity, panel_shadows)
+        unshaded_fraction = (length(panel_shadows) - shaded_panels) / length(panel_shadows)
+        power = (1 - 0.75 * (cloud / 100)^3) * max_power_value
+        power *= unshaded_fraction
+        push!(powers, power)
+        power_total += power
+    end
+    return (power_total, powers)
+end
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# SOLAR POWER CALCULATIONS WITH CLOUDS
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+"Calculate each obstruction's shaded area at one UTC timestamp.
+
+# Arguments
+- `array`: solar installation with a static obstruction collection.
+- `tstamp`: UTC Unix timestamp.
+
+# Returns
+One named result tuple per obstruction, containing `polygon`, `area`, and `fraction`.
+"
+function calc_shadows(array::SolarSpec, tstamp::Real)
+    elevation, azimuth = _solar_position(array, tstamp)
+    return [_project_obstruction_shadow(array, obstruction, elevation, azimuth)
+            for obstruction in array.shadow.obstructions]
+end
+
+"Calculate obstruction shadow areas for each hour of the local calendar day.
+
+# Arguments
+- `array`: solar installation with a static obstruction collection.
+- `tstamp`: UTC Unix timestamp used to select the local calendar date.
+
+# Returns
+A 24-element vector containing the per-obstruction results from `calc_shadows`.
+"
+function calc_day_shadows(array::SolarSpec, tstamp::Real)
+    zone = array.location.timezone
+    local_time = astimezone(ZonedDateTime(unix2datetime(tstamp), tz"UTC"), zone)
+    day_start = ZonedDateTime(Date(local_time), zone)
+    return [calc_shadows(array, datetime2unix(day_start.utc_datetime + Hour(hour_index)))
+            for hour_index in 0:23]
+end
+
+"Return one shade flag per panel for one UTC timestamp.
+
+Panels are arranged in one row along the array width. 
+A panel is shaded when more than `_SHADE_FRACTION_THRESHOLD` of its rectangle is covered by at least one obstruction shadow.
+
+# Arguments
+- `array`: solar installation with one row of equal-sized panels.
+- `tstamp`: UTC Unix timestamp.
+
+# Returns
+A Boolean vector with one entry per panel.
+"
+function calc_panel_shadows(array::SolarSpec, tstamp::Real)
+    shadow_results = calc_shadows(array, tstamp)
+    panel_width = array.installation.panel_width
+    panel_height = array.installation.panel_height
+    panel_area = panel_width * panel_height
+    total_width = array.installation.panels_n * panel_width
+    shaded = falses(array.installation.panels_n)
+    for panel_index in eachindex(shaded)
+        x_min = -total_width / 2 + (panel_index - 1) * panel_width
+        x_max = x_min + panel_width
+        for result in shadow_results
+            clipped = _clip_to_bounds(result.polygon, x_min, x_max,
+                                      -panel_height / 2, panel_height / 2)
+            fraction = _polygon_area(clipped) / panel_area
+            if fraction &gt; _SHADE_FRACTION_THRESHOLD
+                shaded[panel_index] = true
+                break
+            end
+        end
+    end
+    return shaded
+end
+
+"Return one panel shade-flag array for each hour of the local calendar day.
+
+# Arguments
+- `array`: solar installation with one row of equal-sized panels.
+- `tstamp`: UTC Unix timestamp used to select the local calendar date.
+
+# Returns
+A 24-element vector of Boolean panel arrays.
+"
+function calc_day_panel_shadows(array::SolarSpec, tstamp::Real)
+    zone = array.location.timezone
+    local_time = astimezone(ZonedDateTime(unix2datetime(tstamp), tz"UTC"), zone)
+    day_start = ZonedDateTime(Date(local_time), zone)
+    return [calc_panel_shadows(array, datetime2unix(day_start.utc_datetime + Hour(hour_index)))
+            for hour_index in 0:23]
+end
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# LOCAL FUNCTIONS
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+"Calculate solar elevation and azimuth for a UTC timestamp.
+
+# Arguments
+- `array`: solar installation providing location and longitude.
+- `tstamp`: UTC Unix timestamp.
+
+# Returns
+`(elevation_deg, azimuth_deg)`, with azimuth measured clockwise from north.
+"
+function _solar_position(array::SolarSpec, tstamp::Real)
+    timestamp = unix2datetime(tstamp)
+    day_of_year = dayofyear(timestamp)
+    latitude = array.location.latitude
+    local_hour = hour(timestamp) + minute(timestamp) / 60 + second(timestamp) / 3600
+    b = deg2rad((day_of_year - 81.0) * 360.0 / 365.0)
+    equation_of_time = 9.87 * sin(2b) - 7.53 * cos(b) - 1.5 * sin(b)
+    solar_time = local_hour + (4 * array.location.longitude + equation_of_time) / 60
+    hour_angle = deg2rad(15 * (solar_time - 12.0))
+    declination = deg2rad(23.45) * sin(2pi / 365 * (day_of_year - 81))
+    sin_elevation = clamp(sin(latitude) * sin(declination) +
+                          cos(latitude) * cos(declination) * cos(hour_angle), -1.0, 1.0)
+    elevation = asin(sin_elevation)
+    azimuth = mod(atan(sin(hour_angle),
+                       cos(hour_angle) * sin(latitude) - tan(declination) * cos(latitude)) + pi,
+                  2pi)
+    return rad2deg(elevation), rad2deg(azimuth)
+end
+
+"Project one cuboid obstruction onto the array plane and clip it to the array.
+
+# Arguments
+- `array`: installation containing the roof and panel geometry.
+- `obstruction`: fixed rectangular obstruction.
+- `sun_elevation`: solar elevation in degrees.
+- `sun_azimuth`: solar azimuth in degrees clockwise from north.
+
+# Returns
+A named tuple with the clipped polygon, shaded area in square metres, and shaded fraction of the full array.
+"
+function _project_obstruction_shadow(array::SolarSpec, obstruction::_Obstruction, sun_elevation::Real, sun_azimuth::Real)
+    if sun_elevation &lt;= 0
+        return (polygon=NTuple{2, Float64}[], area=0.0, fraction=0.0)
+    end
+    inclination = array.installation.panel_tilt
+    roof_azimuth = array.installation.panel_azimuth
+    normal, width_axis, height_axis = _roof_basis(inclination, roof_azimuth)
+    sun = (cosd(sun_elevation) * sind(sun_azimuth),
+           cosd(sun_elevation) * cosd(sun_azimuth), sind(sun_elevation))
+    shadow_ray = _scale(sun, -1.0)
+    denominator = _dot(normal, shadow_ray)
+    if abs(denominator) &lt;= eps(Float64)
+        return (polygon=NTuple{2, Float64}[], area=0.0, fraction=0.0)
+    end
+    object_width_axis = (sin(obstruction.orientation), cos(obstruction.orientation), 0.0)
+    object_depth_axis = (cos(obstruction.orientation), -sin(obstruction.orientation), 0.0)
+    corners = NTuple{2, Float64}[]
+    for (width_sign, depth_sign) in ((-1.0, -1.0), (1.0, -1.0),
+                                     (1.0, 1.0), (-1.0, 1.0))
+        base_x = obstruction.center_x + width_sign * obstruction.width / 2 * object_width_axis[1] + depth_sign * obstruction.depth / 2 * object_depth_axis[1]
+        base_y = obstruction.center_y + width_sign * obstruction.width / 2 * object_width_axis[2] + depth_sign * obstruction.depth / 2 * object_depth_axis[2]
+        base_z = -tan(inclination) * (base_x * sin(roof_azimuth) + base_y * cos(roof_azimuth))
+        top = (base_x, base_y, base_z + obstruction.height)
+        distance = -_dot(normal, top) / denominator
+        projected = (top[1] + shadow_ray[1] * distance,
+                     top[2] + shadow_ray[2] * distance,
+                     top[3] + shadow_ray[3] * distance)
+        push!(corners, (_dot(projected, width_axis), _dot(projected, height_axis)))
+    end
+    total_width = array.installation.panels_n * array.installation.panel_width
+    total_height = array.installation.panel_height
+    clipped = _clip_to_array(corners, total_width, total_height)
+    area = _polygon_area(clipped)
+    array_area = total_width * total_height
+    fraction = array_area &gt; 0 ? area / array_area : 0.0
+    return (polygon=clipped, area=area, fraction=fraction)
+end
+
+"Build the roof normal and two orthogonal roof-plane basis vectors.
+
+# Arguments
+- `inclination`: roof inclination in radians.
+- `azimuth`: roof-facing azimuth in radians.
+
+# Returns
+`(normal, width_axis, height_axis)` as 3D vectors.
+"
+function _roof_basis(inclination, azimuth)
+    normal = (sin(inclination) * sin(azimuth), sin(inclination) * cos(azimuth), cos(inclination))
+    width_axis = (cos(azimuth), -sin(azimuth), 0.0)
+    height_axis = (cos(inclination) * sin(azimuth), cos(inclination) * cos(azimuth), -sin(inclination))
+    return normal, width_axis, height_axis
+end
+
+"Clip a convex polygon against one axis-aligned half-plane.
+
+# Arguments
+- `polygon`: ordered 2D polygon vertices.
+- `axis`: coordinate index, 1 for x or 2 for y.
+- `bound`: clipping coordinate.
+- `keep_greater`: whether points greater than the bound are retained.
+
+# Returns
+The clipped polygon vertices.
+"
+function _clip_half_plane(polygon, axis, bound, keep_greater)
+    isempty(polygon) &amp;&amp; return NTuple{2, Float64}[]
+    result = NTuple{2, Float64}[]
+    previous = polygon[end]
+    previous_inside = keep_greater ? previous[axis] &gt;= bound : previous[axis] &lt;= bound
+    for current in polygon
+        current_inside = keep_greater ? current[axis] &gt;= bound : current[axis] &lt;= bound
+        if current_inside != previous_inside
+            fraction = (bound - previous[axis]) / (current[axis] - previous[axis])
+            push!(result, (previous[1] + fraction * (current[1] - previous[1]),
+                           previous[2] + fraction * (current[2] - previous[2])))
+        end
+        if current_inside
+            push!(result, current)
+        end
+        previous, previous_inside = current, current_inside
+    end
+    return result
+end
+
+"Clip a polygon to a rectangle centred at the array origin.
+
+# Arguments
+- `polygon`: ordered 2D polygon vertices.
+- `width`, `height`: rectangle dimensions.
+
+# Returns
+The clipped polygon vertices.
+"
+function _clip_to_array(polygon, width, height)
+    clipped = _clip_half_plane(polygon, 1, -width / 2, true)
+    clipped = _clip_half_plane(clipped, 1, width / 2, false)
+    clipped = _clip_half_plane(clipped, 2, -height / 2, true)
+    return _clip_half_plane(clipped, 2, height / 2, false)
+end
+
+"Clip a polygon to arbitrary axis-aligned rectangle bounds.
+
+# Arguments
+- `polygon`: ordered 2D polygon vertices.
+- `x_min`, `x_max`, `y_min`, `y_max`: rectangle limits.
+
+# Returns
+The clipped polygon vertices.
+"
+function _clip_to_bounds(polygon, x_min, x_max, y_min, y_max)
+    clipped = _clip_half_plane(polygon, 1, x_min, true)
+    clipped = _clip_half_plane(clipped, 1, x_max, false)
+    clipped = _clip_half_plane(clipped, 2, y_min, true)
+    return _clip_half_plane(clipped, 2, y_max, false)
+end
+
+"Return the absolute area of a 2D polygon using the shoelace formula.
+
+# Arguments
+- `polygon`: ordered 2D polygon vertices.
+
+# Returns
+Polygon area in square metres.
+"
+function _polygon_area(polygon)
+    length(polygon) &lt; 3 &amp;&amp; return 0.0
+    area = 0.0
+    for index in eachindex(polygon)
+        next_index = index == lastindex(polygon) ? firstindex(polygon) : index + 1
+        area += polygon[index][1] * polygon[next_index][2] - polygon[next_index][1] * polygon[index][2]
+    end
+    return abs(area) / 2
+end
+
+"Return the dot product of two 3D vectors.
+
+# Arguments
+- `a`, `b`: 3-component vectors.
+
+# Returns
+Scalar dot product.
+"
+_dot(a, b) = a[1] * b[1] + a[2] * b[2] + a[3] * b[3]
+
+"Scale a 3D vector by `factor`.
+
+# Arguments
+- `a`: 3-component vector.
+- `factor`: scalar multiplier.
+
+# Returns
+Scaled 3-component vector.
+"
+_scale(a, factor) = (a[1] * factor, a[2] * factor, a[3] * factor)
+
+
+end # module Solar</code></pre></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+<script>
+hljs.highlightAll();
+const m = location.hash.match(/^#L(\d+)(?:-L(\d+))?$/);
+if (m) {
+  const from = +m[1], to = +(m[2] || m[1]), mark = document.getElementById("mark");
+  mark.style.top = (8 + (from - 1) * 20) + "px";
+  mark.style.height = ((to - from + 1) * 20) + "px";
+  mark.style.display = "block";
+  window.scrollTo(0, Math.max(0, 8 + (from - 1) * 20 - 120));
+}
+</script></body></html>

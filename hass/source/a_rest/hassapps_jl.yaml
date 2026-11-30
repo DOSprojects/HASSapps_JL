@@ -1,0 +1,7 @@
+# Monitor package configuration for Home Assistant.
+package_name: hassapps_jl
+entities:
+  input_text:
+    hassapps_jl_cmd: {max: 64, initial: ''}
+  binary_sensor:
+    hassapps_jl_status: {icon: mdi:state-machine}

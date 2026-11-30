@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>project/apps/a_modbus/solis.jl — HASSapps_JL</title>
+  <link rel="stylesheet" href="../../../../../assets/materialdocs.css?v=a473c586">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
+  <meta name="title" content="project/apps/a_modbus/solis.jl — HASSapps_JL">
+  <meta property="og:title" content="project/apps/a_modbus/solis.jl — HASSapps_JL">
+  <meta property="twitter:title" content="project/apps/a_modbus/solis.jl — HASSapps_JL">
+  <meta name="description" content="Documentation for HASSapps_JL.">
+  <meta property="og:description" content="Documentation for HASSapps_JL.">
+  <meta property="twitter:description" content="Documentation for HASSapps_JL.">
+  <link rel="stylesheet" href="../../../../../assets/custom.css">
+  <script>
+    (function(){
+      document.documentElement.classList.add('no-transition');
+      var t=localStorage.getItem('md-theme');if(t)document.documentElement.setAttribute('data-theme',t);
+      window.addEventListener('load',function(){setTimeout(function(){document.documentElement.classList.remove('no-transition');},50);});
+    })()
+  </script>
+</head>
+<body data-warn-outdated>
+  <header class="md-navbar">
+    <button id="md-hamburger" class="md-icon-btn md-hamburger" aria-label="Toggle navigation" aria-expanded="false"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+    <span class="md-navbar-title">HASSapps_JL</span>
+    <span class="md-navbar-spacer"></span>
+    <button id="md-search-btn" class="md-search-bar" aria-label="Search documentation" aria-expanded="false">
+      <svg class="md-icon md-search-bar-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <span class="md-search-bar-label">Search docs</span>
+      <kbd class="md-search-bar-kbd">Ctrl K</kbd>
+    </button>
+    <div id="md-version" class="md-version" hidden>
+      <button id="md-version-btn" class="md-version-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select documentation version">
+        <span id="md-version-current" class="md-version-current"></span>
+        <svg class="md-icon md-version-caret" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5z"/></svg>
+      </button>
+      <ul id="md-version-menu" class="md-version-menu" role="listbox" hidden></ul>
+    </div>
+    <a class="md-icon-btn md-repo-link" href="https://github.com/DOSprojects/HASSapps_JL" title="View the repository on GitHub" aria-label="View the repository on GitHub" rel="noopener" target="_blank"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0012 .3z"/></svg><span class="md-repo-label">GitHub</span></a>
+    <button id="md-theme-toggle" class="md-icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode"><svg class="md-icon md-icon-light" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg><svg class="md-icon md-icon-dark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
+  </header>
+  <div class="md-layout">
+    <nav class="md-sidebar">
+      <a href="../../../../../">Home</a>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Functional Description</span>
+        <a href="../../../../../1_functional_description\system-overview/">System overview</a>
+        <a href="../../../../../1_functional_description\app-lifecycle/">App lifecycle</a>
+        <a href="../../../../../1_functional_description\triggers-and-events/">Triggers and events</a>
+        <a href="../../../../../1_functional_description\steps/">Steps</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Development</span>
+        <a href="../../../../../2_development\dev_setup/">Development setup</a>
+        <a href="../../../../../2_development\repository-structure/">Repository structure</a>
+        <a href="../../../../../2_development\local-run/">Local run</a>
+        <a href="../../../../../2_development\remote-deployment/">Remote deployment</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Configuration</span>
+        <a href="../../../../../3_install_config\docker-installation/">Docker installation</a>
+        <a href="../../../../../3_install_config\project-configuration/">Project configuration</a>
+        <a href="../../../../../3_install_config\secrets/">Secrets</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Use</span>
+        <a href="../../../../../4_use\examples/">Examples</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">API Reference</span>
+        <a href="../../../../../5_api_reference\index/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HA_Core</span>
+          <a href="../../../../../api_files\core\_core/">Module</a>
+          <a href="../../../../../api_files\core\app_base/">Apps</a>
+          <a href="../../../../../api_files\core\engine/">Engine</a>
+          <a href="../../../../../api_files\core\triggers/">Triggers</a>
+          <a href="../../../../../api_files\core\handle_registry/">Handle registry</a>
+          <a href="../../../../../api_files\core\lifecycle/">Lifecycle</a>
+          <a href="../../../../../api_files\core\app_reload/">App reload</a>
+          <a href="../../../../../api_files\core\app_stats/">App stats</a>
+          <a href="../../../../../api_files\core\app_health/">App health</a>
+          <a href="../../../../../api_files\core\link_status/">Link status</a>
+          <a href="../../../../../api_files\core\callback_watch/">Callback watch</a>
+          <a href="../../../../../api_files\core\logging/">Logging</a>
+          <a href="../../../../../api_files\core\project_store/">Project store</a>
+          <a href="../../../../../api_files\core\integration_registry/">Integration registry</a>
+          <a href="../../../../../api_files\core\sun_util/">Sun</a>
+          <a href="../../../../../api_files\core\backoff_util/">Backoff</a>
+          <a href="../../../../../api_files\core\time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Steps</span>
+          <a href="../../../../../api_files\modules\steps\step_base/">Base</a>
+          <a href="../../../../../api_files\modules\steps\step_buffer/">Buffer</a>
+          <a href="../../../../../api_files\modules\steps\step_conversion/">Conversion</a>
+          <a href="../../../../../api_files\modules\steps\step_regex/">Regex</a>
+          <a href="../../../../../api_files\modules\steps\step_stat/">Stat</a>
+          <a href="../../../../../api_files\modules\steps\step_tolerance/">Tolerance</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Hass</span>
+          <a href="../../../../../api_files\integrations\hass\hass/">Module</a>
+          <a href="../../../../../api_files\integrations\hass\types/">Types</a>
+          <a href="../../../../../api_files\integrations\hass\connection/">Connection</a>
+          <a href="../../../../../api_files\integrations\hass\step_hass/">StepHass</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HassSim</span>
+          <a href="../../../../../api_files\integrations\hass_sim\hass_sim/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpListen</span>
+          <a href="../../../../../api_files\integrations\http_listen\http_listen/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpCall</span>
+          <a href="../../../../../api_files\integrations\http_call\http_call/">Module</a>
+          <a href="../../../../../api_files\integrations\http_call\step_http_call/">StepHttpCall</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modbus</span>
+          <a href="../../../../../api_files\integrations\modbus\modbus/">Module</a>
+          <a href="../../../../../api_files\integrations\modbus\step_modbus/">StepModbus</a>
+        </div>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Home Assistant Packages</span>
+        <a href="../../../../../6_hass_packages\hass-packages/">Packages</a>
+      </div>
+      <div class="md-nav-section">
+        <span class="md-nav-section-title">Project</span>
+        <a href="../../../../../7_project\overview/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modules</span>
+          <a href="../../../../../api_files\project\modules\almanak\almanak/">Almanak</a>
+          <a href="../../../../../api_files\project\modules\energy\energy/">Energy</a>
+          <a href="../../../../../api_files\project\modules\energy\solar/">Solar</a>
+        </div>
+        <div class="md-nav-section">
+          <span class="md-nav-section-title">Apps</span>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_controller</span>
+            <a href="../../../../../api_files\project\apps\a_controller\energy_controller/">Energy Controller</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_demo</span>
+            <a href="../../../../../api_files\project\apps\a_demo\example1/">Example1</a>
+            <a href="../../../../../api_files\project\apps\a_demo\example2/">Example2</a>
+            <a href="../../../../../api_files\project\apps\a_demo\example_hass/">Example Hass</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_device</span>
+            <a href="../../../../../api_files\project\apps\a_device\devices/">Devices</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_http</span>
+            <a href="../../../../../api_files\project\apps\a_http\openmeteo/">Openmeteo</a>
+            <a href="../../../../../api_files\project\apps\a_http\pws/">Pws</a>
+          </div>
+          <div class="md-nav-section">
+            <span class="md-nav-section-title">a_modbus</span>
+            <a href="../../../../../api_files\project\apps\a_modbus\enovates/">Enovates</a>
+            <a href="../../../../../api_files\project\apps\a_modbus\solis/" class="md-nav-active">Solis</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_mqtt</span>
+            <a href="../../../../../api_files\project\apps\a_mqtt\dsmr/">Dsmr</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_nosort</span>
+            <a href="../../../../../api_files\project\apps\a_nosort\astro_almanak/">Astro Almanak</a>
+            <a href="../../../../../api_files\project\apps\a_nosort\server_stats/">Server Stats</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_system</span>
+            <a href="../../../../../api_files\project\apps\a_system\integration_monitor/">Integration Monitor</a>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../../todos/">TODOs</a>
+    </nav>
+    <main class="md-content">
+      <article class="md-article">
+      <div class="md-article-actions"><a class="md-icon-btn md-edit-link" href="https://github.com/DOSprojects/HASSapps_JL/blob/0000000000000000000000000000000000000000/docs/src_final/api_files/project/apps/a_modbus/solis.md" title="View source on GitHub" aria-label="View source on GitHub"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></a></div>
+<h1 id="project/apps/a_modbus/solis.jl" class="md-heading"><code class="md-code-inline">project/apps/a_modbus/solis.jl</code><a href="#project/apps/a_modbus/solis.jl" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<p>Solis hybrid-inverter Modbus app.</p>
+<p>Owns one lazy <code class="md-code-inline">Modbus.Connection</code>, polls inverter, PV, battery, grid, energy, and schedule register blocks, decodes telemetry into Home Assistant sensors and binary sensors, and handles configured control writes. Connection settings and the command entity are held in <code class="md-code-inline">AppConfig</code>.</p>
+<h1 id="Poll-groups" class="md-heading">Poll groups<a href="#Poll-groups" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">on_solis_energy_status</code>: PV totals, inverter status, temperature, frequency, and faults.</p>
+</li>
+<li><p><code class="md-code-inline">on_solis_pv_ac</code>: PV strings and inverter AC power values.</p>
+</li>
+<li><p><code class="md-code-inline">on_solis_battery_energy</code>: battery, home, backup, grid, and energy totals.</p>
+</li>
+<li><p><code class="md-code-inline">on_solis_grid</code> and <code class="md-code-inline">on_solis_schedule</code>: grid telemetry and charge schedule state.</p>
+</li>
+</ul>
+<div class="md-docstring" id="AppSolis">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>AppSolis</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>App that polls the Solis inverter.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">ctx::AppContext</code>: Runtime context created by the core; the app never builds it.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L34-L36" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 34-36</a><pre><code class="language-julia">mutable struct AppSolis &lt;: AbstractApp
+    ctx::AppContext
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.app_config-Tuple{Type{AppSolis}}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.app_config</code><span class="md-kind">function</span><span class="md-docstring-sig">app_config(::Type{AppSolis})</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Static configuration of the app: log file and level, the command entity, and the settings: the <code class="md-code-inline">modbus</code> connection (host, port, device id, <code class="md-code-inline">timeout</code> in s, <code class="md-code-inline">retries</code> and <code class="md-code-inline">retry_delay</code> per request, <code class="md-code-inline">fail_after</code>, <code class="md-code-inline">retry</code>, <code class="md-code-inline">retry_max</code> and <code class="md-code-inline">retry_stable</code> for a link that is down) and the <code class="md-code-inline">polls</code> timers (<code class="md-code-inline">offset</code> and <code class="md-code-inline">interval</code> in s per register block).</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L43-L71" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 43-71</a><pre><code class="language-julia">app_config(::Type{AppSolis}) = AppConfig(
+    monitor_prefix = "solis",
+    log_file = "/applog/solis.log",
+    log_level = "INFO",
+    commands = (; command_entity = "input_text.solis_cmd"),
+    # timeout in s, extra attempts per request, pause between attempts in s; link down after fail_after failed rounds in a row,
+    # then wait retry s (doubles per round, at most retry_max) and start again at retry after retry_stable s of good service.
+    settings = (;
+        modbus = (;
+            host = "192.168.0.198",
+            port = 8899,
+            device_id = 1,
+            timeout = 2,
+            retries = 2,
+            retry_delay = 0.5,
+            fail_after = 2,
+            retry = 10,
+            retry_max = 120,
+            retry_stable = 60,
+        ),
+        polls = (;
+            energy_status = (; offset = 2, interval = 121),
+            pv_ac = (; offset = 4, interval = 31),
+            battery_energy = (; offset = 1, interval = 32),
+            grid = (; offset = 3, interval = 20),
+            schedule = (; offset = 6, interval = 120),
+        ),
+    ),
+)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.app_counters-Tuple{AppSolis}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.app_counters</code><span class="md-kind">function</span><span class="md-docstring-sig">app_counters(app::AppSolis)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the retry and reconnect counters of the connection for the health sensor.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L77-L80" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 77-80</a><pre><code class="language-julia">function app_counters(app::AppSolis)
+    conn = get(context(app).state, :modbus, nothing)
+    return conn === nothing ? (; retry = 0, reconn = 0) : Modbus.counters(conn)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.initialize!-Tuple{AppSolis}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.initialize!</code><span class="md-kind">function</span><span class="md-docstring-sig">initialize!(app::AppSolis)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Create the Modbus connection and register the command handler and one timer per register block.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L83-L105" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 83-105</a><pre><code class="language-julia">function initialize!(app::AppSolis)
+    cfg = context(app).config.settings.modbus
+    isempty(cfg.host) &amp;&amp; error("Solis needs a host in AppConfig.settings.modbus")
+    context(app).state[:modbus] = Modbus.Connection(
+        cfg.host,
+        cfg.port;
+        device_id = cfg.device_id,
+        timeout = cfg.timeout,
+        retries = cfg.retries,
+        retry_delay = cfg.retry_delay,
+        fail_after = cfg.fail_after,
+        retry = cfg.retry,
+        retry_max = cfg.retry_max,
+        retry_stable = cfg.retry_stable,
+    )
+    polls = context(app).config.settings.polls
+    add_handle!(app, "command", TrigState(context(app).config.commands.command_entity), on_solis_command)
+    add_handle!(app, "energy_status", TrigEvery(polls.energy_status.offset, polls.energy_status.interval), on_solis_energy_status)
+    add_handle!(app, "pv_ac", TrigEvery(polls.pv_ac.offset, polls.pv_ac.interval), on_solis_pv_ac)
+    add_handle!(app, "battery_energy", TrigEvery(polls.battery_energy.offset, polls.battery_energy.interval), on_solis_battery_energy)
+    add_handle!(app, "grid", TrigEvery(polls.grid.offset, polls.grid.interval), on_solis_grid)
+    add_handle!(app, "schedule", TrigEvery(polls.schedule.offset, polls.schedule.interval), on_solis_schedule)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.terminate!-Tuple{AppSolis}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.terminate!</code><span class="md-kind">function</span><span class="md-docstring-sig">terminate!(app::AppSolis)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Close the Modbus connection.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L108-L111" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 108-111</a><pre><code class="language-julia">function terminate!(app::AppSolis)
+    conn = get(context(app).state, :modbus, nothing)
+    conn === nothing || Modbus.close!(conn)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_solis_battery_energy-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_solis_battery_energy</code><span class="md-kind">function</span><span class="md-docstring-sig">on_solis_battery_energy(app, _)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Poll the battery, home, backup, grid power and energy totals (registers 33133 to 33180).</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L278-L381" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 278-381</a><pre><code class="language-julia">function on_solis_battery_energy(app, _)
+    conn = solis_conn(app)
+    state = StepBase.PipelineState(nothing; trig = "battery_energy")
+    direction = Ref(1)
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.read_buffer(; conn, fc = 4, first = 33133, last = 33180, state)
+        state.bufferpos = 1
+    end
+            state.stop == StepBase.OK || return (Modbus.process_writes!(conn); nothing)
+    StepBase.section(state; log = true) do
+        state.bufferpos = 1
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_battery_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 3
+        StepBuffer.read_sint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_battery_current", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 5
+        StepBuffer.read_uint16(; state)
+        direction[] = state.data
+        Hass.StepHass.set_sensor(; id = "sensor.solis_battery_direction", state)
+    end
+    for (offset, scale, entity) in (
+        (6, 0.1, "sensor.solis_inverter_llcbus_voltage"),
+        (8, 0.1, "sensor.solis_backup_voltage"),
+        (10, 0.1, "sensor.solis_backup_current"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16_scale(; state, scale, digits = 1)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    for (offset, entity) in (
+        (12, "sensor.solis_battery_cap"),
+        (14, "sensor.solis_battery_health"),
+        (16, "sensor.solis_battery_fault1"),
+        (18, "sensor.solis_battery_fault2"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16(; state)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    for (offset, entity) in ((20, "sensor.solis_home_power"), (22, "sensor.solis_backup_power"))
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16_scale(; state, scale = 0.001, digits = 3)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 25
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        state.data *= direction[]
+        Hass.StepHass.set_sensor(; id = "sensor.solis_battery_power", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 29
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_grid_power", state)
+    end
+    for (offset, entity) in (
+        (48, "sensor.solis_battery_energy_charge_t"),
+        (56, "sensor.solis_battery_energy_discharge_t"),
+        (64, "sensor.solis_grid_energy_cons_t"),
+        (72, "sensor.solis_grid_energy_prod_t"),
+        (80, "sensor.solis_home_energy_t"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint32(; state)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    for (offset, entity) in (
+        (52, "sensor.solis_battery_energy_charge_d"),
+        (54, "sensor.solis_battery_energy_charge_d_1"),
+        (60, "sensor.solis_battery_energy_discharge_d"),
+        (62, "sensor.solis_battery_energy_discharge_d_1"),
+        (68, "sensor.solis_grid_energy_cons_d"),
+        (70, "sensor.solis_grid_energy_cons_d_1"),
+        (76, "sensor.solis_grid_energy_prod_d"),
+        (78, "sensor.solis_grid_energy_prod_d_1"),
+        (84, "sensor.solis_home_energy_d"),
+        (86, "sensor.solis_home_cons_d_1"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    timestamp_state = StepBase.PipelineState(localtime_iso(app); trig = "timestamp")
+    StepBase.section(timestamp_state; log = true) do
+        Hass.StepHass.set_timestamp(; prefix = "sensor.$(context(app).config.monitor_prefix)", state = timestamp_state)
+    end
+    Modbus.process_writes!(conn)
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_solis_command-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_solis_command</code><span class="md-kind">function</span><span class="md-docstring-sig">on_solis_command(app, data)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Write one register for a command <code class="md-code-inline">name:value</code> of the command entity, e.g. <code class="md-code-inline">set_c_cur:16</code>; unknown names and values that are no number are ignored.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app.</p>
+</li>
+<li><p><code class="md-code-inline">data</code>: state change of the command entity.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L483-L509" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 483-509</a><pre><code class="language-julia">function on_solis_command(app, data)
+    command = get(data, "new", nothing)
+    command isa AbstractString &amp;&amp; occursin(':', command) || return nothing
+    name, value = split(command, ':'; limit = 2)
+    addresses = Dict(
+        "set_c_cur" =&gt; 43141,
+        "set_c_hstrt" =&gt; 43143,
+        "set_c_mstrt" =&gt; 43144,
+        "set_c_hend" =&gt; 43145,
+        "set_c_mend" =&gt; 43146,
+        "set_d_cur" =&gt; 43142,
+        "set_d_hstrt" =&gt; 43147,
+        "set_d_mstrt" =&gt; 43148,
+        "set_d_hend" =&gt; 43149,
+        "set_d_mend" =&gt; 43150,
+        "set_mode" =&gt; 43110,
+    )
+    haskey(addresses, name) || return nothing
+    parsed = tryparse(Int, strip(value))
+    parsed === nothing &amp;&amp; (@error("Solis command $command: value is no number"); return nothing)
+    @info("Solis $name: write $value")
+    state = StepBase.PipelineState(parsed; trig = "solis_command")
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.write_data(; conn = solis_conn(app), fc = 6, addr = addresses[name], state)
+    end
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_solis_energy_status-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_solis_energy_status</code><span class="md-kind">function</span><span class="md-docstring-sig">on_solis_energy_status(app, _)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Poll the PV totals, inverter status, temperature, frequency and faults (registers 33029 to 33121).</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L118-L212" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 118-212</a><pre><code class="language-julia">function on_solis_energy_status(app, _)
+    conn = solis_conn(app)
+    state = StepBase.PipelineState(nothing; trig = "energy_status")
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.read_buffer(; conn, fc = 4, first = 33029, last = 33121, state)
+        state.bufferpos = 1
+    end
+            state.stop == StepBase.OK || return (Modbus.process_writes!(conn); nothing)
+    StepBase.section(state; log = true) do
+        state.bufferpos = 1
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_t", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 5
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_m", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 9
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_m_1", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 13
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_d", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 15
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_d_1", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 17
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_y", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 21
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_y_1", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 85
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_dcbus_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 129
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_temp", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 131
+        StepBuffer.read_uint16_scale(; state, scale = 0.01, digits = 2)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_freq", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 175
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_fault1", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 177
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_fault2", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 179
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_fault3", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 181
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_fault4", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 183
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_fault5", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 185
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_status", state)
+    end
+    timestamp_state = StepBase.PipelineState(localtime_iso(app); trig = "timestamp")
+    StepBase.section(timestamp_state; log = true) do
+        Hass.StepHass.set_timestamp(; prefix = "sensor.$(context(app).config.monitor_prefix)", state = timestamp_state)
+    end
+    Modbus.process_writes!(conn)
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_solis_grid-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_solis_grid</code><span class="md-kind">function</span><span class="md-docstring-sig">on_solis_grid(app, _)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Poll the grid voltage, current and power (registers 33251 to 33274).</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L384-L419" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 384-419</a><pre><code class="language-julia">function on_solis_grid(app, _)
+    conn = solis_conn(app)
+    state = StepBase.PipelineState(nothing; trig = "grid")
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.read_buffer(; conn, fc = 4, first = 33251, last = 33274, state)
+        state.bufferpos = 1
+    end
+            state.stop == StepBase.OK || return (Modbus.process_writes!(conn); nothing)
+    StepBase.section(state; log = true) do
+        state.bufferpos = 1
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 3
+        StepBuffer.read_uint16_scale(; state, scale = 0.01, digits = 2)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_current", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 13
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_power_act", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 25
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_power_react", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 41
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_power_appar", state)
+    end
+            Modbus.process_writes!(conn)
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_solis_pv_ac-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_solis_pv_ac</code><span class="md-kind">function</span><span class="md-docstring-sig">on_solis_pv_ac(app, _)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Poll the PV strings and the inverter AC values (registers 33049 to 33084).</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L215-L275" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 215-275</a><pre><code class="language-julia">function on_solis_pv_ac(app, _)
+    conn = solis_conn(app)
+    state = StepBase.PipelineState(nothing; trig = "pv_ac")
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.read_buffer(; conn, fc = 4, first = 33049, last = 33084, state)
+        state.bufferpos = 1
+    end
+            state.stop == StepBase.OK || return (Modbus.process_writes!(conn); nothing)
+    StepBase.section(state; log = true) do
+        state.bufferpos = 1
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_dc1_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 3
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_dc1_current", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 5
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_dc2_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 7
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_dc2_current", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 17
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_dc_power", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 49
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 53
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_current", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 57
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_power_act", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 61
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_power_react", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 65
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_power_appar", state)
+    end
+            Modbus.process_writes!(conn)
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_solis_schedule-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_solis_schedule</code><span class="md-kind">function</span><span class="md-docstring-sig">on_solis_schedule(app, _)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Poll the charge schedule: mode bits, charge and discharge currents and times (registers 43110 to 43150).</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L422-L473" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 422-473</a><pre><code class="language-julia">function on_solis_schedule(app, _)
+    conn = solis_conn(app)
+    state = StepBase.PipelineState(nothing; trig = "schedule")
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.read_buffer(; conn, fc = 3, first = 43110, last = 43150, state)
+        state.bufferpos = 1
+    end
+            state.stop == StepBase.OK || return (Modbus.process_writes!(conn); nothing)
+    for (bit, entity) in (
+        (5, "binary_sensor.solis_s_gridcharge"),
+        (3, "binary_sensor.solis_s_battwakeup"),
+        (2, "binary_sensor.solis_s_offgrid"),
+        (1, "binary_sensor.solis_s_tcharge"),
+        (0, "binary_sensor.solis_s_spontaneous"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = 1
+            StepBuffer.read_uint16(; state)
+            state.data = (state.data &amp; (1 &lt;&lt; bit)) != 0
+            Hass.StepHass.set_binary_sensor(; id = entity, state)
+        end
+    end
+    for (offset, scale, digits, entity) in ((62, 0.1, 1, "sensor.solis_tcharge_current"), (64, 0.1, 1, "sensor.solis_tdischarge_current"))
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16_scale(; state, scale, digits)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    for (offset, entity) in (
+        (66, "sensor.solis_tcharge_hstart"),
+        (68, "sensor.solis_tcharge_mstart"),
+        (70, "sensor.solis_tcharge_hend"),
+        (72, "sensor.solis_tcharge_mend"),
+        (74, "sensor.solis_tdischarge_hstart"),
+        (76, "sensor.solis_tdischarge_mstart"),
+        (78, "sensor.solis_tdischarge_hend"),
+        (80, "sensor.solis_tdischarge_mend"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16(; state)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    timestamp_state = StepBase.PipelineState(localtime_iso(app); trig = "timestamp")
+    StepBase.section(timestamp_state; log = true) do
+        Hass.StepHass.set_timestamp(; prefix = "sensor.$(context(app).config.monitor_prefix)", state = timestamp_state)
+    end
+    Modbus.process_writes!(conn)
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="solis_conn-Tuple{Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>solis_conn</code><span class="md-kind">function</span><span class="md-docstring-sig">solis_conn(app)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the Modbus connection of the app.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_modbus/solis.jl.html#L74-L74" target="_blank" rel="noopener">project/apps/a_modbus/solis.jl, lines 74-74</a><pre><code class="language-julia">solis_conn(app) = context(app).state[:modbus]::Modbus.Connection</code></pre></div>
+</div>
+      </article>
+      <footer class="md-footer">
+<p>Built with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and <a href="https://github.com/mthelm85/MaterialDocs.jl">MaterialDocs.jl</a>.</p>
+      </footer>
+    </main>
+    <aside class="md-toc">
+      <div class="md-toc-inner">
+        <p class="md-toc-title">On this page</p>
+      </div>
+    </aside>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia-repl.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script src="../../../../../siteinfo.js"></script>
+  <script src="../../../../../../versions.js"></script>
+  <script src="../../../../../assets/materialdocs.js?v=a473c586"></script>
+</body>
+</html>

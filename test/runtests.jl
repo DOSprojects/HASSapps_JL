@@ -1,0 +1,16 @@
+using Test
+
+include("steps_test.jl")
+include("logging_test.jl")
+include("http_listen_test.jl")
+include("http_call_test.jl")
+include("pws_test.jl")
+include("dsmr_test.jl")
+include("openmeteo_test.jl")
+include("modbus_test.jl")
+include("enovates_test.jl")
+include("solis_test.jl")
+include("device_test.jl")
+include("app_health_test.jl")
+include("link_status_test.jl")
+include("sun_test.jl")

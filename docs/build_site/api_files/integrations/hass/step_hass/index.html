@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>base/integrations/hass/step_hass.jl — HASSapps_JL</title>
+  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=a4b5013d">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
+  <meta name="title" content="base/integrations/hass/step_hass.jl — HASSapps_JL">
+  <meta property="og:title" content="base/integrations/hass/step_hass.jl — HASSapps_JL">
+  <meta property="twitter:title" content="base/integrations/hass/step_hass.jl — HASSapps_JL">
+  <meta name="description" content="Documentation for HASSapps_JL.">
+  <meta property="og:description" content="Documentation for HASSapps_JL.">
+  <meta property="twitter:description" content="Documentation for HASSapps_JL.">
+  <link rel="stylesheet" href="../../../../assets/custom.css">
+  <script>
+    (function(){
+      document.documentElement.classList.add('no-transition');
+      var t=localStorage.getItem('md-theme');if(t)document.documentElement.setAttribute('data-theme',t);
+      window.addEventListener('load',function(){setTimeout(function(){document.documentElement.classList.remove('no-transition');},50);});
+    })()
+  </script>
+</head>
+<body data-warn-outdated>
+  <header class="md-navbar">
+    <button id="md-hamburger" class="md-icon-btn md-hamburger" aria-label="Toggle navigation" aria-expanded="false"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+    <span class="md-navbar-title">HASSapps_JL</span>
+    <span class="md-navbar-spacer"></span>
+    <button id="md-search-btn" class="md-search-bar" aria-label="Search documentation" aria-expanded="false">
+      <svg class="md-icon md-search-bar-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <span class="md-search-bar-label">Search docs</span>
+      <kbd class="md-search-bar-kbd">Ctrl K</kbd>
+    </button>
+    <div id="md-version" class="md-version" hidden>
+      <button id="md-version-btn" class="md-version-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select documentation version">
+        <span id="md-version-current" class="md-version-current"></span>
+        <svg class="md-icon md-version-caret" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5z"/></svg>
+      </button>
+      <ul id="md-version-menu" class="md-version-menu" role="listbox" hidden></ul>
+    </div>
+    <a class="md-icon-btn md-repo-link" href="https://github.com/DOSprojects/HASSapps_JL" title="View the repository on GitHub" aria-label="View the repository on GitHub" rel="noopener" target="_blank"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0012 .3z"/></svg><span class="md-repo-label">GitHub</span></a>
+    <button id="md-theme-toggle" class="md-icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode"><svg class="md-icon md-icon-light" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg><svg class="md-icon md-icon-dark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
+  </header>
+  <div class="md-layout">
+    <nav class="md-sidebar">
+      <a href="../../../../">Home</a>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Functional Description</span>
+        <a href="../../../../1_functional_description\system-overview/">System overview</a>
+        <a href="../../../../1_functional_description\app-lifecycle/">App lifecycle</a>
+        <a href="../../../../1_functional_description\triggers-and-events/">Triggers and events</a>
+        <a href="../../../../1_functional_description\steps/">Steps</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Development</span>
+        <a href="../../../../2_development\dev_setup/">Development setup</a>
+        <a href="../../../../2_development\repository-structure/">Repository structure</a>
+        <a href="../../../../2_development\local-run/">Local run</a>
+        <a href="../../../../2_development\remote-deployment/">Remote deployment</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Configuration</span>
+        <a href="../../../../3_install_config\docker-installation/">Docker installation</a>
+        <a href="../../../../3_install_config\project-configuration/">Project configuration</a>
+        <a href="../../../../3_install_config\secrets/">Secrets</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Use</span>
+        <a href="../../../../4_use\examples/">Examples</a>
+      </div>
+      <div class="md-nav-section">
+        <span class="md-nav-section-title">API Reference</span>
+        <a href="../../../../5_api_reference\index/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HA_Core</span>
+          <a href="../../../../api_files\core\_core/">Module</a>
+          <a href="../../../../api_files\core\app_base/">Apps</a>
+          <a href="../../../../api_files\core\engine/">Engine</a>
+          <a href="../../../../api_files\core\triggers/">Triggers</a>
+          <a href="../../../../api_files\core\handle_registry/">Handle registry</a>
+          <a href="../../../../api_files\core\lifecycle/">Lifecycle</a>
+          <a href="../../../../api_files\core\app_reload/">App reload</a>
+          <a href="../../../../api_files\core\app_stats/">App stats</a>
+          <a href="../../../../api_files\core\app_health/">App health</a>
+          <a href="../../../../api_files\core\link_status/">Link status</a>
+          <a href="../../../../api_files\core\callback_watch/">Callback watch</a>
+          <a href="../../../../api_files\core\logging/">Logging</a>
+          <a href="../../../../api_files\core\project_store/">Project store</a>
+          <a href="../../../../api_files\core\integration_registry/">Integration registry</a>
+          <a href="../../../../api_files\core\sun_util/">Sun</a>
+          <a href="../../../../api_files\core\backoff_util/">Backoff</a>
+          <a href="../../../../api_files\core\time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Steps</span>
+          <a href="../../../../api_files\modules\steps\step_base/">Base</a>
+          <a href="../../../../api_files\modules\steps\step_buffer/">Buffer</a>
+          <a href="../../../../api_files\modules\steps\step_conversion/">Conversion</a>
+          <a href="../../../../api_files\modules\steps\step_regex/">Regex</a>
+          <a href="../../../../api_files\modules\steps\step_stat/">Stat</a>
+          <a href="../../../../api_files\modules\steps\step_tolerance/">Tolerance</a>
+        </div>
+        <div class="md-nav-section">
+          <span class="md-nav-section-title">Hass</span>
+          <a href="../../../../api_files\integrations\hass\hass/">Module</a>
+          <a href="../../../../api_files\integrations\hass\types/">Types</a>
+          <a href="../../../../api_files\integrations\hass\connection/">Connection</a>
+          <a href="../../../../api_files\integrations\hass\step_hass/" class="md-nav-active">StepHass</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HassSim</span>
+          <a href="../../../../api_files\integrations\hass_sim\hass_sim/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpListen</span>
+          <a href="../../../../api_files\integrations\http_listen\http_listen/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpCall</span>
+          <a href="../../../../api_files\integrations\http_call\http_call/">Module</a>
+          <a href="../../../../api_files\integrations\http_call\step_http_call/">StepHttpCall</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modbus</span>
+          <a href="../../../../api_files\integrations\modbus\modbus/">Module</a>
+          <a href="../../../../api_files\integrations\modbus\step_modbus/">StepModbus</a>
+        </div>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Home Assistant Packages</span>
+        <a href="../../../../6_hass_packages\hass-packages/">Packages</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Project</span>
+        <a href="../../../../7_project\overview/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modules</span>
+          <a href="../../../../api_files\project\modules\almanak\almanak/">Almanak</a>
+          <a href="../../../../api_files\project\modules\energy\energy/">Energy</a>
+          <a href="../../../../api_files\project\modules\energy\solar/">Solar</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Apps</span>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_controller</span>
+            <a href="../../../../api_files\project\apps\a_controller\energy_controller/">Energy Controller</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_demo</span>
+            <a href="../../../../api_files\project\apps\a_demo\example1/">Example1</a>
+            <a href="../../../../api_files\project\apps\a_demo\example2/">Example2</a>
+            <a href="../../../../api_files\project\apps\a_demo\example_hass/">Example Hass</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_device</span>
+            <a href="../../../../api_files\project\apps\a_device\devices/">Devices</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_http</span>
+            <a href="../../../../api_files\project\apps\a_http\openmeteo/">Openmeteo</a>
+            <a href="../../../../api_files\project\apps\a_http\pws/">Pws</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_modbus</span>
+            <a href="../../../../api_files\project\apps\a_modbus\enovates/">Enovates</a>
+            <a href="../../../../api_files\project\apps\a_modbus\solis/">Solis</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_mqtt</span>
+            <a href="../../../../api_files\project\apps\a_mqtt\dsmr/">Dsmr</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_nosort</span>
+            <a href="../../../../api_files\project\apps\a_nosort\astro_almanak/">Astro Almanak</a>
+            <a href="../../../../api_files\project\apps\a_nosort\server_stats/">Server Stats</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_system</span>
+            <a href="../../../../api_files\project\apps\a_system\integration_monitor/">Integration Monitor</a>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../todos/">TODOs</a>
+    </nav>
+    <main class="md-content">
+      <article class="md-article">
+      <div class="md-article-actions"><a class="md-icon-btn md-edit-link" href="https://github.com/DOSprojects/HASSapps_JL/blob/0000000000000000000000000000000000000000/docs/src_final/api_files/integrations/hass/step_hass.md" title="View source on GitHub" aria-label="View source on GitHub"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></a></div>
+<h1 id="base/integrations/hass/step_hass.jl" class="md-heading"><code class="md-code-inline">base/integrations/hass/step_hass.jl</code><a href="#base/integrations/hass/step_hass.jl" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<div class="md-docstring" id="Main.Hass.StepHass._LAST_REFRESH">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-dict"><code>Main.Hass.StepHass._LAST_REFRESH</code><span class="md-kind">dict</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Time of the previous run of each <a href="../../../../api_files/integrations/hass/step_hass/#Main.Hass.StepHass.set_refresh-Tuple{}"><code class="md-code-inline">set_refresh</code></a> step, by entity ID; every access holds <code class="md-code-inline">_REFRESH_LOCK</code>.</p>
+<p>Value:</p>
+<div class="md-code-block">
+<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
+<pre><code class="language-julia"></code></pre>
+</div>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L46-L46" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 46-46</a><pre><code class="language-julia">const _LAST_REFRESH = Dict{String,Float64}()</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.StepHass._missing_entity-Tuple{AbstractString, AbstractString, Main.StepBase.StopType}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.StepHass._missing_entity</code><span class="md-kind">function</span><span class="md-docstring-sig">_missing_entity(id::AbstractString, action::AbstractString, stoptype::StepBase.StopType)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the stop that ends a run when <code class="md-code-inline">id</code> is not known to Home Assistant.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L54-L55" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 54-55</a><pre><code class="language-julia">_missing_entity(id::AbstractString, action::AbstractString, stoptype::StepBase.StopType) =
+    StepBase.PipelineStop("Entity $id not found for $action", stoptype)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.StepHass.eval_template-Tuple{}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.StepHass.eval_template</code><span class="md-kind">function</span><span class="md-docstring-sig">eval_template(; expression::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR, variables = nothing)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Replace <code class="md-code-inline">data</code> with the value of a Home Assistant template expression, as a native value (number, <code class="md-code-inline">Bool</code>, <code class="md-code-inline">String</code>, list, <code class="md-code-inline">Dict</code>). Pass values through <code class="md-code-inline">variables</code> instead of building them into the text. A failed request stops the run with <code class="md-code-inline">stoptype</code>.</p>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">expression::AbstractString</code>: template expression, e.g. <code class="md-code-inline">&quot;states(&#39;sensor.x&#39;)&quot;</code>.</p>
+</li>
+<li><p><code class="md-code-inline">state::StepBase.PipelineState</code>: the run state, <code class="md-code-inline">data</code> is replaced.</p>
+</li>
+<li><p><code class="md-code-inline">stoptype::StepBase.StopType=ERROR</code>: stop type when the request fails.</p>
+</li>
+<li><p><code class="md-code-inline">variables=nothing</code>: values passed to the template, e.g. <code class="md-code-inline">Dict(&quot;dev&quot; =&gt; id)</code>.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L225-L233" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 225-233</a><pre><code class="language-julia">function eval_template(; expression::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR, variables = nothing)
+    state.data = try
+        template_value(client(), expression; variables)
+    catch e
+        e isa HassError || rethrow()
+        throw(StepBase.PipelineStop("Template failed: $(e.message)", stoptype))
+    end
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.StepHass.get_sensor-Tuple{}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.StepHass.get_sensor</code><span class="md-kind">function</span><span class="md-docstring-sig">get_sensor(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Replace <code class="md-code-inline">data</code> with the cached state string of the entity <code class="md-code-inline">id</code>.</p>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">id::AbstractString</code>: entity ID, e.g. <code class="md-code-inline">&quot;sensor.temp&quot;</code>.</p>
+</li>
+<li><p><code class="md-code-inline">state::StepBase.PipelineState</code>: the run state, <code class="md-code-inline">data</code> is replaced.</p>
+</li>
+<li><p><code class="md-code-inline">stoptype::StepBase.StopType=ERROR</code>: stop type when the entity is not known to Home Assistant.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L160-L165" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 160-165</a><pre><code class="language-julia">function get_sensor(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
+    entity = entity_state(client(), id)
+    entity === nothing &amp;&amp; throw(_missing_entity(id, "sensor read", stoptype))
+    state.data = entity.state
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.StepHass.get_sensor_attr-Tuple{}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.StepHass.get_sensor_attr</code><span class="md-kind">function</span><span class="md-docstring-sig">get_sensor_attr(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Replace <code class="md-code-inline">data</code> with <code class="md-code-inline">Dict(&quot;state&quot; =&gt; ..., &quot;attr&quot; =&gt; ...)</code> of the entity <code class="md-code-inline">id</code>, from the cache. The attributes are a copy. The result has the shape <a href="../../../../api_files/integrations/hass/step_hass/#Main.Hass.StepHass.set_sensor_attr-Tuple{}"><code class="md-code-inline">set_sensor_attr</code></a> writes.</p>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">id::AbstractString</code>: entity ID, e.g. <code class="md-code-inline">&quot;sensor.temp&quot;</code>.</p>
+</li>
+<li><p><code class="md-code-inline">state::StepBase.PipelineState</code>: the run state, <code class="md-code-inline">data</code> is replaced.</p>
+</li>
+<li><p><code class="md-code-inline">stoptype::StepBase.StopType=ERROR</code>: stop type when the entity is not known to Home Assistant.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L176-L181" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 176-181</a><pre><code class="language-julia">function get_sensor_attr(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
+    entity = entity_state(client(), id)
+    entity === nothing &amp;&amp; throw(_missing_entity(id, "sensor read", stoptype))
+    state.data = Dict{String,Any}("state" =&gt; entity.state, "attr" =&gt; deepcopy(entity.attributes))
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.StepHass.read_history-Tuple{}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.StepHass.read_history</code><span class="md-kind">function</span><span class="md-docstring-sig">read_history(; ids = nothing, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR, days = nothing, start_time = nothing, end_time = nothing, minimal_response = nothing, no_attributes = nothing, significant_changes_only = nothing)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Replace <code class="md-code-inline">data</code> with the state history of one or more entities, one list per entity, as returned by Home Assistant. A failed request or an invalid entity ID stops the run with <code class="md-code-inline">stoptype</code>.</p>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">ids=nothing</code>: one entity ID or a vector of them; <code class="md-code-inline">nothing</code> returns all entities.</p>
+</li>
+<li><p><code class="md-code-inline">state::StepBase.PipelineState</code>: the run state, <code class="md-code-inline">data</code> is replaced.</p>
+</li>
+<li><p><code class="md-code-inline">stoptype::StepBase.StopType=ERROR</code>: stop type when the request fails or an entity ID is invalid.</p>
+</li>
+<li><p><code class="md-code-inline">days=nothing</code>: look back this many days from <code class="md-code-inline">end_time</code> (default now); replaces <code class="md-code-inline">start_time</code>.</p>
+</li>
+<li><p><code class="md-code-inline">start_time=nothing</code>, <code class="md-code-inline">end_time=nothing</code>: <code class="md-code-inline">DateTime</code> (taken as UTC) or ISO 8601 string with an offset.</p>
+</li>
+<li><p><code class="md-code-inline">minimal_response=nothing</code>, <code class="md-code-inline">no_attributes=nothing</code>, <code class="md-code-inline">significant_changes_only=nothing</code>: reduce the answer, see <a href="../../../../api_files/integrations/hass/hass/#Main.Hass.get_history"><code class="md-code-inline">get_history</code></a>.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L247-L265" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 247-265</a><pre><code class="language-julia">function read_history(;
+    ids = nothing,
+    state::StepBase.PipelineState,
+    stoptype::StepBase.StopType = StepBase.ERROR,
+    days = nothing,
+    start_time = nothing,
+    end_time = nothing,
+    minimal_response = nothing,
+    no_attributes = nothing,
+    significant_changes_only = nothing,
+)
+    state.data = try
+        get_history(client(), ids; days, start_time, end_time, minimal_response, no_attributes, significant_changes_only)
+    catch e
+        e isa Union{HassError,ArgumentError} || rethrow()
+        throw(StepBase.PipelineStop("History failed: $(e isa HassError ? e.message : e.msg)", stoptype))
+    end
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.StepHass.run_service-Tuple{}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.StepHass.run_service</code><span class="md-kind">function</span><span class="md-docstring-sig">run_service(; service::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR, entity_id = nothing, target = nothing, service_data::AbstractDict = Dict{String, Any}(), timeout = nothing)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Call the Home Assistant service <code class="md-code-inline">&quot;domain/service&quot;</code>. When the service returns a response, it replaces <code class="md-code-inline">data</code>; otherwise <code class="md-code-inline">data</code> is unchanged. A failed call stops the run with <code class="md-code-inline">stoptype</code> and the reason of Home Assistant as message.</p>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">service::AbstractString</code>: <code class="md-code-inline">&quot;domain/service&quot;</code>, e.g. <code class="md-code-inline">&quot;input_number/set_value&quot;</code>.</p>
+</li>
+<li><p><code class="md-code-inline">state::StepBase.PipelineState</code>: the run state, <code class="md-code-inline">data</code> is replaced by a response.</p>
+</li>
+<li><p><code class="md-code-inline">stoptype::StepBase.StopType=ERROR</code>: stop type when the call fails.</p>
+</li>
+<li><p><code class="md-code-inline">entity_id=nothing</code>, <code class="md-code-inline">target=nothing</code>: what the service acts on, see <a href="../../../../api_files/integrations/hass/hass/#Main.Hass.call_service-Tuple{Main.Hass.Client, AbstractString}"><code class="md-code-inline">call_service</code></a>.</p>
+</li>
+<li><p><code class="md-code-inline">service_data::AbstractDict=Dict()</code>: the service data, e.g. <code class="md-code-inline">Dict(&quot;value&quot; =&gt; 3)</code>; <code class="md-code-inline">nothing</code> values are dropped.</p>
+</li>
+<li><p><code class="md-code-inline">timeout=nothing</code>: seconds to wait for the reply; <code class="md-code-inline">nothing</code> uses the client timeout.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L195-L213" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 195-213</a><pre><code class="language-julia">function run_service(;
+    service::AbstractString,
+    state::StepBase.PipelineState,
+    stoptype::StepBase.StopType = StepBase.ERROR,
+    entity_id = nothing,
+    target = nothing,
+    service_data::AbstractDict = Dict{String,Any}(),
+    timeout = nothing,
+)
+    data = (Symbol(k) =&gt; v for (k, v) in service_data)
+    result = try
+        call_service(client(), service; entity_id, target, timeout, data...)
+    catch e
+        e isa HassError || rethrow()
+        throw(StepBase.PipelineStop("Service $service failed: $(e.message)", stoptype))
+    end
+    result isa AbstractDict &amp;&amp; haskey(result, "response") &amp;&amp; (state.data = result["response"])
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.StepHass.set_binary_sensor-Tuple{}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.StepHass.set_binary_sensor</code><span class="md-kind">function</span><span class="md-docstring-sig">set_binary_sensor(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Write a <code class="md-code-inline">Bool</code> <code class="md-code-inline">data</code> as <code class="md-code-inline">&quot;on&quot;</code> or <code class="md-code-inline">&quot;off&quot;</code> to the entity <code class="md-code-inline">id</code>. Other values stop the run, so put <code class="md-code-inline">to_bool</code> first.</p>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">id::AbstractString</code>: entity ID, e.g. <code class="md-code-inline">&quot;binary_sensor.door&quot;</code>.</p>
+</li>
+<li><p><code class="md-code-inline">state::StepBase.PipelineState</code>: the run state, <code class="md-code-inline">data</code> is written.</p>
+</li>
+<li><p><code class="md-code-inline">stoptype::StepBase.StopType=ERROR</code>: stop type when <code class="md-code-inline">data</code> is no <code class="md-code-inline">Bool</code> or the entity is not known to Home Assistant.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L102-L109" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 102-109</a><pre><code class="language-julia">function set_binary_sensor(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
+    state.data isa Bool ||
+        throw(StepBase.PipelineStop("set_binary_sensor needs a Bool, got $(repr(state.data)); use to_bool first", stoptype))
+    c = client()
+    entity_exists(c, id) || throw(_missing_entity(id, "binary_sensor update", stoptype))
+    set_state(c, id, state.data ? "on" : "off")
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.StepHass.set_refresh-Tuple{}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.StepHass.set_refresh</code><span class="md-kind">function</span><span class="md-docstring-sig">set_refresh(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Replace <code class="md-code-inline">data</code> with the seconds since this step last ran for the entity <code class="md-code-inline">id</code> and write it as the state of <code class="md-code-inline">id</code>. The first run after a start only stores the time and stops the run with <code class="md-code-inline">SILENT</code>.</p>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">id::AbstractString</code>: entity ID, e.g. <code class="md-code-inline">&quot;sensor.pws_refresh&quot;</code>.</p>
+</li>
+<li><p><code class="md-code-inline">state::StepBase.PipelineState</code>: the run state, <code class="md-code-inline">data</code> is replaced.</p>
+</li>
+<li><p><code class="md-code-inline">stoptype::StepBase.StopType=ERROR</code>: stop type when the entity is not known to Home Assistant.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L120-L130" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 120-130</a><pre><code class="language-julia">function set_refresh(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
+    now_ts = time()
+    previous = lock(_REFRESH_LOCK) do
+        old = get(_LAST_REFRESH, id, nothing)
+        _LAST_REFRESH[id] = now_ts
+        old
+    end
+    previous === nothing &amp;&amp; throw(StepBase.PipelineStop("First refresh of $id", StepBase.SILENT))
+    state.data = round(now_ts - previous; digits = 1)
+    return set_sensor(; id, state, stoptype)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.StepHass.set_sensor-Tuple{}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.StepHass.set_sensor</code><span class="md-kind">function</span><span class="md-docstring-sig">set_sensor(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Write <code class="md-code-inline">data</code> as the state of the entity <code class="md-code-inline">id</code>, converted to a string. Attributes are merged as in <a href="../../../../api_files/integrations/hass/hass/#Main.Hass.set_state-Tuple{Main.Hass.Client, AbstractString, Any}"><code class="md-code-inline">set_state</code></a>. A <code class="md-code-inline">data</code> without value (<code class="md-code-inline">nothing</code>, a <code class="md-code-inline">null</code> from a web service) stops the run with <code class="md-code-inline">SILENT</code> and leaves the entity alone.</p>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">id::AbstractString</code>: entity ID, e.g. <code class="md-code-inline">&quot;sensor.pws_out_temp&quot;</code>.</p>
+</li>
+<li><p><code class="md-code-inline">state::StepBase.PipelineState</code>: the run state, <code class="md-code-inline">data</code> is written.</p>
+</li>
+<li><p><code class="md-code-inline">stoptype::StepBase.StopType=ERROR</code>: stop type when the entity is not known to Home Assistant.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L66-L72" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 66-72</a><pre><code class="language-julia">function set_sensor(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
+    state.data === nothing &amp;&amp; throw(StepBase.PipelineStop("No value for $id", StepBase.SILENT))
+    c = client()
+    entity_exists(c, id) || throw(_missing_entity(id, "sensor update", stoptype))
+    set_state(c, id, state.data)
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.StepHass.set_sensor_attr-Tuple{}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.StepHass.set_sensor_attr</code><span class="md-kind">function</span><span class="md-docstring-sig">set_sensor_attr(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Write <code class="md-code-inline">data[&quot;state&quot;]</code> and the attributes in <code class="md-code-inline">data[&quot;attr&quot;]</code> of the entity <code class="md-code-inline">id</code>, merged as in <a href="../../../../api_files/integrations/hass/hass/#Main.Hass.set_state-Tuple{Main.Hass.Client, AbstractString, Any}"><code class="md-code-inline">set_state</code></a>. Without a <code class="md-code-inline">&quot;state&quot;</code> value the state of the entity stays as it is and only the attributes change.</p>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">id::AbstractString</code>: entity ID, e.g. <code class="md-code-inline">&quot;sensor.ometeo_clouds&quot;</code>.</p>
+</li>
+<li><p><code class="md-code-inline">state::StepBase.PipelineState</code>: the run state, <code class="md-code-inline">data</code> is written.</p>
+</li>
+<li><p><code class="md-code-inline">stoptype::StepBase.StopType=ERROR</code>: stop type when <code class="md-code-inline">data</code> is no dictionary or the entity is not known to Home Assistant.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L83-L92" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 83-92</a><pre><code class="language-julia">function set_sensor_attr(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
+    state.data isa AbstractDict ||
+        throw(StepBase.PipelineStop("set_sensor_attr needs a dictionary with \"state\" and \"attr\", got $(repr(state.data))", stoptype))
+    c = client()
+    entity_exists(c, id) || throw(_missing_entity(id, "sensor update", stoptype))
+    value = get(state.data, "state", nothing)
+    value === nothing &amp;&amp; (value = entity_state(c, id).state)
+    set_state(c, id, value; attributes = get(state.data, "attr", Dict{String,Any}()))
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.StepHass.set_timestamp-Tuple{}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.StepHass.set_timestamp</code><span class="md-kind">function</span><span class="md-docstring-sig">set_timestamp(; prefix::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Write <code class="md-code-inline">data</code> to <code class="md-code-inline">&lt;prefix&gt;_timestamp</code> and the seconds since the previous run to <code class="md-code-inline">&lt;prefix&gt;_refresh</code>. The first run writes the timestamp and stops the refresh with <code class="md-code-inline">SILENT</code>.</p>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">prefix::AbstractString</code>: entity ID without suffix, e.g. <code class="md-code-inline">&quot;sensor.pws&quot;</code>.</p>
+</li>
+<li><p><code class="md-code-inline">state::StepBase.PipelineState</code>: the run state, <code class="md-code-inline">data</code> is kept.</p>
+</li>
+<li><p><code class="md-code-inline">stoptype::StepBase.StopType=ERROR</code>: stop type when an entity is not known to Home Assistant.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L141-L150" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 141-150</a><pre><code class="language-julia">function set_timestamp(; prefix::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
+    set_sensor(; id = "$(prefix)_timestamp", state, stoptype)
+    data = state.data
+    try
+        set_refresh(; id = "$(prefix)_refresh", state, stoptype)
+    finally
+        state.data = data
+    end
+    return nothing
+end</code></pre></div>
+</div>
+      </article>
+      <footer class="md-footer">
+<p>Built with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and <a href="https://github.com/mthelm85/MaterialDocs.jl">MaterialDocs.jl</a>.</p>
+      </footer>
+    </main>
+    <aside class="md-toc">
+      <div class="md-toc-inner">
+        <p class="md-toc-title">On this page</p>
+      </div>
+    </aside>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia-repl.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script src="../../../../siteinfo.js"></script>
+  <script src="../../../../../versions.js"></script>
+  <script src="../../../../assets/materialdocs.js?v=a4b5013d"></script>
+</body>
+</html>

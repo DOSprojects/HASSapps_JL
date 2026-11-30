@@ -1,0 +1,14 @@
+[engine]
+app_treads = 10
+event_threads = 20
+app_dir = "project/apps"
+integration_dir = "project/integrations"
+module_dir = "project/modules"
+
+[logs]
+log_dir = "log"
+log_main = "main.log"
+log_health = "health.log"
+log_level = "INFO"
+log_size = 1048576
+log_generations = 2

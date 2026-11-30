@@ -1,0 +1,132 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Home Assistant: Generate packages",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe",
+      "args": [
+        "hass\\source\\packager.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Home Assistant Container: restart",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe",
+      "args": [
+        "scripts\\restart_container.py",
+        "401_homeassistant_test"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "HASSapps_JL Container: restart",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe",
+      "args": [
+        "scripts\\restart_container.py",
+        "430_hassapps_jl"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "HASSapps_JL Container: clear remote",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe",
+      "args": [
+        "scripts\\clear_apps.py",
+        "--yes"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "HASSapps_JL: Fix log ownership",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe",
+      "args": [
+        "scripts\\fix_logs.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Deploy Dev to NUC",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe",
+      "args": [
+        "scripts\\copy2nuc.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Project tests: execute Julia",
+      "type": "shell",
+      "command": "cmd",
+      "args": [
+        "/c",
+        "julia --pkgimages=no --project=. test\\runtests.jl"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docs: Build HTML (local)",
+      "type": "shell",
+      "command": "cmd",
+      "args": [
+        "/c",
+        "(if exist docs\\build_local rmdir /s /q docs\\build_local) & julia --pkgimages=no --project=docs docs\\make.jl"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docs: Build publish (GitHub links, docs\\build_site)",
+      "type": "shell",
+      "command": "cmd",
+      "args": [
+        "/c",
+        "(if exist docs\\build_site rmdir /s /q docs\\build_site) & julia --pkgimages=no --project=docs docs\\make.jl publish"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docs: Build both (local + publish)",
+      "dependsOn": [
+        "Docs: Build HTML (local)",
+        "Docs: Build publish (GitHub links, docs\\build_site)"
+      ],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    }
+  ]
+}

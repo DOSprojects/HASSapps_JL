@@ -1,0 +1,1207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>project/modules/energy/energy.jl — HASSapps_JL</title>
+  <link rel="stylesheet" href="../../../../../assets/materialdocs.css?v=71c3eb0f">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
+  <meta name="title" content="project/modules/energy/energy.jl — HASSapps_JL">
+  <meta property="og:title" content="project/modules/energy/energy.jl — HASSapps_JL">
+  <meta property="twitter:title" content="project/modules/energy/energy.jl — HASSapps_JL">
+  <meta name="description" content="Documentation for HASSapps_JL.">
+  <meta property="og:description" content="Documentation for HASSapps_JL.">
+  <meta property="twitter:description" content="Documentation for HASSapps_JL.">
+  <link rel="stylesheet" href="../../../../../assets/custom.css">
+  <script>
+    (function(){
+      document.documentElement.classList.add('no-transition');
+      var t=localStorage.getItem('md-theme');if(t)document.documentElement.setAttribute('data-theme',t);
+      window.addEventListener('load',function(){setTimeout(function(){document.documentElement.classList.remove('no-transition');},50);});
+    })()
+  </script>
+</head>
+<body data-warn-outdated>
+  <header class="md-navbar">
+    <button id="md-hamburger" class="md-icon-btn md-hamburger" aria-label="Toggle navigation" aria-expanded="false"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+    <span class="md-navbar-title">HASSapps_JL</span>
+    <span class="md-navbar-spacer"></span>
+    <button id="md-search-btn" class="md-search-bar" aria-label="Search documentation" aria-expanded="false">
+      <svg class="md-icon md-search-bar-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <span class="md-search-bar-label">Search docs</span>
+      <kbd class="md-search-bar-kbd">Ctrl K</kbd>
+    </button>
+    <div id="md-version" class="md-version" hidden>
+      <button id="md-version-btn" class="md-version-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select documentation version">
+        <span id="md-version-current" class="md-version-current"></span>
+        <svg class="md-icon md-version-caret" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5z"/></svg>
+      </button>
+      <ul id="md-version-menu" class="md-version-menu" role="listbox" hidden></ul>
+    </div>
+    <a class="md-icon-btn md-repo-link" href="https://github.com/DOSprojects/HASSapps_JL" title="View the repository on GitHub" aria-label="View the repository on GitHub" rel="noopener" target="_blank"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0012 .3z"/></svg><span class="md-repo-label">GitHub</span></a>
+    <button id="md-theme-toggle" class="md-icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode"><svg class="md-icon md-icon-light" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg><svg class="md-icon md-icon-dark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
+  </header>
+  <div class="md-layout">
+    <nav class="md-sidebar">
+      <a href="../../../../../">Home</a>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Functional Description</span>
+        <a href="../../../../../1_functional_description\system-overview/">System overview</a>
+        <a href="../../../../../1_functional_description\app-lifecycle/">App lifecycle</a>
+        <a href="../../../../../1_functional_description\triggers-and-events/">Triggers and events</a>
+        <a href="../../../../../1_functional_description\steps/">Steps</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Development</span>
+        <a href="../../../../../2_development\dev_setup/">Development setup</a>
+        <a href="../../../../../2_development\repository-structure/">Repository structure</a>
+        <a href="../../../../../2_development\local-run/">Local run</a>
+        <a href="../../../../../2_development\remote-deployment/">Remote deployment</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Configuration</span>
+        <a href="../../../../../3_install_config\docker-installation/">Docker installation</a>
+        <a href="../../../../../3_install_config\project-configuration/">Project configuration</a>
+        <a href="../../../../../3_install_config\secrets/">Secrets</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Use</span>
+        <a href="../../../../../4_use\examples/">Examples</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">API Reference</span>
+        <a href="../../../../../5_api_reference\index/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HA_Core</span>
+          <a href="../../../../../api_files\core\_core/">Module</a>
+          <a href="../../../../../api_files\core\app_base/">Apps</a>
+          <a href="../../../../../api_files\core\engine/">Engine</a>
+          <a href="../../../../../api_files\core\triggers/">Triggers</a>
+          <a href="../../../../../api_files\core\handle_registry/">Handle registry</a>
+          <a href="../../../../../api_files\core\lifecycle/">Lifecycle</a>
+          <a href="../../../../../api_files\core\app_reload/">App reload</a>
+          <a href="../../../../../api_files\core\app_stats/">App stats</a>
+          <a href="../../../../../api_files\core\app_health/">App health</a>
+          <a href="../../../../../api_files\core\link_status/">Link status</a>
+          <a href="../../../../../api_files\core\callback_watch/">Callback watch</a>
+          <a href="../../../../../api_files\core\logging/">Logging</a>
+          <a href="../../../../../api_files\core\project_store/">Project store</a>
+          <a href="../../../../../api_files\core\integration_registry/">Integration registry</a>
+          <a href="../../../../../api_files\core\sun_util/">Sun</a>
+          <a href="../../../../../api_files\core\backoff_util/">Backoff</a>
+          <a href="../../../../../api_files\core\time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Steps</span>
+          <a href="../../../../../api_files\modules\steps\step_base/">Base</a>
+          <a href="../../../../../api_files\modules\steps\step_buffer/">Buffer</a>
+          <a href="../../../../../api_files\modules\steps\step_conversion/">Conversion</a>
+          <a href="../../../../../api_files\modules\steps\step_regex/">Regex</a>
+          <a href="../../../../../api_files\modules\steps\step_stat/">Stat</a>
+          <a href="../../../../../api_files\modules\steps\step_tolerance/">Tolerance</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Hass</span>
+          <a href="../../../../../api_files\integrations\hass\hass/">Module</a>
+          <a href="../../../../../api_files\integrations\hass\types/">Types</a>
+          <a href="../../../../../api_files\integrations\hass\connection/">Connection</a>
+          <a href="../../../../../api_files\integrations\hass\step_hass/">StepHass</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HassSim</span>
+          <a href="../../../../../api_files\integrations\hass_sim\hass_sim/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpListen</span>
+          <a href="../../../../../api_files\integrations\http_listen\http_listen/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpCall</span>
+          <a href="../../../../../api_files\integrations\http_call\http_call/">Module</a>
+          <a href="../../../../../api_files\integrations\http_call\step_http_call/">StepHttpCall</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modbus</span>
+          <a href="../../../../../api_files\integrations\modbus\modbus/">Module</a>
+          <a href="../../../../../api_files\integrations\modbus\step_modbus/">StepModbus</a>
+        </div>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Home Assistant Packages</span>
+        <a href="../../../../../6_hass_packages\hass-packages/">Packages</a>
+      </div>
+      <div class="md-nav-section">
+        <span class="md-nav-section-title">Project</span>
+        <a href="../../../../../7_project\overview/">Overview</a>
+        <div class="md-nav-section">
+          <span class="md-nav-section-title">Modules</span>
+          <a href="../../../../../api_files\project\modules\almanak\almanak/">Almanak</a>
+          <a href="../../../../../api_files\project\modules\energy\energy/" class="md-nav-active">Energy</a>
+          <a href="../../../../../api_files\project\modules\energy\solar/">Solar</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Apps</span>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_controller</span>
+            <a href="../../../../../api_files\project\apps\a_controller\energy_controller/">Energy Controller</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_demo</span>
+            <a href="../../../../../api_files\project\apps\a_demo\example1/">Example1</a>
+            <a href="../../../../../api_files\project\apps\a_demo\example2/">Example2</a>
+            <a href="../../../../../api_files\project\apps\a_demo\example_hass/">Example Hass</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_device</span>
+            <a href="../../../../../api_files\project\apps\a_device\devices/">Devices</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_http</span>
+            <a href="../../../../../api_files\project\apps\a_http\openmeteo/">Openmeteo</a>
+            <a href="../../../../../api_files\project\apps\a_http\pws/">Pws</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_modbus</span>
+            <a href="../../../../../api_files\project\apps\a_modbus\enovates/">Enovates</a>
+            <a href="../../../../../api_files\project\apps\a_modbus\solis/">Solis</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_mqtt</span>
+            <a href="../../../../../api_files\project\apps\a_mqtt\dsmr/">Dsmr</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_nosort</span>
+            <a href="../../../../../api_files\project\apps\a_nosort\astro_almanak/">Astro Almanak</a>
+            <a href="../../../../../api_files\project\apps\a_nosort\server_stats/">Server Stats</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_system</span>
+            <a href="../../../../../api_files\project\apps\a_system\integration_monitor/">Integration Monitor</a>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../../todos/">TODOs</a>
+    </nav>
+    <main class="md-content">
+      <article class="md-article">
+      <div class="md-article-actions"><a class="md-icon-btn md-edit-link" href="https://github.com/DOSprojects/HASSapps_JL/blob/0000000000000000000000000000000000000000/docs/src_final/api_files/project/modules/energy/energy.md" title="View source on GitHub" aria-label="View source on GitHub"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></a></div>
+<h1 id="project/modules/energy/energy.jl" class="md-heading"><code class="md-code-inline">project/modules/energy/energy.jl</code><a href="#project/modules/energy/energy.jl" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<p>Energy measurements used by the energy controller app.</p>
+<p>This library contains the active migration slice from the former AppDaemon app: runtime settings, command-helper mapping, lazy metric snapshots, topology telemetry, and quarter-hour peak prediction. Device control and balance strategy are intentionally outside this module until the Julia device command contract is implemented.</p>
+<div class="md-docstring" id="Energy">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-module"><code>Energy</code><span class="md-kind">module</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Energy measurements used by the energy controller app.</p>
+<p>This library contains the active migration slice from the former AppDaemon app: runtime settings, command-helper mapping, lazy metric snapshots, topology telemetry, and quarter-hour peak prediction. Device control and balance strategy are intentionally outside this module until the Julia device command contract is implemented.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L10-L400" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 10-400</a><pre><code class="language-julia">module Energy
+
+using Dates
+
+export BalanceMode, BalancePolicy, Settings, Command, COMMANDS, command_for_entity,
+    QuarterPeak, EnergyModel, snapshot, telemetry, summary, read_number, apply!, update!
+
+"""
+How the balance controller distributes energy: nothing, only solar, a night tariff boost, or one of three quarter-hour peak targets
+(the largest default, a target and a preset).
+"""
+@enum BalanceMode manual_idle=1 only_solar night_tariff_boost quarter_peak_max_default quarter_peak_target quarter_peak_preset
+
+"Priority of the balance controller: safety against peaks first, the tariff first or solar first."
+@enum BalancePolicy safety_peak_first=1 tariff_first solar_first
+
+"""
+Runtime settings of the energy controller, changed through the command entities.
+
+# Fields
+- `enabled::Bool`: the balance controller is on.
+- `hold::Bool`: keep the current state.
+- `mode::BalanceMode`: how energy is distributed.
+- `policy::BalancePolicy`: what has priority.
+- `peak_preset::Float64`: preset of the quarter-hour peak in kW.
+"""
+mutable struct Settings
+    enabled::Bool
+    hold::Bool
+    mode::BalanceMode
+    policy::BalancePolicy
+    peak_preset::Float64
+end
+
+"Settings at the start: enabled, not on hold, `manual_idle`, `safety_peak_first` and a preset of 2.5 kW."
+Settings() = Settings(true, false, manual_idle, safety_peak_first, 2.5)
+
+"Return the `BalanceMode` or `BalancePolicy` named `raw`; an unknown name throws an `ArgumentError`."
+function _enum_value(::Type{BalanceMode}, raw)
+    key = Symbol(lowercase(strip(string(raw))))
+    values = Dict(:manual_idle =&gt; manual_idle, :only_solar =&gt; only_solar, :night_tariff_boost =&gt; night_tariff_boost,
+        :quarter_peak_max_default =&gt; quarter_peak_max_default, :quarter_peak_target =&gt; quarter_peak_target, :quarter_peak_preset =&gt; quarter_peak_preset)
+    haskey(values, key) || throw(ArgumentError("Unknown mode: $raw"))
+    return values[key]
+end
+
+function _enum_value(::Type{BalancePolicy}, raw)
+    key = Symbol(lowercase(strip(string(raw))))
+    values = Dict(:safety_peak_first =&gt; safety_peak_first, :tariff_first =&gt; tariff_first, :solar_first =&gt; solar_first)
+    haskey(values, key) || throw(ArgumentError("Unknown policy: $raw"))
+    return values[key]
+end
+
+"""
+Set one setting from the raw text of its command entity.
+
+# Arguments
+- `settings::Settings`: settings to change.
+- `key::AbstractString`: `"enabled"`, `"hold"`, `"mode"`, `"policy"` or `"peak_preset"`.
+- `raw`: value of the entity; an invalid value throws an `ArgumentError`.
+"""
+function apply!(settings::Settings, key::AbstractString, raw)
+    key in ("enabled", "hold", "mode", "policy", "peak_preset") || throw(ArgumentError("Unknown setting: $key"))
+    text = lowercase(strip(string(raw)))
+    if key == "enabled" || key == "hold"
+        text in ("on", "off", "true", "false") || throw(ArgumentError("Not a boolean: $raw"))
+        setproperty!(settings, Symbol(key), text in ("on", "true"))
+    elseif key == "mode"
+        settings.mode = _enum_value(BalanceMode, raw)
+    elseif key == "policy"
+        settings.policy = _enum_value(BalancePolicy, raw)
+    else
+        settings.peak_preset = max(0.0, parse(Float64, text))
+    end
+    return settings
+end
+
+"""
+Command entity of one setting.
+
+# Fields
+- `key::String`: name of the setting.
+- `entity_id::String`: Home Assistant entity that holds the setting.
+- `attributes::Dict{String,Any}`: icon, options and initial value of the entity.
+"""
+struct Command
+    key::String
+    entity_id::String
+    attributes::Dict{String,Any}
+end
+
+"Command entities of all settings."
+const COMMANDS = [
+    Command("enabled", "input_boolean.energy_ms_balance_enabled", Dict("icon" =&gt; "mdi:toggle-switch", "initial" =&gt; true)),
+    Command("hold", "input_boolean.energy_ms_balance_hold", Dict("icon" =&gt; "mdi:pause-circle", "initial" =&gt; false)),
+    Command("mode", "input_select.energy_ms_balance_mode", Dict("icon" =&gt; "mdi:shape-outline", "options" =&gt; ["manual_idle", "only_solar", "night_tariff_boost", "quarter_peak_max_default", "quarter_peak_target", "quarter_peak_preset"], "initial" =&gt; "manual_idle")),
+    Command("policy", "input_select.energy_ms_balance_policy", Dict("icon" =&gt; "mdi:sort", "options" =&gt; ["safety_peak_first", "tariff_first", "solar_first"], "initial" =&gt; "safety_peak_first")),
+    Command("peak_preset", "input_number.energy_ms_peak_preset_kw", Dict("icon" =&gt; "mdi:gauge", "min" =&gt; 0, "max" =&gt; 10, "step" =&gt; 0.1, "initial" =&gt; 2.5, "unit_of_measurement" =&gt; "kW")),
+]
+
+"Return the command of a setting entity, or `nothing` when the entity is none."
+function command_for_entity(entity)
+    index = findfirst(command -&gt; command.entity_id == entity, COMMANDS)
+    return index === nothing ? nothing : COMMANDS[index]
+end
+
+"Length of a quarter hour in seconds."
+const QUARTER_S = 900
+
+"Length of one slot of the power history in seconds."
+const SLOT_S = 30
+
+"Number of slots in the power history of a quarter hour."
+const SLOTS = 30
+
+"""
+Running state of the quarter-hour peak of one device: the energy and power so far and three predictions of the mean power at the end.
+
+# Fields
+- `inp_power::String`: key of the power value.
+- `inp_energy::String`: key of the energy value.
+- `inp_tstamp::String`: key of the time of the energy reading, or `"time"` for the local clock.
+- `out_run::String`: sensor with the running energy.
+- `out_predict::String`: sensor with the prediction.
+- `out_predict_prev::String`: sensor with the prediction at the end of the previous quarter.
+- `idx::Int`: last filled slot of the power history.
+- `quarter_start::Int`: start of the current quarter as Unix time.
+- `duration_left::Int`: seconds left in the quarter.
+- `sensor_start::Int`: time of the first energy reading of the quarter.
+- `energy_start::Float64`: energy at the first reading of the quarter.
+- `energy_run::Float64`: energy since the start of the quarter.
+- `energy_prev_run::Float64`: energy of the previous quarter.
+- `power_mean::Float64`: mean power since the start of the quarter.
+- `power_pred_lin::Float64`: predicted mean power at the end, from the mean power so far.
+- `power_pred_pwr::Float64`: predicted mean power at the end, from the current power.
+- `power_pred_alt::Float64`: predicted mean power at the end, from the larger of both.
+- `power_prev_pred_lin::Float64`, `power_prev_pred_pwr::Float64`, `power_prev_pred_alt::Float64`: the predictions of the previous quarter.
+- `power_history_mean::Vector{Float64}`: mean power per slot.
+- `power_history_pred::Vector{Float64}`: prediction per slot.
+"""
+mutable struct QuarterPeak
+    inp_power::String
+    inp_energy::String
+    inp_tstamp::String
+    out_run::String
+    out_predict::String
+    out_predict_prev::String
+    idx::Int
+    quarter_start::Int
+    duration_left::Int
+    sensor_start::Int
+    energy_start::Float64
+    energy_run::Float64
+    energy_prev_run::Float64
+    power_mean::Float64
+    power_pred_lin::Float64
+    power_pred_pwr::Float64
+    power_pred_alt::Float64
+    power_prev_pred_lin::Float64
+    power_prev_pred_pwr::Float64
+    power_prev_pred_alt::Float64
+    power_history_mean::Vector{Float64}
+    power_history_pred::Vector{Float64}
+end
+
+"Create the state of a quarter-hour peak from its input keys and its three output sensors."
+QuarterPeak(power, energy, tstamp, run, predict, predict_prev) = QuarterPeak(
+    power, energy, tstamp, run, predict, predict_prev, 0, 0, 0, 0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, zeros(SLOTS), zeros(SLOTS))
+
+"""
+Update the peak with the readings at time `now`: start a new quarter when it began, otherwise calculate the running energy, the mean
+power, the predictions and the power history.
+
+# Arguments
+- `peak::QuarterPeak`: state to update.
+- `now::Int`: Unix time in seconds.
+- `values`: sensor values by key.
+
+# Returns
+`true` when the peak has new values to publish.
+"""
+function update!(peak::QuarterPeak, now::Int, values)
+    haskey(values, peak.inp_energy) || return false
+    sample_ts = peak.inp_tstamp == "time" ? now : get(values, peak.inp_tstamp, nothing)
+    sample_ts === nothing &amp;&amp; return false
+    energy = Float64(values[peak.inp_energy])
+    power = Float64(get(values, peak.inp_power, 0.0))
+    start = fld(now, QUARTER_S) * QUARTER_S
+    into = now - start
+    peak.duration_left = QUARTER_S - into
+    new_quarter = peak.quarter_start != start
+    if new_quarter
+        peak.energy_prev_run = peak.energy_run
+        peak.power_prev_pred_lin = peak.power_pred_lin
+        peak.power_prev_pred_pwr = peak.power_pred_pwr
+        peak.power_prev_pred_alt = peak.power_pred_alt
+        peak.quarter_start = start
+        fill!(peak.power_history_mean, 0.0)
+        fill!(peak.power_history_pred, 0.0)
+        peak.idx = 0
+    end
+    if new_quarter || energy &lt; peak.energy_start
+        peak.energy_start = energy
+        peak.sensor_start = Int(sample_ts)
+        peak.energy_run = 0.0
+        peak.power_mean = 0.0
+        peak.power_pred_lin = 0.0
+        peak.power_pred_pwr = 0.0
+        peak.power_pred_alt = 0.0
+        return true
+    end
+    elapsed = Int(sample_ts) - peak.sensor_start
+    peak.energy_run = energy - peak.energy_start
+    peak.power_mean = elapsed &gt; 0 ? peak.energy_run * 3600.0 / elapsed : 0.0
+    left_h = peak.duration_left / 3600.0
+    peak.power_pred_lin = round((peak.energy_run + peak.power_mean * left_h) / 0.25, digits=3)
+    peak.power_pred_pwr = round((peak.energy_run + power * left_h) / 0.25, digits=3)
+    peak.power_pred_alt = round((peak.energy_run + max(power, peak.power_mean) * left_h) / 0.25, digits=3)
+    index = min(SLOTS - 1, fld(into, SLOT_S))
+    if index &gt; peak.idx + 1
+        peak.power_history_mean[peak.idx + 2:index] .= peak.power_history_mean[peak.idx + 1]
+        peak.power_history_pred[peak.idx + 2:index] .= peak.power_history_pred[peak.idx + 1]
+    end
+    peak.power_history_mean[index + 1] = peak.power_mean
+    peak.power_history_pred[index + 1] = peak.power_pred_pwr
+    peak.idx = index
+    return true
+end
+
+"""
+Lazy values of the sensors and formulas of the model: a value is read or calculated on first use and cached.
+
+# Fields
+- `sensors::Dict{String,String}`: entity of each sensor key.
+- `formulas::Dict{String,String}`: formula of each calculated key, using `+ - * /`, numbers and other keys.
+- `read::Function`: function that reads the value of an entity.
+- `cache::Dict{String,Union{Float64,Nothing}}`: values found so far.
+"""
+mutable struct MetricSnapshot
+    sensors::Dict{String,String}
+    formulas::Dict{String,String}
+    read::Function
+    cache::Dict{String,Union{Float64,Nothing}}
+end
+
+"Calculate a formula; an unsupported expression throws an `ArgumentError`."
+function _formula(model::MetricSnapshot, expression::String, stack)
+    parsed = Meta.parse(expression)
+    function evaluate(node)
+        node isa Number &amp;&amp; return Float64(node)
+        node isa Symbol &amp;&amp; return _resolve(model, String(node), stack)
+        if !(node isa Expr &amp;&amp; node.head == :call &amp;&amp; length(node.args) == 3 &amp;&amp; string(node.args[1]) in ("+", "-", "*", "/"))
+            throw(ArgumentError("Unsupported formula: $expression"))
+        end
+        left, right = evaluate(node.args[2]), evaluate(node.args[3])
+        string(node.args[1]) == "+" &amp;&amp; return left + right
+        string(node.args[1]) == "-" &amp;&amp; return left - right
+        string(node.args[1]) == "*" &amp;&amp; return left * right
+        return left / right
+    end
+    evaluate(parsed)
+end
+
+"Return the value of `key`: cached, calculated from its formula or read from its sensor; a circular formula throws an `ArgumentError`."
+function _resolve(model::MetricSnapshot, key, stack)
+    haskey(model.cache, key) &amp;&amp; return model.cache[key]
+    key in stack &amp;&amp; throw(ArgumentError("Circular formula at $key"))
+    value = if haskey(model.formulas, key)
+        _formula(model, model.formulas[key], [stack; key])
+    elseif haskey(model.sensors, key)
+        model.read(model.sensors[key])
+    else
+        nothing
+    end
+    model.cache[key] = value
+    return value
+end
+
+"Return the value of `key`, or `default` when it has none."
+function Base.get(model::MetricSnapshot, key, default)
+    value = _resolve(model, key, String[])
+    return value === nothing ? default : value
+end
+"Return whether `key` has a value."
+Base.haskey(model::MetricSnapshot, key) = _resolve(model, key, String[]) !== nothing
+
+"Create the lazy values of the given sensors and formulas, read through `read(entity)`."
+snapshot(sensors, formulas, read) = MetricSnapshot(sensors, formulas, read, Dict{String,Union{Float64,Nothing}}())
+
+"""
+Sensors, formulas and quarter-hour peaks of the topology.
+
+# Fields
+- `sensors::Dict{String,String}`: entity of each sensor key.
+- `formulas::Dict{String,String}`: formula of each calculated key.
+- `peaks::Dict{String,QuarterPeak}`: quarter-hour peak per device.
+- `devices::Dict{String,Dict{String,Any}}`: kind and data keys per device.
+"""
+mutable struct EnergyModel
+    sensors::Dict{String,String}
+    formulas::Dict{String,String}
+    peaks::Dict{String,QuarterPeak}
+    devices::Dict{String,Dict{String,Any}}
+end
+
+"Register a datasource of a device as sensor or, when it starts with `=`, as formula; returns its key."
+function _register!(model, owner, name, value)
+    key = "$(owner)_I_$(name)"
+    text = strip(string(value))
+    if startswith(text, "=")
+        model.formulas[key] = replace(strip(text[2:end]), r"\b([A-Za-z_]\w*)\.([A-Za-z_]\w*)\b" =&gt; s"\1_I_\2")
+    else
+        model.sensors[key] = text
+    end
+    key
+end
+
+"Build the model from the topology: the devices with their datasources and the quarter-hour peaks."
+function EnergyModel(topology::AbstractDict)
+    model = EnergyModel(Dict{String,String}(), Dict{String,String}(), Dict{String,QuarterPeak}(), Dict{String,Dict{String,Any}}())
+    for (kind, nodes) in topology
+        nodes isa AbstractDict || continue
+        for (owner, raw) in nodes
+            config = Dict{String,Any}(string(k) =&gt; v for (k, v) in pairs(raw))
+            data = Dict{String,String}()
+            for (name, value) in pairs(get(config, "datasource", Dict()))
+                data[string(name)] = _register!(model, owner, name, value)
+            end
+            model.devices[string(owner)] = Dict("kind" =&gt; string(kind), "data" =&gt; data)
+            qpeak = get(config, "qpeak", nothing)
+            qpeak isa AbstractDict || continue
+            power = get(qpeak, "power", get(data, "power_in", ""))
+            energy = get(qpeak, "energy", get(data, "energy_in", ""))
+            tstamp = get(qpeak, "tstamp", "time")
+            power_key = haskey(data, string(power)) ? data[string(power)] : _register!(model, owner, "qpeak_power", power)
+            energy_key = haskey(data, string(energy)) ? data[string(energy)] : _register!(model, owner, "qpeak_energy", energy)
+            time_key = tstamp == "time" ? "time" : _register!(model, owner, "qpeak_tstamp", tstamp)
+            peak_id = string(owner) == "total" ? "home" : string(owner)
+            model.peaks[peak_id] = QuarterPeak(power_key, energy_key, time_key, string(get(qpeak, "run", "")), string(get(qpeak, "predict", "")), string(get(qpeak, "predict_prev", "")))
+        end
+    end
+    model
+end
+
+"Return the values per device and name that are available in `values`."
+function telemetry(model::EnergyModel, values)
+    result = Dict{String,Dict{String,Float64}}()
+    for (device, config) in model.devices
+        data = config["data"]
+        reading = Dict{String,Float64}()
+        for (name, key) in data
+            haskey(values, key) || continue
+            reading[name] = values[key]
+        end
+        isempty(reading) || (result[device] = reading)
+    end
+    result
+end
+
+"Return the values per device and name, `0.0` for a missing value."
+summary(model::EnergyModel, values) = Dict(device =&gt; Dict(name =&gt; get(values, key, 0.0) for (name, key) in config["data"]) for (device, config) in model.devices)
+
+"""
+Read an entity as number: `on` is 1, `off` is 0 and a date-time is its Unix time.
+
+# Arguments
+- `client`: Home Assistant client.
+- `entity`: entity ID.
+
+# Returns
+The number, or `nothing` when the entity is missing or no number.
+"""
+function read_number(client, entity)
+    state = Main.Hass.entity_state(client, entity)
+    state === nothing &amp;&amp; return nothing
+    raw = state.state
+    raw == "on" &amp;&amp; return 1.0
+    raw == "off" &amp;&amp; return 0.0
+    try
+        return parse(Float64, raw)
+    catch
+        try
+            return Dates.datetime2unix(DateTime(raw))
+        catch
+            return nothing
+        end
+    end
+end
+
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.COMMANDS">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-const"><code>Main.Energy.COMMANDS</code><span class="md-kind">const</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Command entities of all settings.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L102-L108" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 102-108</a><pre><code class="language-julia">const COMMANDS = [
+    Command("enabled", "input_boolean.energy_ms_balance_enabled", Dict("icon" =&gt; "mdi:toggle-switch", "initial" =&gt; true)),
+    Command("hold", "input_boolean.energy_ms_balance_hold", Dict("icon" =&gt; "mdi:pause-circle", "initial" =&gt; false)),
+    Command("mode", "input_select.energy_ms_balance_mode", Dict("icon" =&gt; "mdi:shape-outline", "options" =&gt; ["manual_idle", "only_solar", "night_tariff_boost", "quarter_peak_max_default", "quarter_peak_target", "quarter_peak_preset"], "initial" =&gt; "manual_idle")),
+    Command("policy", "input_select.energy_ms_balance_policy", Dict("icon" =&gt; "mdi:sort", "options" =&gt; ["safety_peak_first", "tariff_first", "solar_first"], "initial" =&gt; "safety_peak_first")),
+    Command("peak_preset", "input_number.energy_ms_peak_preset_kw", Dict("icon" =&gt; "mdi:gauge", "min" =&gt; 0, "max" =&gt; 10, "step" =&gt; 0.1, "initial" =&gt; 2.5, "unit_of_measurement" =&gt; "kW")),
+]</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.QUARTER_S">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-const"><code>Main.Energy.QUARTER_S</code><span class="md-kind">const</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Length of a quarter hour in seconds.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L117-L117" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 117-117</a><pre><code class="language-julia">const QUARTER_S = 900</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.SLOTS">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-const"><code>Main.Energy.SLOTS</code><span class="md-kind">const</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Number of slots in the power history of a quarter hour.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L123-L123" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 123-123</a><pre><code class="language-julia">const SLOTS = 30</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.SLOT_S">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-const"><code>Main.Energy.SLOT_S</code><span class="md-kind">const</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Length of one slot of the power history in seconds.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L120-L120" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 120-120</a><pre><code class="language-julia">const SLOT_S = 30</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.BalanceMode">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Energy.BalanceMode</code><span class="md-kind">function</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>How the balance controller distributes energy: nothing, only solar, a night tariff boost, or one of three quarter-hour peak targets (the largest default, a target and a preset).</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L21-L21" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 21-21</a><pre><code class="language-julia">@enum BalanceMode manual_idle=1 only_solar night_tariff_boost quarter_peak_max_default quarter_peak_target quarter_peak_preset</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.BalancePolicy">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Energy.BalancePolicy</code><span class="md-kind">function</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Priority of the balance controller: safety against peaks first, the tariff first or solar first.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L24-L24" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 24-24</a><pre><code class="language-julia">@enum BalancePolicy safety_peak_first=1 tariff_first solar_first</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.Command">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>Main.Energy.Command</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Command entity of one setting.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">key::String</code>: name of the setting.</p>
+</li>
+<li><p><code class="md-code-inline">entity_id::String</code>: Home Assistant entity that holds the setting.</p>
+</li>
+<li><p><code class="md-code-inline">attributes::Dict{String,Any}</code>: icon, options and initial value of the entity.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L95-L99" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 95-99</a><pre><code class="language-julia">struct Command
+    key::String
+    entity_id::String
+    attributes::Dict{String,Any}
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.EnergyModel">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>Main.Energy.EnergyModel</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Sensors, formulas and quarter-hour peaks of the topology.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">sensors::Dict{String,String}</code>: entity of each sensor key.</p>
+</li>
+<li><p><code class="md-code-inline">formulas::Dict{String,String}</code>: formula of each calculated key.</p>
+</li>
+<li><p><code class="md-code-inline">peaks::Dict{String,QuarterPeak}</code>: quarter-hour peak per device.</p>
+</li>
+<li><p><code class="md-code-inline">devices::Dict{String,Dict{String,Any}}</code>: kind and data keys per device.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L309-L314" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 309-314</a><pre><code class="language-julia">mutable struct EnergyModel
+    sensors::Dict{String,String}
+    formulas::Dict{String,String}
+    peaks::Dict{String,QuarterPeak}
+    devices::Dict{String,Dict{String,Any}}
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.EnergyModel-Tuple{AbstractDict}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Energy.EnergyModel</code><span class="md-kind">function</span><span class="md-docstring-sig">EnergyModel(topology::AbstractDict)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Build the model from the topology: the devices with their datasources and the quarter-hour peaks.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L329-L353" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 329-353</a><pre><code class="language-julia">function EnergyModel(topology::AbstractDict)
+    model = EnergyModel(Dict{String,String}(), Dict{String,String}(), Dict{String,QuarterPeak}(), Dict{String,Dict{String,Any}}())
+    for (kind, nodes) in topology
+        nodes isa AbstractDict || continue
+        for (owner, raw) in nodes
+            config = Dict{String,Any}(string(k) =&gt; v for (k, v) in pairs(raw))
+            data = Dict{String,String}()
+            for (name, value) in pairs(get(config, "datasource", Dict()))
+                data[string(name)] = _register!(model, owner, name, value)
+            end
+            model.devices[string(owner)] = Dict("kind" =&gt; string(kind), "data" =&gt; data)
+            qpeak = get(config, "qpeak", nothing)
+            qpeak isa AbstractDict || continue
+            power = get(qpeak, "power", get(data, "power_in", ""))
+            energy = get(qpeak, "energy", get(data, "energy_in", ""))
+            tstamp = get(qpeak, "tstamp", "time")
+            power_key = haskey(data, string(power)) ? data[string(power)] : _register!(model, owner, "qpeak_power", power)
+            energy_key = haskey(data, string(energy)) ? data[string(energy)] : _register!(model, owner, "qpeak_energy", energy)
+            time_key = tstamp == "time" ? "time" : _register!(model, owner, "qpeak_tstamp", tstamp)
+            peak_id = string(owner) == "total" ? "home" : string(owner)
+            model.peaks[peak_id] = QuarterPeak(power_key, energy_key, time_key, string(get(qpeak, "run", "")), string(get(qpeak, "predict", "")), string(get(qpeak, "predict_prev", "")))
+        end
+    end
+    model
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.MetricSnapshot">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>Main.Energy.MetricSnapshot</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Lazy values of the sensors and formulas of the model: a value is read or calculated on first use and cached.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">sensors::Dict{String,String}</code>: entity of each sensor key.</p>
+</li>
+<li><p><code class="md-code-inline">formulas::Dict{String,String}</code>: formula of each calculated key, using <code class="md-code-inline">+ - * /</code>, numbers and other keys.</p>
+</li>
+<li><p><code class="md-code-inline">read::Function</code>: function that reads the value of an entity.</p>
+</li>
+<li><p><code class="md-code-inline">cache::Dict{String,Union{Float64,Nothing}}</code>: values found so far.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L249-L254" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 249-254</a><pre><code class="language-julia">mutable struct MetricSnapshot
+    sensors::Dict{String,String}
+    formulas::Dict{String,String}
+    read::Function
+    cache::Dict{String,Union{Float64,Nothing}}
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.QuarterPeak">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>Main.Energy.QuarterPeak</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Running state of the quarter-hour peak of one device: the energy and power so far and three predictions of the mean power at the end.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">inp_power::String</code>: key of the power value.</p>
+</li>
+<li><p><code class="md-code-inline">inp_energy::String</code>: key of the energy value.</p>
+</li>
+<li><p><code class="md-code-inline">inp_tstamp::String</code>: key of the time of the energy reading, or <code class="md-code-inline">&quot;time&quot;</code> for the local clock.</p>
+</li>
+<li><p><code class="md-code-inline">out_run::String</code>: sensor with the running energy.</p>
+</li>
+<li><p><code class="md-code-inline">out_predict::String</code>: sensor with the prediction.</p>
+</li>
+<li><p><code class="md-code-inline">out_predict_prev::String</code>: sensor with the prediction at the end of the previous quarter.</p>
+</li>
+<li><p><code class="md-code-inline">idx::Int</code>: last filled slot of the power history.</p>
+</li>
+<li><p><code class="md-code-inline">quarter_start::Int</code>: start of the current quarter as Unix time.</p>
+</li>
+<li><p><code class="md-code-inline">duration_left::Int</code>: seconds left in the quarter.</p>
+</li>
+<li><p><code class="md-code-inline">sensor_start::Int</code>: time of the first energy reading of the quarter.</p>
+</li>
+<li><p><code class="md-code-inline">energy_start::Float64</code>: energy at the first reading of the quarter.</p>
+</li>
+<li><p><code class="md-code-inline">energy_run::Float64</code>: energy since the start of the quarter.</p>
+</li>
+<li><p><code class="md-code-inline">energy_prev_run::Float64</code>: energy of the previous quarter.</p>
+</li>
+<li><p><code class="md-code-inline">power_mean::Float64</code>: mean power since the start of the quarter.</p>
+</li>
+<li><p><code class="md-code-inline">power_pred_lin::Float64</code>: predicted mean power at the end, from the mean power so far.</p>
+</li>
+<li><p><code class="md-code-inline">power_pred_pwr::Float64</code>: predicted mean power at the end, from the current power.</p>
+</li>
+<li><p><code class="md-code-inline">power_pred_alt::Float64</code>: predicted mean power at the end, from the larger of both.</p>
+</li>
+<li><p><code class="md-code-inline">power_prev_pred_lin::Float64</code>, <code class="md-code-inline">power_prev_pred_pwr::Float64</code>, <code class="md-code-inline">power_prev_pred_alt::Float64</code>: the predictions of the previous quarter.</p>
+</li>
+<li><p><code class="md-code-inline">power_history_mean::Vector{Float64}</code>: mean power per slot.</p>
+</li>
+<li><p><code class="md-code-inline">power_history_pred::Vector{Float64}</code>: prediction per slot.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L150-L173" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 150-173</a><pre><code class="language-julia">mutable struct QuarterPeak
+    inp_power::String
+    inp_energy::String
+    inp_tstamp::String
+    out_run::String
+    out_predict::String
+    out_predict_prev::String
+    idx::Int
+    quarter_start::Int
+    duration_left::Int
+    sensor_start::Int
+    energy_start::Float64
+    energy_run::Float64
+    energy_prev_run::Float64
+    power_mean::Float64
+    power_pred_lin::Float64
+    power_pred_pwr::Float64
+    power_pred_alt::Float64
+    power_prev_pred_lin::Float64
+    power_prev_pred_pwr::Float64
+    power_prev_pred_alt::Float64
+    power_history_mean::Vector{Float64}
+    power_history_pred::Vector{Float64}
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.QuarterPeak-NTuple{6, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Energy.QuarterPeak</code><span class="md-kind">function</span><span class="md-docstring-sig">QuarterPeak(power, energy, tstamp, run, predict, predict_prev)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Create the state of a quarter-hour peak from its input keys and its three output sensors.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L176-L178" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 176-178</a><pre><code class="language-julia">QuarterPeak(power, energy, tstamp, run, predict, predict_prev) = QuarterPeak(
+    power, energy, tstamp, run, predict, predict_prev, 0, 0, 0, 0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, zeros(SLOTS), zeros(SLOTS))</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.Settings">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>Main.Energy.Settings</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Runtime settings of the energy controller, changed through the command entities.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">enabled::Bool</code>: the balance controller is on.</p>
+</li>
+<li><p><code class="md-code-inline">hold::Bool</code>: keep the current state.</p>
+</li>
+<li><p><code class="md-code-inline">mode::BalanceMode</code>: how energy is distributed.</p>
+</li>
+<li><p><code class="md-code-inline">policy::BalancePolicy</code>: what has priority.</p>
+</li>
+<li><p><code class="md-code-inline">peak_preset::Float64</code>: preset of the quarter-hour peak in kW.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L36-L42" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 36-42</a><pre><code class="language-julia">mutable struct Settings
+    enabled::Bool
+    hold::Bool
+    mode::BalanceMode
+    policy::BalancePolicy
+    peak_preset::Float64
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.Settings-Tuple{}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Energy.Settings</code><span class="md-kind">function</span><span class="md-docstring-sig">Settings()</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Settings at the start: enabled, not on hold, <code class="md-code-inline">manual_idle</code>, <code class="md-code-inline">safety_peak_first</code> and a preset of 2.5 kW.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L45-L45" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 45-45</a><pre><code class="language-julia">Settings() = Settings(true, false, manual_idle, safety_peak_first, 2.5)</code></pre></div>
+</div>
+<div class="md-docstring" id="Base.get-Tuple{Main.Energy.MetricSnapshot, Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Base.get</code><span class="md-kind">function</span><span class="md-docstring-sig">Base.get(model::MetricSnapshot, key, default)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the value of <code class="md-code-inline">key</code>, or <code class="md-code-inline">default</code> when it has none.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L290-L293" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 290-293</a><pre><code class="language-julia">function Base.get(model::MetricSnapshot, key, default)
+    value = _resolve(model, key, String[])
+    return value === nothing ? default : value
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Base.haskey-Tuple{Main.Energy.MetricSnapshot, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Base.haskey</code><span class="md-kind">function</span><span class="md-docstring-sig">Base.haskey(model::MetricSnapshot, key)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return whether <code class="md-code-inline">key</code> has a value.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L295-L295" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 295-295</a><pre><code class="language-julia">Base.haskey(model::MetricSnapshot, key) = _resolve(model, key, String[]) !== nothing</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy._enum_value-Tuple{Type{BalanceMode}, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Energy._enum_value</code><span class="md-kind">function</span><span class="md-docstring-sig">_enum_value(::Type{BalanceMode}, raw)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the <code class="md-code-inline">BalanceMode</code> or <code class="md-code-inline">BalancePolicy</code> named <code class="md-code-inline">raw</code>; an unknown name throws an <code class="md-code-inline">ArgumentError</code>.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L48-L54" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 48-54</a><pre><code class="language-julia">function _enum_value(::Type{BalanceMode}, raw)
+    key = Symbol(lowercase(strip(string(raw))))
+    values = Dict(:manual_idle =&gt; manual_idle, :only_solar =&gt; only_solar, :night_tariff_boost =&gt; night_tariff_boost,
+        :quarter_peak_max_default =&gt; quarter_peak_max_default, :quarter_peak_target =&gt; quarter_peak_target, :quarter_peak_preset =&gt; quarter_peak_preset)
+    haskey(values, key) || throw(ArgumentError("Unknown mode: $raw"))
+    return values[key]
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy._formula-Tuple{Main.Energy.MetricSnapshot, String, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Energy._formula</code><span class="md-kind">function</span><span class="md-docstring-sig">_formula(model::MetricSnapshot, expression::String, stack)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Calculate a formula; an unsupported expression throws an <code class="md-code-inline">ArgumentError</code>.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L257-L272" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 257-272</a><pre><code class="language-julia">function _formula(model::MetricSnapshot, expression::String, stack)
+    parsed = Meta.parse(expression)
+    function evaluate(node)
+        node isa Number &amp;&amp; return Float64(node)
+        node isa Symbol &amp;&amp; return _resolve(model, String(node), stack)
+        if !(node isa Expr &amp;&amp; node.head == :call &amp;&amp; length(node.args) == 3 &amp;&amp; string(node.args[1]) in ("+", "-", "*", "/"))
+            throw(ArgumentError("Unsupported formula: $expression"))
+        end
+        left, right = evaluate(node.args[2]), evaluate(node.args[3])
+        string(node.args[1]) == "+" &amp;&amp; return left + right
+        string(node.args[1]) == "-" &amp;&amp; return left - right
+        string(node.args[1]) == "*" &amp;&amp; return left * right
+        return left / right
+    end
+    evaluate(parsed)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy._register!-NTuple{4, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Energy._register!</code><span class="md-kind">function</span><span class="md-docstring-sig">_register!(model, owner, name, value)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Register a datasource of a device as sensor or, when it starts with <code class="md-code-inline">=</code>, as formula; returns its key.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L317-L326" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 317-326</a><pre><code class="language-julia">function _register!(model, owner, name, value)
+    key = "$(owner)_I_$(name)"
+    text = strip(string(value))
+    if startswith(text, "=")
+        model.formulas[key] = replace(strip(text[2:end]), r"\b([A-Za-z_]\w*)\.([A-Za-z_]\w*)\b" =&gt; s"\1_I_\2")
+    else
+        model.sensors[key] = text
+    end
+    key
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy._resolve-Tuple{Main.Energy.MetricSnapshot, Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Energy._resolve</code><span class="md-kind">function</span><span class="md-docstring-sig">_resolve(model::MetricSnapshot, key, stack)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the value of <code class="md-code-inline">key</code>: cached, calculated from its formula or read from its sensor; a circular formula throws an <code class="md-code-inline">ArgumentError</code>.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L275-L287" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 275-287</a><pre><code class="language-julia">function _resolve(model::MetricSnapshot, key, stack)
+    haskey(model.cache, key) &amp;&amp; return model.cache[key]
+    key in stack &amp;&amp; throw(ArgumentError("Circular formula at $key"))
+    value = if haskey(model.formulas, key)
+        _formula(model, model.formulas[key], [stack; key])
+    elseif haskey(model.sensors, key)
+        model.read(model.sensors[key])
+    else
+        nothing
+    end
+    model.cache[key] = value
+    return value
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.apply!-Tuple{Settings, AbstractString, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Energy.apply!</code><span class="md-kind">function</span><span class="md-docstring-sig">apply!(settings::Settings, key::AbstractString, raw)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Set one setting from the raw text of its command entity.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">settings::Settings</code>: settings to change.</p>
+</li>
+<li><p><code class="md-code-inline">key::AbstractString</code>: <code class="md-code-inline">&quot;enabled&quot;</code>, <code class="md-code-inline">&quot;hold&quot;</code>, <code class="md-code-inline">&quot;mode&quot;</code>, <code class="md-code-inline">&quot;policy&quot;</code> or <code class="md-code-inline">&quot;peak_preset&quot;</code>.</p>
+</li>
+<li><p><code class="md-code-inline">raw</code>: value of the entity; an invalid value throws an <code class="md-code-inline">ArgumentError</code>.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L71-L85" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 71-85</a><pre><code class="language-julia">function apply!(settings::Settings, key::AbstractString, raw)
+    key in ("enabled", "hold", "mode", "policy", "peak_preset") || throw(ArgumentError("Unknown setting: $key"))
+    text = lowercase(strip(string(raw)))
+    if key == "enabled" || key == "hold"
+        text in ("on", "off", "true", "false") || throw(ArgumentError("Not a boolean: $raw"))
+        setproperty!(settings, Symbol(key), text in ("on", "true"))
+    elseif key == "mode"
+        settings.mode = _enum_value(BalanceMode, raw)
+    elseif key == "policy"
+        settings.policy = _enum_value(BalancePolicy, raw)
+    else
+        settings.peak_preset = max(0.0, parse(Float64, text))
+    end
+    return settings
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.command_for_entity-Tuple{Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Energy.command_for_entity</code><span class="md-kind">function</span><span class="md-docstring-sig">command_for_entity(entity)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the command of a setting entity, or <code class="md-code-inline">nothing</code> when the entity is none.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L111-L114" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 111-114</a><pre><code class="language-julia">function command_for_entity(entity)
+    index = findfirst(command -&gt; command.entity_id == entity, COMMANDS)
+    return index === nothing ? nothing : COMMANDS[index]
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.read_number-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Energy.read_number</code><span class="md-kind">function</span><span class="md-docstring-sig">read_number(client, entity)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Read an entity as number: <code class="md-code-inline">on</code> is 1, <code class="md-code-inline">off</code> is 0 and a date-time is its Unix time.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">client</code>: Home Assistant client.</p>
+</li>
+<li><p><code class="md-code-inline">entity</code>: entity ID.</p>
+</li>
+</ul>
+<p><strong>Returns</strong></p>
+<p>The number, or <code class="md-code-inline">nothing</code> when the entity is missing or no number.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L383-L398" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 383-398</a><pre><code class="language-julia">function read_number(client, entity)
+    state = Main.Hass.entity_state(client, entity)
+    state === nothing &amp;&amp; return nothing
+    raw = state.state
+    raw == "on" &amp;&amp; return 1.0
+    raw == "off" &amp;&amp; return 0.0
+    try
+        return parse(Float64, raw)
+    catch
+        try
+            return Dates.datetime2unix(DateTime(raw))
+        catch
+            return nothing
+        end
+    end
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.snapshot-Tuple{Any, Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Energy.snapshot</code><span class="md-kind">function</span><span class="md-docstring-sig">snapshot(sensors, formulas, read)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Create the lazy values of the given sensors and formulas, read through <code class="md-code-inline">read(entity)</code>.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L298-L298" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 298-298</a><pre><code class="language-julia">snapshot(sensors, formulas, read) = MetricSnapshot(sensors, formulas, read, Dict{String,Union{Float64,Nothing}}())</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.summary-Tuple{EnergyModel, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Energy.summary</code><span class="md-kind">function</span><span class="md-docstring-sig">summary(model::EnergyModel, values)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the values per device and name, <code class="md-code-inline">0.0</code> for a missing value.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L371-L371" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 371-371</a><pre><code class="language-julia">summary(model::EnergyModel, values) = Dict(device =&gt; Dict(name =&gt; get(values, key, 0.0) for (name, key) in config["data"]) for (device, config) in model.devices)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.telemetry-Tuple{EnergyModel, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Energy.telemetry</code><span class="md-kind">function</span><span class="md-docstring-sig">telemetry(model::EnergyModel, values)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the values per device and name that are available in <code class="md-code-inline">values</code>.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L356-L368" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 356-368</a><pre><code class="language-julia">function telemetry(model::EnergyModel, values)
+    result = Dict{String,Dict{String,Float64}}()
+    for (device, config) in model.devices
+        data = config["data"]
+        reading = Dict{String,Float64}()
+        for (name, key) in data
+            haskey(values, key) || continue
+            reading[name] = values[key]
+        end
+        isempty(reading) || (result[device] = reading)
+    end
+    result
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Energy.update!-Tuple{QuarterPeak, Int64, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Energy.update!</code><span class="md-kind">function</span><span class="md-docstring-sig">update!(peak::QuarterPeak, now::Int, values)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Update the peak with the readings at time <code class="md-code-inline">now</code>: start a new quarter when it began, otherwise calculate the running energy, the mean power, the predictions and the power history.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">peak::QuarterPeak</code>: state to update.</p>
+</li>
+<li><p><code class="md-code-inline">now::Int</code>: Unix time in seconds.</p>
+</li>
+<li><p><code class="md-code-inline">values</code>: sensor values by key.</p>
+</li>
+</ul>
+<p><strong>Returns</strong></p>
+<p><code class="md-code-inline">true</code> when the peak has new values to publish.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/modules/energy/energy.jl.html#L192-L238" target="_blank" rel="noopener">project/modules/energy/energy.jl, lines 192-238</a><pre><code class="language-julia">function update!(peak::QuarterPeak, now::Int, values)
+    haskey(values, peak.inp_energy) || return false
+    sample_ts = peak.inp_tstamp == "time" ? now : get(values, peak.inp_tstamp, nothing)
+    sample_ts === nothing &amp;&amp; return false
+    energy = Float64(values[peak.inp_energy])
+    power = Float64(get(values, peak.inp_power, 0.0))
+    start = fld(now, QUARTER_S) * QUARTER_S
+    into = now - start
+    peak.duration_left = QUARTER_S - into
+    new_quarter = peak.quarter_start != start
+    if new_quarter
+        peak.energy_prev_run = peak.energy_run
+        peak.power_prev_pred_lin = peak.power_pred_lin
+        peak.power_prev_pred_pwr = peak.power_pred_pwr
+        peak.power_prev_pred_alt = peak.power_pred_alt
+        peak.quarter_start = start
+        fill!(peak.power_history_mean, 0.0)
+        fill!(peak.power_history_pred, 0.0)
+        peak.idx = 0
+    end
+    if new_quarter || energy &lt; peak.energy_start
+        peak.energy_start = energy
+        peak.sensor_start = Int(sample_ts)
+        peak.energy_run = 0.0
+        peak.power_mean = 0.0
+        peak.power_pred_lin = 0.0
+        peak.power_pred_pwr = 0.0
+        peak.power_pred_alt = 0.0
+        return true
+    end
+    elapsed = Int(sample_ts) - peak.sensor_start
+    peak.energy_run = energy - peak.energy_start
+    peak.power_mean = elapsed &gt; 0 ? peak.energy_run * 3600.0 / elapsed : 0.0
+    left_h = peak.duration_left / 3600.0
+    peak.power_pred_lin = round((peak.energy_run + peak.power_mean * left_h) / 0.25, digits=3)
+    peak.power_pred_pwr = round((peak.energy_run + power * left_h) / 0.25, digits=3)
+    peak.power_pred_alt = round((peak.energy_run + max(power, peak.power_mean) * left_h) / 0.25, digits=3)
+    index = min(SLOTS - 1, fld(into, SLOT_S))
+    if index &gt; peak.idx + 1
+        peak.power_history_mean[peak.idx + 2:index] .= peak.power_history_mean[peak.idx + 1]
+        peak.power_history_pred[peak.idx + 2:index] .= peak.power_history_pred[peak.idx + 1]
+    end
+    peak.power_history_mean[index + 1] = peak.power_mean
+    peak.power_history_pred[index + 1] = peak.power_pred_pwr
+    peak.idx = index
+    return true
+end</code></pre></div>
+</div>
+      </article>
+      <footer class="md-footer">
+<p>Built with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and <a href="https://github.com/mthelm85/MaterialDocs.jl">MaterialDocs.jl</a>.</p>
+      </footer>
+    </main>
+    <aside class="md-toc">
+      <div class="md-toc-inner">
+        <p class="md-toc-title">On this page</p>
+      </div>
+    </aside>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia-repl.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script src="../../../../../siteinfo.js"></script>
+  <script src="../../../../../../versions.js"></script>
+  <script src="../../../../../assets/materialdocs.js?v=71c3eb0f"></script>
+</body>
+</html>

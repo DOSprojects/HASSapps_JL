@@ -1,0 +1,88 @@
+/* MaterialDocs styles every sidebar section like a top-level one; indent and tone down nested sections. */
+.md-nav-section > a {
+  margin-left: 0.75rem;
+}
+.md-nav-section .md-nav-section {
+  margin-top: 0.25rem;
+  margin-left: 0.75rem;
+  border-left: 1px solid var(--md-sys-color-outline-variant);
+}
+/* Collapsing a section must hide its nested sections too, not only its links. */
+.md-nav-collapsed > .md-nav-section {
+  display: none;
+}
+/* Colored binding name per kind of definition. */
+.md-docstring-sig {
+  display: block;
+  margin-top: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.md-kind {
+  margin-left: 0.6rem;
+  padding: 0.1em 0.5em;
+  border-radius: 999px;
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  background: #e0e0e0;
+  color: #222;
+}
+.md-kind-function code, .md-kind-function .md-kind { background: #cfe8ff; color: #0b3d6b; }
+.md-kind-struct code, .md-kind-struct .md-kind { background: #ffd9b8; color: #6b3300; }
+.md-kind-abstract-type code, .md-kind-abstract-type .md-kind { background: #ffc9d6; color: #6b0a2a; }
+.md-kind-dict code, .md-kind-dict .md-kind { background: #e3d1ff; color: #3d1a78; }
+.md-kind-const code, .md-kind-const .md-kind { background: #fff2a8; color: #5c4a00; }
+.md-kind-macro code, .md-kind-macro .md-kind { background: #c8f2d4; color: #0d4a22; }
+.md-kind-type code, .md-kind-type .md-kind { background: #ffd0f0; color: #6b0a55; }
+.md-kind-module code, .md-kind-module .md-kind { background: #d0d0d0; color: #111; }
+
+/* Source code of a docstring: black box at the bottom of the docstring frame, opened by the "source" link. */
+.md-source {
+  margin-top: 0.75rem;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #000;
+}
+.md-source[hidden] {
+  display: none;
+}
+.md-source-file {
+  display: block;
+  padding: 0.4rem 0.9rem;
+  background: #161b22;
+  color: #8ab4f8;
+  font-size: 0.8rem;
+}
+.md-source pre {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  max-width: 100%;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #000;
+}
+.md-source pre code {
+  white-space: inherit;
+  overflow-wrap: inherit;
+  background: transparent;
+  color: #e6edf3;
+}
+
+/* Wider content: the theme caps the article at 52rem and paragraphs at 72ch. */
+.md-article {
+  max-width: none;
+}
+.md-article p {
+  max-width: none;
+}
+.md-nav-section .md-nav-section > .md-nav-section-title {
+  text-transform: none;
+  font-weight: 500;
+  letter-spacing: normal;
+}

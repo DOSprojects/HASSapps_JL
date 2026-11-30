@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>project/apps/a_controller/energy_controller.jl</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+body { margin: 0; background: #000; color: #e6edf3; font: 13px/20px Consolas, "Courier New", monospace; }
+h1 { margin: 0; padding: 8px 16px; font: 14px/20px Consolas, monospace; background: #161b22; position: sticky; top: 0; z-index: 2; }
+.wrap { position: relative; display: flex; padding: 8px 0; }
+.gutter { padding: 0 12px; text-align: right; color: #6e7681; user-select: none; }
+.gutter a { display: block; color: inherit; text-decoration: none; }
+pre { margin: 0; flex: 1; overflow-x: auto; }
+pre code.hljs { padding: 0; background: transparent; font: inherit; line-height: 20px; }
+#mark { position: absolute; left: 0; right: 0; background: rgba(88, 166, 255, 0.18); pointer-events: none; display: none; }
+</style></head><body>
+<h1>project/apps/a_controller/energy_controller.jl</h1>
+<div class="wrap"><div id="mark"></div>
+<div class="gutter"><a id="L1" href="#L1">1</a>
+<a id="L2" href="#L2">2</a>
+<a id="L3" href="#L3">3</a>
+<a id="L4" href="#L4">4</a>
+<a id="L5" href="#L5">5</a>
+<a id="L6" href="#L6">6</a>
+<a id="L7" href="#L7">7</a>
+<a id="L8" href="#L8">8</a>
+<a id="L9" href="#L9">9</a>
+<a id="L10" href="#L10">10</a>
+<a id="L11" href="#L11">11</a>
+<a id="L12" href="#L12">12</a>
+<a id="L13" href="#L13">13</a>
+<a id="L14" href="#L14">14</a>
+<a id="L15" href="#L15">15</a>
+<a id="L16" href="#L16">16</a>
+<a id="L17" href="#L17">17</a>
+<a id="L18" href="#L18">18</a>
+<a id="L19" href="#L19">19</a>
+<a id="L20" href="#L20">20</a>
+<a id="L21" href="#L21">21</a>
+<a id="L22" href="#L22">22</a>
+<a id="L23" href="#L23">23</a>
+<a id="L24" href="#L24">24</a>
+<a id="L25" href="#L25">25</a>
+<a id="L26" href="#L26">26</a>
+<a id="L27" href="#L27">27</a>
+<a id="L28" href="#L28">28</a>
+<a id="L29" href="#L29">29</a>
+<a id="L30" href="#L30">30</a>
+<a id="L31" href="#L31">31</a>
+<a id="L32" href="#L32">32</a>
+<a id="L33" href="#L33">33</a>
+<a id="L34" href="#L34">34</a>
+<a id="L35" href="#L35">35</a>
+<a id="L36" href="#L36">36</a>
+<a id="L37" href="#L37">37</a>
+<a id="L38" href="#L38">38</a>
+<a id="L39" href="#L39">39</a>
+<a id="L40" href="#L40">40</a>
+<a id="L41" href="#L41">41</a>
+<a id="L42" href="#L42">42</a>
+<a id="L43" href="#L43">43</a>
+<a id="L44" href="#L44">44</a>
+<a id="L45" href="#L45">45</a>
+<a id="L46" href="#L46">46</a>
+<a id="L47" href="#L47">47</a>
+<a id="L48" href="#L48">48</a>
+<a id="L49" href="#L49">49</a>
+<a id="L50" href="#L50">50</a>
+<a id="L51" href="#L51">51</a>
+<a id="L52" href="#L52">52</a>
+<a id="L53" href="#L53">53</a>
+<a id="L54" href="#L54">54</a>
+<a id="L55" href="#L55">55</a>
+<a id="L56" href="#L56">56</a>
+<a id="L57" href="#L57">57</a>
+<a id="L58" href="#L58">58</a>
+<a id="L59" href="#L59">59</a>
+<a id="L60" href="#L60">60</a>
+<a id="L61" href="#L61">61</a>
+<a id="L62" href="#L62">62</a>
+<a id="L63" href="#L63">63</a>
+<a id="L64" href="#L64">64</a>
+<a id="L65" href="#L65">65</a>
+<a id="L66" href="#L66">66</a>
+<a id="L67" href="#L67">67</a>
+<a id="L68" href="#L68">68</a>
+<a id="L69" href="#L69">69</a>
+<a id="L70" href="#L70">70</a>
+<a id="L71" href="#L71">71</a>
+<a id="L72" href="#L72">72</a>
+<a id="L73" href="#L73">73</a>
+<a id="L74" href="#L74">74</a>
+<a id="L75" href="#L75">75</a>
+<a id="L76" href="#L76">76</a>
+<a id="L77" href="#L77">77</a>
+<a id="L78" href="#L78">78</a>
+<a id="L79" href="#L79">79</a>
+<a id="L80" href="#L80">80</a>
+<a id="L81" href="#L81">81</a>
+<a id="L82" href="#L82">82</a>
+<a id="L83" href="#L83">83</a>
+<a id="L84" href="#L84">84</a>
+<a id="L85" href="#L85">85</a>
+<a id="L86" href="#L86">86</a>
+<a id="L87" href="#L87">87</a>
+<a id="L88" href="#L88">88</a>
+<a id="L89" href="#L89">89</a>
+<a id="L90" href="#L90">90</a>
+<a id="L91" href="#L91">91</a>
+<a id="L92" href="#L92">92</a>
+<a id="L93" href="#L93">93</a>
+<a id="L94" href="#L94">94</a>
+<a id="L95" href="#L95">95</a>
+<a id="L96" href="#L96">96</a>
+<a id="L97" href="#L97">97</a>
+<a id="L98" href="#L98">98</a>
+<a id="L99" href="#L99">99</a>
+<a id="L100" href="#L100">100</a>
+<a id="L101" href="#L101">101</a>
+<a id="L102" href="#L102">102</a>
+<a id="L103" href="#L103">103</a>
+<a id="L104" href="#L104">104</a>
+<a id="L105" href="#L105">105</a>
+<a id="L106" href="#L106">106</a>
+<a id="L107" href="#L107">107</a>
+<a id="L108" href="#L108">108</a>
+<a id="L109" href="#L109">109</a>
+<a id="L110" href="#L110">110</a>
+<a id="L111" href="#L111">111</a>
+<a id="L112" href="#L112">112</a>
+<a id="L113" href="#L113">113</a>
+<a id="L114" href="#L114">114</a>
+<a id="L115" href="#L115">115</a>
+<a id="L116" href="#L116">116</a>
+<a id="L117" href="#L117">117</a>
+<a id="L118" href="#L118">118</a>
+<a id="L119" href="#L119">119</a>
+<a id="L120" href="#L120">120</a>
+<a id="L121" href="#L121">121</a>
+<a id="L122" href="#L122">122</a>
+<a id="L123" href="#L123">123</a>
+<a id="L124" href="#L124">124</a>
+<a id="L125" href="#L125">125</a>
+<a id="L126" href="#L126">126</a>
+<a id="L127" href="#L127">127</a>
+<a id="L128" href="#L128">128</a>
+<a id="L129" href="#L129">129</a>
+<a id="L130" href="#L130">130</a>
+<a id="L131" href="#L131">131</a>
+<a id="L132" href="#L132">132</a>
+<a id="L133" href="#L133">133</a>
+<a id="L134" href="#L134">134</a>
+<a id="L135" href="#L135">135</a>
+<a id="L136" href="#L136">136</a>
+<a id="L137" href="#L137">137</a>
+<a id="L138" href="#L138">138</a>
+<a id="L139" href="#L139">139</a>
+<a id="L140" href="#L140">140</a>
+<a id="L141" href="#L141">141</a>
+<a id="L142" href="#L142">142</a>
+<a id="L143" href="#L143">143</a>
+<a id="L144" href="#L144">144</a>
+<a id="L145" href="#L145">145</a>
+<a id="L146" href="#L146">146</a>
+<a id="L147" href="#L147">147</a>
+<a id="L148" href="#L148">148</a>
+<a id="L149" href="#L149">149</a>
+<a id="L150" href="#L150">150</a>
+<a id="L151" href="#L151">151</a>
+<a id="L152" href="#L152">152</a>
+<a id="L153" href="#L153">153</a>
+<a id="L154" href="#L154">154</a>
+<a id="L155" href="#L155">155</a>
+<a id="L156" href="#L156">156</a>
+<a id="L157" href="#L157">157</a>
+<a id="L158" href="#L158">158</a>
+<a id="L159" href="#L159">159</a>
+<a id="L160" href="#L160">160</a>
+<a id="L161" href="#L161">161</a>
+<a id="L162" href="#L162">162</a>
+<a id="L163" href="#L163">163</a>
+<a id="L164" href="#L164">164</a>
+<a id="L165" href="#L165">165</a>
+<a id="L166" href="#L166">166</a>
+<a id="L167" href="#L167">167</a>
+<a id="L168" href="#L168">168</a>
+<a id="L169" href="#L169">169</a>
+<a id="L170" href="#L170">170</a>
+<a id="L171" href="#L171">171</a>
+<a id="L172" href="#L172">172</a>
+<a id="L173" href="#L173">173</a>
+<a id="L174" href="#L174">174</a>
+<a id="L175" href="#L175">175</a>
+<a id="L176" href="#L176">176</a>
+<a id="L177" href="#L177">177</a>
+<a id="L178" href="#L178">178</a>
+<a id="L179" href="#L179">179</a>
+<a id="L180" href="#L180">180</a>
+<a id="L181" href="#L181">181</a>
+<a id="L182" href="#L182">182</a></div>
+<pre><code class="language-julia">"""Energy controller: settings and quarter-hour peak telemetry.
+
+Loads the energy settings from their Home Assistant command entities, follows changes of those entities, and every minute
+reads the sensors of the configured topology to update the quarter-hour peak predictions of the grid and the home and publish
+them. The calculations live in the `Energy` module.
+
+# Lifecycle
+- `initialize!`: build the energy model, register the setting and quarter-peak handlers and load the current settings.
+- `on_energy_setting`: apply a changed setting entity.
+- `on_energy_quarter_peak`: calculate and publish the quarter-hour peaks.
+
+# Helpers
+- `_apply_setting`: apply one setting value and log it.
+- `_energy_values`: read the sensor and formula values of the model.
+- `_publish_quarter_peak`: write the sensors of one quarter-hour peak.
+"""
+
+using .HA_Core
+using .Hass
+using .Energy
+import .HA_Core: app_config, initialize!
+
+"""
+App that controls the energy settings and publishes the quarter-hour peaks.
+
+# Fields
+- `ctx::AppContext`: Runtime context created by the core; the app never builds it.
+"""
+mutable struct AppEnergyController &lt;: AbstractApp
+    ctx::AppContext
+end
+
+"Energy topology: per kind of device (grid, inverter, solar, battery, home) the devices, their data source entities and their quarter-hour peak sensors."
+const _ENERGY_TOPOLOGY = Dict{String,Any}(
+    "grid" =&gt; Dict("grid" =&gt; Dict(
+        "datasource" =&gt; Dict("power_in" =&gt; "sensor.dsmr_power_cons", "power_out" =&gt; "sensor.dsmr_power_prod", "energy_in" =&gt; "sensor.dsmr_elek_cons", "energy_out" =&gt; "sensor.dsmr_elek_prod", "tariff" =&gt; "sensor.dsmr_elek_sw_tariff"),
+        "qpeak" =&gt; Dict("tstamp" =&gt; "sensor.dsmr_tstamp", "energy" =&gt; "energy_in", "power" =&gt; "power_in", "predict" =&gt; "sensor.ems_quart_grid_predict", "predict_prev" =&gt; "sensor.ems_quart_grid_predict_prev", "run" =&gt; "sensor.ems_quart_grid_run"))),
+    "inverter" =&gt; Dict("solis" =&gt; Dict(
+        "datasource" =&gt; Dict("power_out" =&gt; "sensor.solis_power_out", "power_in" =&gt; "sensor.solis_power_in"))),
+    "solar" =&gt; Dict("pv_achter" =&gt; Dict("datasource" =&gt; Dict("power_out" =&gt; "sensor.pv1_power")), "pv_zij" =&gt; Dict("datasource" =&gt; Dict("power_out" =&gt; "sensor.pv2_power"))),
+    "battery" =&gt; Dict("battery_1" =&gt; Dict("datasource" =&gt; Dict("power_in_out" =&gt; "sensor.dsmr_power_bat_1", "cap_pct" =&gt; "sensor.battery_soc_1")), "battery_2" =&gt; Dict("datasource" =&gt; Dict("power_in_out" =&gt; "sensor.dsmr_power_bat_2", "cap_pct" =&gt; "sensor.battery_soc_2"))),
+    "home" =&gt; Dict(
+        "total" =&gt; Dict("datasource" =&gt; Dict("power_in_out" =&gt; "sensor.solis_home_power", "energy_in" =&gt; "sensor.solis_home_energy_d"), "qpeak" =&gt; Dict("tstamp" =&gt; "time", "energy" =&gt; "energy_in", "power" =&gt; "power_in_out", "predict" =&gt; "sensor.ems_quart_home_predict", "predict_prev" =&gt; "sensor.ems_quart_home_predict_prev", "run" =&gt; "sensor.ems_quart_home_run")),
+        "car" =&gt; Dict("datasource" =&gt; Dict("power_out" =&gt; "sensor.ev_charger_power", "active" =&gt; "binary_sensor.ev_connected")),
+        "washer" =&gt; Dict("datasource" =&gt; Dict("power_out" =&gt; "sensor.washer_power", "active" =&gt; "binary_sensor.washer_running"))),
+)
+
+"""
+Static configuration of the app: log file and level, the balance state entity (`commands.balance_state`) and the settings:
+the energy `topology` and the quarter-peak timer (`interval` and `offset` in seconds).
+"""
+app_config(::Type{AppEnergyController}) = AppConfig(
+    log_file = "/applog/energy_controller.log",
+    log_level = "INFO",
+    commands = (; balance_state = "sensor.ems_balance_state"),
+    settings = (; topology = _ENERGY_TOPOLOGY, interval = 60, offset = 1),
+)
+
+"Build the energy model, register a handler per setting entity and the quarter-peak timer, and apply the current settings."
+function initialize!(app::AppEnergyController)
+    ctx = context(app)
+    ctx.state[:settings] = Settings()
+    ctx.state[:model] = EnergyModel(ctx.config.settings.topology)
+    ctx.state[:telemetry] = Dict{String,Any}()
+    for command in COMMANDS
+        add_handle!(app, "setting_$(command.key)", TrigState(command.entity_id), on_energy_setting)
+    end
+    add_handle!(app, "quarter_peak", TrigEvery(ctx.config.settings.offset, ctx.config.settings.interval), on_energy_quarter_peak)
+    for command in COMMANDS
+        state = Hass.entity_state(Hass.client(), command.entity_id)
+        state === nothing || _apply_setting(app, command.key, state.state)
+    end
+end
+
+"""
+Apply the raw value of one setting; an invalid value is logged and ignored.
+
+# Arguments
+- `app`: the app.
+- `key`: name of the setting.
+- `raw`: value of the command entity.
+"""
+function _apply_setting(app, key, raw)
+    try
+        apply!(context(app).state[:settings], key, raw)
+        @info "Energy setting updated" key value = getproperty(context(app).state[:settings], Symbol(key))
+    catch error
+        @warn "Invalid energy setting ignored" key raw reason = sprint(showerror, error)
+    end
+end
+
+"""
+Apply the new value of a setting entity.
+
+# Arguments
+- `app`: the app.
+- `data`: state change with the `"entity"` and its `"new"` state.
+"""
+function on_energy_setting(app, data)
+    command = command_for_entity(get(data, "entity", ""))
+    command === nothing || _apply_setting(app, command.key, get(data, "new", nothing))
+end
+
+"""
+Read the sensors of the model and evaluate its formulas.
+
+# Arguments
+- `app`: the app.
+- `model`: the `EnergyModel`.
+
+# Returns
+A dictionary with the value of every sensor and formula that has one.
+"""
+function _energy_values(app, model)
+    client = Hass.client()
+    read = entity -&gt; read_number(client, entity)
+    values = snapshot(model.sensors, model.formulas, read)
+    resolved = Dict{String,Float64}()
+    for key in keys(model.sensors)
+        value = get(values, key, nothing)
+        value === nothing || (resolved[key] = value)
+    end
+    for key in keys(model.formulas)
+        value = get(values, key, nothing)
+        value === nothing || (resolved[key] = value)
+    end
+    return resolved
+end
+
+"""
+Read the model values, keep the telemetry in the state and update and publish every quarter-hour peak that has a new reading.
+
+# Arguments
+- `app`: the app.
+- `_`: unused timer payload.
+"""
+function on_energy_quarter_peak(app, _)
+    model = context(app).state[:model]::EnergyModel
+    values = _energy_values(app, model)
+    context(app).state[:telemetry] = telemetry(model, values)
+    now = floor(Int, time())
+    for (device_id, peak) in model.peaks
+        update!(peak, now, values) || continue
+        _publish_quarter_peak(app, device_id, peak)
+    end
+end
+
+"""
+Publish the mean power, the running energy and the prediction of one quarter-hour peak.
+
+# Arguments
+- `app`: the app.
+- `device_id`: name of the device the peak belongs to.
+- `peak`: the quarter-hour peak state.
+"""
+function _publish_quarter_peak(app, device_id, peak)
+    state = StepBase.PipelineState(nothing; trig = "quarter_peak_$(device_id)")
+    outputs = (
+        ("sensor.ems_quart_$(device_id)_pwr_mean", round(peak.power_mean, digits = 2), Dict{String,Any}()),
+        (
+            peak.out_run,
+            round(peak.energy_run, digits = 2),
+            Dict("idx" =&gt; peak.idx, "ac" =&gt; round.(peak.power_history_mean, digits = 2), "ap" =&gt; round.(peak.power_history_pred, digits = 2)),
+        ),
+        (
+            peak.out_predict,
+            round(peak.power_pred_pwr, digits = 2),
+            Dict("l" =&gt; round(peak.power_pred_lin, digits = 2), "a" =&gt; round(peak.power_pred_alt, digits = 2)),
+        ),
+        (
+            peak.out_predict_prev,
+            round(peak.power_prev_pred_pwr, digits = 2),
+            Dict("l" =&gt; round(peak.power_prev_pred_lin, digits = 2), "a" =&gt; round(peak.power_prev_pred_alt, digits = 2)),
+        ),
+    )
+    for (id, value, attr) in outputs
+        StepBase.section(state; log = true) do
+            state.data = Dict{String,Any}("state" =&gt; value, "attr" =&gt; attr)
+            Hass.StepHass.set_sensor_attr(; id, state)
+        end
+    end
+end</code></pre></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+<script>
+hljs.highlightAll();
+const m = location.hash.match(/^#L(\d+)(?:-L(\d+))?$/);
+if (m) {
+  const from = +m[1], to = +(m[2] || m[1]), mark = document.getElementById("mark");
+  mark.style.top = (8 + (from - 1) * 20) + "px";
+  mark.style.height = ((to - from + 1) * 20) + "px";
+  mark.style.display = "block";
+  window.scrollTo(0, Math.max(0, 8 + (from - 1) * 20 - 120));
+}
+</script></body></html>

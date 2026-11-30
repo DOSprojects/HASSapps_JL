@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>base/modules/steps/step_tolerance.jl</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+body { margin: 0; background: #000; color: #e6edf3; font: 13px/20px Consolas, "Courier New", monospace; }
+h1 { margin: 0; padding: 8px 16px; font: 14px/20px Consolas, monospace; background: #161b22; position: sticky; top: 0; z-index: 2; }
+.wrap { position: relative; display: flex; padding: 8px 0; }
+.gutter { padding: 0 12px; text-align: right; color: #6e7681; user-select: none; }
+.gutter a { display: block; color: inherit; text-decoration: none; }
+pre { margin: 0; flex: 1; overflow-x: auto; }
+pre code.hljs { padding: 0; background: transparent; font: inherit; line-height: 20px; }
+#mark { position: absolute; left: 0; right: 0; background: rgba(88, 166, 255, 0.18); pointer-events: none; display: none; }
+</style></head><body>
+<h1>base/modules/steps/step_tolerance.jl</h1>
+<div class="wrap"><div id="mark"></div>
+<div class="gutter"><a id="L1" href="#L1">1</a>
+<a id="L2" href="#L2">2</a>
+<a id="L3" href="#L3">3</a>
+<a id="L4" href="#L4">4</a>
+<a id="L5" href="#L5">5</a>
+<a id="L6" href="#L6">6</a>
+<a id="L7" href="#L7">7</a>
+<a id="L8" href="#L8">8</a>
+<a id="L9" href="#L9">9</a>
+<a id="L10" href="#L10">10</a>
+<a id="L11" href="#L11">11</a>
+<a id="L12" href="#L12">12</a>
+<a id="L13" href="#L13">13</a>
+<a id="L14" href="#L14">14</a>
+<a id="L15" href="#L15">15</a>
+<a id="L16" href="#L16">16</a>
+<a id="L17" href="#L17">17</a>
+<a id="L18" href="#L18">18</a>
+<a id="L19" href="#L19">19</a>
+<a id="L20" href="#L20">20</a>
+<a id="L21" href="#L21">21</a>
+<a id="L22" href="#L22">22</a>
+<a id="L23" href="#L23">23</a>
+<a id="L24" href="#L24">24</a>
+<a id="L25" href="#L25">25</a>
+<a id="L26" href="#L26">26</a>
+<a id="L27" href="#L27">27</a>
+<a id="L28" href="#L28">28</a>
+<a id="L29" href="#L29">29</a>
+<a id="L30" href="#L30">30</a>
+<a id="L31" href="#L31">31</a>
+<a id="L32" href="#L32">32</a>
+<a id="L33" href="#L33">33</a>
+<a id="L34" href="#L34">34</a>
+<a id="L35" href="#L35">35</a>
+<a id="L36" href="#L36">36</a>
+<a id="L37" href="#L37">37</a>
+<a id="L38" href="#L38">38</a>
+<a id="L39" href="#L39">39</a>
+<a id="L40" href="#L40">40</a>
+<a id="L41" href="#L41">41</a>
+<a id="L42" href="#L42">42</a>
+<a id="L43" href="#L43">43</a>
+<a id="L44" href="#L44">44</a>
+<a id="L45" href="#L45">45</a>
+<a id="L46" href="#L46">46</a>
+<a id="L47" href="#L47">47</a>
+<a id="L48" href="#L48">48</a>
+<a id="L49" href="#L49">49</a>
+<a id="L50" href="#L50">50</a>
+<a id="L51" href="#L51">51</a>
+<a id="L52" href="#L52">52</a>
+<a id="L53" href="#L53">53</a>
+<a id="L54" href="#L54">54</a>
+<a id="L55" href="#L55">55</a>
+<a id="L56" href="#L56">56</a>
+<a id="L57" href="#L57">57</a>
+<a id="L58" href="#L58">58</a>
+<a id="L59" href="#L59">59</a>
+<a id="L60" href="#L60">60</a>
+<a id="L61" href="#L61">61</a>
+<a id="L62" href="#L62">62</a>
+<a id="L63" href="#L63">63</a>
+<a id="L64" href="#L64">64</a>
+<a id="L65" href="#L65">65</a>
+<a id="L66" href="#L66">66</a>
+<a id="L67" href="#L67">67</a>
+<a id="L68" href="#L68">68</a>
+<a id="L69" href="#L69">69</a>
+<a id="L70" href="#L70">70</a>
+<a id="L71" href="#L71">71</a>
+<a id="L72" href="#L72">72</a>
+<a id="L73" href="#L73">73</a>
+<a id="L74" href="#L74">74</a>
+<a id="L75" href="#L75">75</a>
+<a id="L76" href="#L76">76</a>
+<a id="L77" href="#L77">77</a>
+<a id="L78" href="#L78">78</a>
+<a id="L79" href="#L79">79</a>
+<a id="L80" href="#L80">80</a>
+<a id="L81" href="#L81">81</a>
+<a id="L82" href="#L82">82</a>
+<a id="L83" href="#L83">83</a>
+<a id="L84" href="#L84">84</a>
+<a id="L85" href="#L85">85</a></div>
+<pre><code class="language-julia">"""
+Tolerance gate for noisy measurements.
+
+A sensor that sometimes reports a spike should not update Home Assistant with it. `in_tolerance(; tolerance)` returns a step that passes a value on only when it lies within `tolerance` of the previous value, and otherwise ends the run with the chosen stop type (`SILENT` by default).
+
+Contents:
+- `StepTolerance`: the state of one gate (tolerance, stop type, reference value, confirmed flag); the object itself is the step.
+- `in_tolerance`: builds a gate. `tolerance == 0` turns it off.
+
+Each gate has its own state, so use one gate per signal. Until a first value has passed, every rejected value becomes the new reference, so the gate cannot lock onto a wrong first value.
+"""
+
+# =============================================================================
+# MODULE StepTolerance
+# =============================================================================
+
+module StepTolerance
+
+# =============================================================================
+# IMPORTS
+# =============================================================================
+
+import ..StepBase: AbstractStep, PipelineStop, PipelineState, StopType, SILENT
+
+# =============================================================================
+# EXPORTS
+# =============================================================================
+
+export StepTolerance, in_tolerance
+
+# =============================================================================
+# TOLERANCE STEP
+# =============================================================================
+
+"""
+Step state of `in_tolerance`; the returned object is the step.
+
+# Fields
+- `input::Float64`: fixed input; when `NaN` the step uses `data` instead.
+- `tolerance::Float64`: Allowed distance from the previous value; 0 = off.
+- `stoptype::StopType`: Stop type for a rejected value.
+- `value::Union{Nothing,Float64}`: Reference value.
+- `confirmed::Bool`: A value has passed the gate.
+"""
+mutable struct StepTolerance &lt;: AbstractStep
+    input::Float64
+    tolerance::Float64
+    stoptype::StopType
+    value::Union{Nothing,Float64}
+    confirmed::Bool
+end
+
+"""
+Pass a value on only when it lies within `tolerance` of the previous value, to suppress spikes. The first value is stored but not confirmed and stops the run. Until a value has been confirmed, every rejected value becomes the new reference. Each call returns a step with its own state, so use one per signal. `tolerance == 0` disables the gate.
+
+# Arguments
+- `value::Real=NaN`: fixed input; when `NaN` the step uses `data` instead.
+- `tolerance::Real`: allowed distance from the previous value; 0 turns the gate off.
+- `stoptype::StopType=SILENT`: stop type for a rejected value.
+
+# Returns
+- a `StepTolerance` step.
+"""
+in_tolerance(; value::Real = NaN, tolerance::Real, stoptype::StopType = SILENT) = StepTolerance(value, tolerance, stoptype, nothing, false)
+
+function (self::StepTolerance)(state::PipelineState; stoptype::StopType = self.stoptype)
+    self.tolerance == 0 &amp;&amp; return nothing
+    value = isnan(self.input) ? state.data : self.input
+    state.data = value
+    prev = self.value
+    if prev === nothing
+        self.value = value
+        self.confirmed = false
+        throw(PipelineStop("First value for $(state.trig) stored but not confirmed: $value", stoptype))
+    end
+    if abs(value - prev) &lt;= self.tolerance
+        self.value = value
+        self.confirmed = true
+        return nothing
+    end
+    self.confirmed || (self.value = value)
+    throw(PipelineStop("Value $value for $(state.trig) outside tolerance ($(self.tolerance)) from last value $prev", stoptype))
+end
+
+end # module StepTolerance</code></pre></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+<script>
+hljs.highlightAll();
+const m = location.hash.match(/^#L(\d+)(?:-L(\d+))?$/);
+if (m) {
+  const from = +m[1], to = +(m[2] || m[1]), mark = document.getElementById("mark");
+  mark.style.top = (8 + (from - 1) * 20) + "px";
+  mark.style.height = ((to - from + 1) * 20) + "px";
+  mark.style.display = "block";
+  window.scrollTo(0, Math.max(0, 8 + (from - 1) * 20 - 120));
+}
+</script></body></html>

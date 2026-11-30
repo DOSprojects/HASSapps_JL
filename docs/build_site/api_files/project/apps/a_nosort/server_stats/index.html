@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>project/apps/a_nosort/server_stats.jl — HASSapps_JL</title>
+  <link rel="stylesheet" href="../../../../../assets/materialdocs.css?v=7053ba42">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
+  <meta name="title" content="project/apps/a_nosort/server_stats.jl — HASSapps_JL">
+  <meta property="og:title" content="project/apps/a_nosort/server_stats.jl — HASSapps_JL">
+  <meta property="twitter:title" content="project/apps/a_nosort/server_stats.jl — HASSapps_JL">
+  <meta name="description" content="Documentation for HASSapps_JL.">
+  <meta property="og:description" content="Documentation for HASSapps_JL.">
+  <meta property="twitter:description" content="Documentation for HASSapps_JL.">
+  <link rel="stylesheet" href="../../../../../assets/custom.css">
+  <script>
+    (function(){
+      document.documentElement.classList.add('no-transition');
+      var t=localStorage.getItem('md-theme');if(t)document.documentElement.setAttribute('data-theme',t);
+      window.addEventListener('load',function(){setTimeout(function(){document.documentElement.classList.remove('no-transition');},50);});
+    })()
+  </script>
+</head>
+<body data-warn-outdated>
+  <header class="md-navbar">
+    <button id="md-hamburger" class="md-icon-btn md-hamburger" aria-label="Toggle navigation" aria-expanded="false"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+    <span class="md-navbar-title">HASSapps_JL</span>
+    <span class="md-navbar-spacer"></span>
+    <button id="md-search-btn" class="md-search-bar" aria-label="Search documentation" aria-expanded="false">
+      <svg class="md-icon md-search-bar-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <span class="md-search-bar-label">Search docs</span>
+      <kbd class="md-search-bar-kbd">Ctrl K</kbd>
+    </button>
+    <div id="md-version" class="md-version" hidden>
+      <button id="md-version-btn" class="md-version-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select documentation version">
+        <span id="md-version-current" class="md-version-current"></span>
+        <svg class="md-icon md-version-caret" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5z"/></svg>
+      </button>
+      <ul id="md-version-menu" class="md-version-menu" role="listbox" hidden></ul>
+    </div>
+    <a class="md-icon-btn md-repo-link" href="https://github.com/DOSprojects/HASSapps_JL" title="View the repository on GitHub" aria-label="View the repository on GitHub" rel="noopener" target="_blank"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0012 .3z"/></svg><span class="md-repo-label">GitHub</span></a>
+    <button id="md-theme-toggle" class="md-icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode"><svg class="md-icon md-icon-light" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg><svg class="md-icon md-icon-dark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
+  </header>
+  <div class="md-layout">
+    <nav class="md-sidebar">
+      <a href="../../../../../">Home</a>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Functional Description</span>
+        <a href="../../../../../1_functional_description\system-overview/">System overview</a>
+        <a href="../../../../../1_functional_description\app-lifecycle/">App lifecycle</a>
+        <a href="../../../../../1_functional_description\triggers-and-events/">Triggers and events</a>
+        <a href="../../../../../1_functional_description\steps/">Steps</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Development</span>
+        <a href="../../../../../2_development\dev_setup/">Development setup</a>
+        <a href="../../../../../2_development\repository-structure/">Repository structure</a>
+        <a href="../../../../../2_development\local-run/">Local run</a>
+        <a href="../../../../../2_development\remote-deployment/">Remote deployment</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Configuration</span>
+        <a href="../../../../../3_install_config\docker-installation/">Docker installation</a>
+        <a href="../../../../../3_install_config\project-configuration/">Project configuration</a>
+        <a href="../../../../../3_install_config\secrets/">Secrets</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Use</span>
+        <a href="../../../../../4_use\examples/">Examples</a>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">API Reference</span>
+        <a href="../../../../../5_api_reference\index/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HA_Core</span>
+          <a href="../../../../../api_files\core\_core/">Module</a>
+          <a href="../../../../../api_files\core\app_base/">Apps</a>
+          <a href="../../../../../api_files\core\engine/">Engine</a>
+          <a href="../../../../../api_files\core\triggers/">Triggers</a>
+          <a href="../../../../../api_files\core\handle_registry/">Handle registry</a>
+          <a href="../../../../../api_files\core\lifecycle/">Lifecycle</a>
+          <a href="../../../../../api_files\core\app_reload/">App reload</a>
+          <a href="../../../../../api_files\core\app_stats/">App stats</a>
+          <a href="../../../../../api_files\core\app_health/">App health</a>
+          <a href="../../../../../api_files\core\link_status/">Link status</a>
+          <a href="../../../../../api_files\core\callback_watch/">Callback watch</a>
+          <a href="../../../../../api_files\core\logging/">Logging</a>
+          <a href="../../../../../api_files\core\project_store/">Project store</a>
+          <a href="../../../../../api_files\core\integration_registry/">Integration registry</a>
+          <a href="../../../../../api_files\core\sun_util/">Sun</a>
+          <a href="../../../../../api_files\core\backoff_util/">Backoff</a>
+          <a href="../../../../../api_files\core\time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Steps</span>
+          <a href="../../../../../api_files\modules\steps\step_base/">Base</a>
+          <a href="../../../../../api_files\modules\steps\step_buffer/">Buffer</a>
+          <a href="../../../../../api_files\modules\steps\step_conversion/">Conversion</a>
+          <a href="../../../../../api_files\modules\steps\step_regex/">Regex</a>
+          <a href="../../../../../api_files\modules\steps\step_stat/">Stat</a>
+          <a href="../../../../../api_files\modules\steps\step_tolerance/">Tolerance</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Hass</span>
+          <a href="../../../../../api_files\integrations\hass\hass/">Module</a>
+          <a href="../../../../../api_files\integrations\hass\types/">Types</a>
+          <a href="../../../../../api_files\integrations\hass\connection/">Connection</a>
+          <a href="../../../../../api_files\integrations\hass\step_hass/">StepHass</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HassSim</span>
+          <a href="../../../../../api_files\integrations\hass_sim\hass_sim/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpListen</span>
+          <a href="../../../../../api_files\integrations\http_listen\http_listen/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">HttpCall</span>
+          <a href="../../../../../api_files\integrations\http_call\http_call/">Module</a>
+          <a href="../../../../../api_files\integrations\http_call\step_http_call/">StepHttpCall</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modbus</span>
+          <a href="../../../../../api_files\integrations\modbus\modbus/">Module</a>
+          <a href="../../../../../api_files\integrations\modbus\step_modbus/">StepModbus</a>
+        </div>
+      </div>
+      <div class="md-nav-section md-nav-collapsed">
+        <span class="md-nav-section-title">Home Assistant Packages</span>
+        <a href="../../../../../6_hass_packages\hass-packages/">Packages</a>
+      </div>
+      <div class="md-nav-section">
+        <span class="md-nav-section-title">Project</span>
+        <a href="../../../../../7_project\overview/">Overview</a>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Modules</span>
+          <a href="../../../../../api_files\project\modules\almanak\almanak/">Almanak</a>
+          <a href="../../../../../api_files\project\modules\energy\energy/">Energy</a>
+          <a href="../../../../../api_files\project\modules\energy\solar/">Solar</a>
+        </div>
+        <div class="md-nav-section">
+          <span class="md-nav-section-title">Apps</span>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_controller</span>
+            <a href="../../../../../api_files\project\apps\a_controller\energy_controller/">Energy Controller</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_demo</span>
+            <a href="../../../../../api_files\project\apps\a_demo\example1/">Example1</a>
+            <a href="../../../../../api_files\project\apps\a_demo\example2/">Example2</a>
+            <a href="../../../../../api_files\project\apps\a_demo\example_hass/">Example Hass</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_device</span>
+            <a href="../../../../../api_files\project\apps\a_device\devices/">Devices</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_http</span>
+            <a href="../../../../../api_files\project\apps\a_http\openmeteo/">Openmeteo</a>
+            <a href="../../../../../api_files\project\apps\a_http\pws/">Pws</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_modbus</span>
+            <a href="../../../../../api_files\project\apps\a_modbus\enovates/">Enovates</a>
+            <a href="../../../../../api_files\project\apps\a_modbus\solis/">Solis</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_mqtt</span>
+            <a href="../../../../../api_files\project\apps\a_mqtt\dsmr/">Dsmr</a>
+          </div>
+          <div class="md-nav-section">
+            <span class="md-nav-section-title">a_nosort</span>
+            <a href="../../../../../api_files\project\apps\a_nosort\astro_almanak/">Astro Almanak</a>
+            <a href="../../../../../api_files\project\apps\a_nosort\server_stats/" class="md-nav-active">Server Stats</a>
+          </div>
+          <div class="md-nav-section md-nav-collapsed">
+            <span class="md-nav-section-title">a_system</span>
+            <a href="../../../../../api_files\project\apps\a_system\integration_monitor/">Integration Monitor</a>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../../todos/">TODOs</a>
+    </nav>
+    <main class="md-content">
+      <article class="md-article">
+      <div class="md-article-actions"><a class="md-icon-btn md-edit-link" href="https://github.com/DOSprojects/HASSapps_JL/blob/0000000000000000000000000000000000000000/docs/src_final/api_files/project/apps/a_nosort/server_stats.md" title="View source on GitHub" aria-label="View source on GitHub"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></a></div>
+<h1 id="project/apps/a_nosort/server_stats.jl" class="md-heading"><code class="md-code-inline">project/apps/a_nosort/server_stats.jl</code><a href="#project/apps/a_nosort/server_stats.jl" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<p>Docker and host statistics app.</p>
+<p>Reads host memory, uptime, load, and selected physical disks, then queries the Docker Engine API for container status, health, restart count, CPU, memory, network, and block-I/O metrics. Timer callbacks publish summary sensors and periodic structured log records. Docker socket access must be provided by the container runtime.</p>
+<h1 id="Main-helpers" class="md-heading">Main helpers<a href="#Main-helpers" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">_host_metrics</code>: collect <code class="md-code-inline">/proc</code> memory, load, uptime, and configured physical disks.</p>
+</li>
+<li><p><code class="md-code-inline">_container_rows</code>: query Docker Engine and calculate per-container deltas.</p>
+</li>
+<li><p><code class="md-code-inline">_publish</code>: publish running count and flattened host/container attributes.</p>
+</li>
+</ul>
+<div class="md-docstring" id="HEALTH_ICONS">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-dict"><code>HEALTH_ICONS</code><span class="md-kind">dict</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Icon per Docker container health, shown in the <code class="md-code-inline">containers_rows</code> attribute.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_nosort/server_stats.jl.html#L38-L38" target="_blank" rel="noopener">project/apps/a_nosort/server_stats.jl, lines 38-38</a><pre><code class="language-julia">const HEALTH_ICONS = Dict("healthy" =&gt; "✔", "unhealthy" =&gt; "✘", "starting" =&gt; "…", "none" =&gt; "-")</code></pre></div>
+</div>
+<div class="md-docstring" id="STATUS_ICONS">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-dict"><code>STATUS_ICONS</code><span class="md-kind">dict</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Icon per Docker container status, shown in the <code class="md-code-inline">containers_rows</code> attribute.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_nosort/server_stats.jl.html#L35-L35" target="_blank" rel="noopener">project/apps/a_nosort/server_stats.jl, lines 35-35</a><pre><code class="language-julia">const STATUS_ICONS = Dict("running" =&gt; "▶", "created" =&gt; "○", "paused" =&gt; "⏸", "restarting" =&gt; "↻", "removing" =&gt; "🗑", "exited" =&gt; "■", "dead" =&gt; "✘")</code></pre></div>
+</div>
+<div class="md-docstring" id="AppServerStats">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-struct"><code>AppServerStats</code><span class="md-kind">struct</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>App that publishes Docker and host statistics.</p>
+<p><strong>Fields</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">ctx::AppContext</code>: Runtime context created by the core; the app never builds it.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_nosort/server_stats.jl.html#L30-L32" target="_blank" rel="noopener">project/apps/a_nosort/server_stats.jl, lines 30-32</a><pre><code class="language-julia">mutable struct AppServerStats &lt;: AbstractApp
+    ctx::AppContext
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.app_config-Tuple{Type{AppServerStats}}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.app_config</code><span class="md-kind">function</span><span class="md-docstring-sig">app_config(::Type{AppServerStats})</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Static configuration of the app: log file and level and the settings: the Docker API URL (<code class="md-code-inline">docker_url</code>), the timers (<code class="md-code-inline">interval_stats</code> and <code class="md-code-inline">interval_cpu_load</code> in seconds, <code class="md-code-inline">log_every</code> stats runs per log record), the sensors (<code class="md-code-inline">hass_sensor_stats</code>, <code class="md-code-inline">hass_sensor_cpu_load</code>), the disks to report (<code class="md-code-inline">disk_fstypes</code>, <code class="md-code-inline">disk_device_prefixes</code>) and the <code class="md-code-inline">/proc/meminfo</code> fields to report (<code class="md-code-inline">meminfo_fields</code>).</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_nosort/server_stats.jl.html#L46-L53" target="_blank" rel="noopener">project/apps/a_nosort/server_stats.jl, lines 46-53</a><pre><code class="language-julia">app_config(::Type{AppServerStats}) = AppConfig(
+    log_file = "/applog/docker.log",
+    log_level = "INFO",
+    settings = (; docker_url = "unix:///var/run/docker.sock", interval_stats = 900, log_every = 100,
+        interval_cpu_load = 60, hass_sensor_stats = "sensor.server_stats", hass_sensor_cpu_load = "sensor.server_cpu_load",
+        disk_fstypes = ("ext4",), disk_device_prefixes = ("/dev/sd",),
+        meminfo_fields = (MemTotal = "total", MemAvailable = "available", MemFree = "free", SwapFree = "swap_free", SwapTotal = "swap_total")),
+)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.initialize!-Tuple{AppServerStats}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.initialize!</code><span class="md-kind">function</span><span class="md-docstring-sig">initialize!(app::AppServerStats)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Prepare the state for the CPU and I/O deltas and register the CPU load timer and the statistics timer.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_nosort/server_stats.jl.html#L56-L62" target="_blank" rel="noopener">project/apps/a_nosort/server_stats.jl, lines 56-62</a><pre><code class="language-julia">function initialize!(app::AppServerStats)
+    context(app).state[:cpu_prev] = Dict{String,Tuple{Int,Int}}()
+    context(app).state[:io_prev] = Dict{String,NTuple{4,Int}}()
+    context(app).state[:log_run] = 0
+    add_handle!(app, "cpu_load", TrigEvery(7, context(app).config.settings.interval_cpu_load), on_cpu_load)
+    add_handle!(app, "stats", TrigEvery(5, context(app).config.settings.interval_stats), on_stats)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="_container_rows-Tuple{Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>_container_rows</code><span class="md-kind">function</span><span class="md-docstring-sig">_container_rows(app)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Query the Docker API for every container: status, health, restarts, uptime, CPU, memory, and the network and block I/O rates since the previous run. A container that fails is logged and skipped.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app; the previous CPU and I/O counters are kept in its state.</p>
+</li>
+</ul>
+<p><strong>Returns</strong></p>
+<p>One dictionary per container.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_nosort/server_stats.jl.html#L172-L229" target="_blank" rel="noopener">project/apps/a_nosort/server_stats.jl, lines 172-229</a><pre><code class="language-julia">function _container_rows(app)
+    cfg = context(app).config.settings
+    state = context(app).state
+    rows = Dict{String,Any}[]
+    containers = _docker_get(cfg.docker_url, "/containers/json?all=1")
+    for container in containers
+        id = String(_json_get(container, "Id", ""))
+        try
+            inspect = _docker_get(cfg.docker_url, "/containers/$id/json")
+            status = String(_json_get(container, "State", "unknown"))
+            health = _json_get(_json_get(inspect, "State", nothing), "Health", nothing)
+            health_value = health === nothing ? "none" : String(_json_get(health, "Status", "none"))
+            name = lstrip(String(first(_json_get(container, "Names", [id]))), '/')
+            row = Dict{String,Any}("name" =&gt; name, "status" =&gt; status, "health" =&gt; health_value,
+                "restarts" =&gt; Int(_json_get(inspect, "RestartCount", 0)), "uptime" =&gt; 0.0, "cpu" =&gt; 0.0,
+                "mem" =&gt; 0.0, "mem_pct" =&gt; 0.0, "net_rx" =&gt; 0.0, "net_tx" =&gt; 0.0, "blk_r" =&gt; 0.0, "blk_w" =&gt; 0.0)
+            if status == "running"
+                started = String(_json_get(_json_get(inspect, "State", nothing), "StartedAt", ""))
+                if length(started) &gt;= 19
+                    started_time = DateTime(started[1:19], dateformat"yyyy-mm-ddTHH:MM:SS")
+                    row["uptime"] = round((datetime2unix(now(UTC)) - datetime2unix(started_time)) / 86400; digits = 1)
+                end
+                stats = _docker_get(cfg.docker_url, "/containers/$id/stats?stream=false&amp;one-shot=true")
+                cpu = _json_get(stats, "cpu_stats", nothing)
+                previous = get(state[:cpu_prev], id, nothing)
+                total = Int(_json_get(_json_get(cpu, "cpu_usage", nothing), "total_usage", 0))
+                system = Int(_json_get(cpu, "system_cpu_usage", 0))
+                if previous !== nothing &amp;&amp; total &gt; previous[1] &amp;&amp; system &gt; previous[2]
+                    cpus = Int(_json_get(cpu, "online_cpus", 1))
+                    row["cpu"] = round((total - previous[1]) / (system - previous[2]) * cpus * 100; digits = 2)
+                end
+                state[:cpu_prev][id] = (total, system)
+                memory = _json_get(stats, "memory_stats", nothing)
+                usage = Int(_json_get(memory, "usage", 0))
+                row["mem"] = round(usage / 1048576; digits = 1)
+                limit = Int(_json_get(memory, "limit", 0))
+                limit &gt; 0 &amp;&amp; (row["mem_pct"] = round(usage / limit * 100; digits = 1))
+                networks = _json_get(stats, "networks", Dict())
+                net_rx = sum(Int(_json_get(network, "rx_bytes", 0)) for (_, network) in pairs(networks); init = 0)
+                net_tx = sum(Int(_json_get(network, "tx_bytes", 0)) for (_, network) in pairs(networks); init = 0)
+                blk_stats = _json_get(_json_get(stats, "blkio_stats", nothing), "io_service_bytes_recursive", nothing)
+                blk_stats === nothing &amp;&amp; (blk_stats = Any[])
+                blk_r = sum(Int(_json_get(block, "value", 0)) for block in blk_stats if lowercase(String(_json_get(block, "op", ""))) == "read"; init = 0)
+                blk_w = sum(Int(_json_get(block, "value", 0)) for block in blk_stats if lowercase(String(_json_get(block, "op", ""))) == "write"; init = 0)
+                previous_io = get(state[:io_prev], id, (net_rx, net_tx, blk_r, blk_w))
+                row["net_rx"] = round(max(net_rx - previous_io[1], 0) / cfg.interval_stats; digits = 1)
+                row["net_tx"] = round(max(net_tx - previous_io[2], 0) / cfg.interval_stats; digits = 1)
+                row["blk_r"] = round(max(blk_r - previous_io[3], 0) / cfg.interval_stats; digits = 1)
+                row["blk_w"] = round(max(blk_w - previous_io[4], 0) / cfg.interval_stats; digits = 1)
+                state[:io_prev][id] = (net_rx, net_tx, blk_r, blk_w)
+            end
+            push!(rows, row)
+        catch error
+            @warn("Docker container stats failed", container = id, reason = sprint(showerror, error))
+        end
+    end
+    rows
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="_docker_get-Tuple{String, String}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>_docker_get</code><span class="md-kind">function</span><span class="md-docstring-sig">_docker_get(url::String, path::String)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Get and decode a JSON answer from the Docker API, over the Unix socket for a <code class="md-code-inline">unix://</code> URL and over HTTP otherwise.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">url::String</code>: Docker API URL.</p>
+</li>
+<li><p><code class="md-code-inline">path::String</code>: request path, e.g. <code class="md-code-inline">&quot;/containers/json?all=1&quot;</code>.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_nosort/server_stats.jl.html#L84-L118" target="_blank" rel="noopener">project/apps/a_nosort/server_stats.jl, lines 84-118</a><pre><code class="language-julia">function _docker_get(url::String, path::String)
+    if startswith(url, "unix://")
+        socket_path = url[8:end]
+        socket = Sockets.connect(socket_path)
+        try
+            write(socket, "GET $path HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+            flush(socket)
+            response = read(socket, String)
+            separator = findfirst("\r\n\r\n", response)
+            separator === nothing &amp;&amp; error("Docker API returned an invalid HTTP response")
+            headers = lowercase(response[1:first(separator)-1])
+            body = response[nextind(response, last(separator)):end]
+            if occursin("transfer-encoding: chunked", headers)
+                decoded = IOBuffer()
+                position = firstindex(body)
+                while position &lt;= lastindex(body)
+                    line_end = findnext("\r\n", body, position)
+                    line_end === nothing &amp;&amp; break
+                    size = parse(Int, strip(body[position:first(line_end)-1]); base = 16)
+                    size == 0 &amp;&amp; break
+                    data_start = nextind(body, last(line_end))
+                    write(decoded, body[data_start:prevind(body, data_start + size)])
+                    position = nextind(body, last(line_end) + size)
+                    position = position &lt;= lastindex(body) &amp;&amp; body[position] == '\r' ? nextind(body, nextind(body, position)) : position
+                end
+                body = String(take!(decoded))
+            end
+            return JSON3.read(body)
+        finally
+            close(socket)
+        end
+    end
+    response = HTTP.get(string(rstrip(url, '/'), path); request_timeout = 10)
+    return JSON3.read(String(response.body))
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="_host_metrics-Tuple{Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>_host_metrics</code><span class="md-kind">function</span><span class="md-docstring-sig">_host_metrics(app)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Read the host memory, uptime, load average and the configured disks from <code class="md-code-inline">/proc</code> and the file system.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app.</p>
+</li>
+</ul>
+<p><strong>Returns</strong></p>
+<p>A named tuple <code class="md-code-inline">(mem, uptime, cpu, disk)</code>.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_nosort/server_stats.jl.html#L129-L160" target="_blank" rel="noopener">project/apps/a_nosort/server_stats.jl, lines 129-160</a><pre><code class="language-julia">function _host_metrics(app)
+    cfg = context(app).config.settings
+    mem = Dict{String,Any}()
+    for line in eachline("/proc/meminfo")
+        parts = split(line, ':'; limit = 2)
+        length(parts) == 2 || continue
+        key, value = parts
+        haskey(cfg.meminfo_fields, Symbol(key)) || continue
+        mem["mem_$(cfg.meminfo_fields[Symbol(key)])"] = round(parse(Float64, split(strip(value))[1]) / 1024; digits = 1)
+    end
+    mem["mem_used"] = mem["mem_total"] - mem["mem_available"]
+    uptime = round(parse(Float64, split(read("/proc/uptime", String))[1]) / 86400; digits = 1)
+    loads = parse.(Float64, split(read("/proc/loadavg", String))[1:3])
+    disk = Dict{String,Any}()
+    for line in eachline("/proc/mounts")
+        parts = split(line)
+        length(parts) &gt;= 3 || continue
+        source, path, fstype = parts[1:3]
+        any(prefix -&gt; startswith(source, prefix), cfg.disk_device_prefixes) &amp;&amp; fstype in cfg.disk_fstypes || continue
+        try
+            stat = statvfs(path)
+            total = stat.blocks * stat.frsize
+            free = stat.bavail * stat.frsize
+            used = total - stat.bfree * stat.frsize
+            disk[source] = Dict("name" =&gt; basename(source), "filesystem" =&gt; fstype, "total" =&gt; round(total / 1e9; digits = 2),
+                "used" =&gt; round(used / 1e9; digits = 2), "free" =&gt; round(free / 1e9; digits = 2),
+                "used_pct" =&gt; total == 0 ? 0.0 : round(used / (used + free) * 100; digits = 1))
+        catch
+        end
+    end
+    return (mem = mem, uptime = uptime, cpu = Dict("load1" =&gt; round(loads[1]; digits = 2), "load5" =&gt; round(loads[2]; digits = 2), "load15" =&gt; round(loads[3]; digits = 2)), disk = disk)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="_json_get">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>_json_get</code><span class="md-kind">function</span><span class="md-docstring-sig">_json_get(value, key, default = nothing)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return property or key <code class="md-code-inline">key</code> of a JSON value, or <code class="md-code-inline">default</code> when it has neither.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_nosort/server_stats.jl.html#L65-L75" target="_blank" rel="noopener">project/apps/a_nosort/server_stats.jl, lines 65-75</a><pre><code class="language-julia">function _json_get(value, key, default = nothing)
+    try
+        return getproperty(value, Symbol(key))
+    catch
+        try
+            return value[key]
+        catch
+            return default
+        end
+    end
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="_publish-Tuple{Any, Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>_publish</code><span class="md-kind">function</span><span class="md-docstring-sig">_publish(app, host, rows)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Publish the number of running containers with the host and container details as attributes, and the CPU load.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app.</p>
+</li>
+<li><p><code class="md-code-inline">host</code>: result of <code class="md-code-inline">_host_metrics</code>.</p>
+</li>
+<li><p><code class="md-code-inline">rows</code>: result of <code class="md-code-inline">_container_rows</code>.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_nosort/server_stats.jl.html#L239-L260" target="_blank" rel="noopener">project/apps/a_nosort/server_stats.jl, lines 239-260</a><pre><code class="language-julia">function _publish(app, host, rows)
+    cfg = context(app).config.settings
+    running = count(row -&gt; row["status"] == "running", rows)
+    display_rows = map(rows) do row
+        display = copy(row)
+        display["status"] = get(STATUS_ICONS, row["status"], "?")
+        display["health"] = get(HEALTH_ICONS, row["health"], "?")
+        display
+    end
+    attrs = Dict{String,Any}("containers_rows" =&gt; display_rows)
+    for group_values in values(host)
+        if group_values isa AbstractDict
+            for (key, value) in pairs(group_values)
+                attrs["host_$key"] = value
+            end
+        else
+            attrs["host_uptime"] = group_values
+        end
+    end
+    _publish_sensor(cfg.hass_sensor_stats, running, attrs, "stats")
+    _publish_cpu_load(cfg, host)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="_publish_cpu_load-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>_publish_cpu_load</code><span class="md-kind">function</span><span class="md-docstring-sig">_publish_cpu_load(cfg, host)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Publish the 15 minute load average with the 1 and 5 minute averages as attributes.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_nosort/server_stats.jl.html#L271-L272" target="_blank" rel="noopener">project/apps/a_nosort/server_stats.jl, lines 271-272</a><pre><code class="language-julia">_publish_cpu_load(cfg, host) =
+    _publish_sensor(cfg.hass_sensor_cpu_load, host.cpu["load15"], Dict("load1" =&gt; host.cpu["load1"], "load5" =&gt; host.cpu["load5"]), "cpu_load")</code></pre></div>
+</div>
+<div class="md-docstring" id="_publish_sensor-NTuple{4, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>_publish_sensor</code><span class="md-kind">function</span><span class="md-docstring-sig">_publish_sensor(id, value, attrs, trig)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Write <code class="md-code-inline">value</code> and <code class="md-code-inline">attrs</code> to the Home Assistant sensor <code class="md-code-inline">id</code>; <code class="md-code-inline">trig</code> names the run in the log.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_nosort/server_stats.jl.html#L263-L268" target="_blank" rel="noopener">project/apps/a_nosort/server_stats.jl, lines 263-268</a><pre><code class="language-julia">function _publish_sensor(id, value, attrs, trig)
+    state = StepBase.PipelineState(Dict("state" =&gt; value, "attr" =&gt; attrs); trig)
+    StepBase.section(state; log = true) do
+        Hass.StepHass.set_sensor_attr(; id, state)
+    end
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_cpu_load-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_cpu_load</code><span class="md-kind">function</span><span class="md-docstring-sig">on_cpu_load(app, _)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Publish the 15 minute load average with the 1 and 5 minute averages as attributes.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app.</p>
+</li>
+<li><p><code class="md-code-inline">_</code>: unused timer payload.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_nosort/server_stats.jl.html#L281-L285" target="_blank" rel="noopener">project/apps/a_nosort/server_stats.jl, lines 281-285</a><pre><code class="language-julia">function on_cpu_load(app, _)
+    host = _host_metrics(app)
+    cfg = context(app).config.settings
+    _publish_cpu_load(cfg, host)
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="on_stats-Tuple{Any, Any}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>on_stats</code><span class="md-kind">function</span><span class="md-docstring-sig">on_stats(app, _)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Collect and publish the host and container statistics, and log them every <code class="md-code-inline">settings.log_every</code> runs. The host metrics are published alone when the Docker API is unavailable.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">app</code>: the app.</p>
+</li>
+<li><p><code class="md-code-inline">_</code>: unused timer payload.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../../source/project/apps/a_nosort/server_stats.jl.html#L295-L308" target="_blank" rel="noopener">project/apps/a_nosort/server_stats.jl, lines 295-308</a><pre><code class="language-julia">function on_stats(app, _)
+    host = _host_metrics(app)
+    rows = try
+        _container_rows(app)
+    catch error
+        @warn("Docker API unavailable; publishing host metrics only", reason = sprint(showerror, error))
+        Dict{String,Any}[]
+    end
+    context(app).state[:log_run] += 1
+    if context(app).state[:log_run] % context(app).config.settings.log_every == 1
+        @info "Server stats" host = host containers = rows
+    end
+    _publish(app, host, rows)
+end</code></pre></div>
+</div>
+      </article>
+      <footer class="md-footer">
+<p>Built with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and <a href="https://github.com/mthelm85/MaterialDocs.jl">MaterialDocs.jl</a>.</p>
+      </footer>
+    </main>
+    <aside class="md-toc">
+      <div class="md-toc-inner">
+        <p class="md-toc-title">On this page</p>
+      </div>
+    </aside>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia-repl.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script src="../../../../../siteinfo.js"></script>
+  <script src="../../../../../../versions.js"></script>
+  <script src="../../../../../assets/materialdocs.js?v=7053ba42"></script>
+</body>
+</html>

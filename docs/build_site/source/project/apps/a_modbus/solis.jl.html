@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>project/apps/a_modbus/solis.jl</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+body { margin: 0; background: #000; color: #e6edf3; font: 13px/20px Consolas, "Courier New", monospace; }
+h1 { margin: 0; padding: 8px 16px; font: 14px/20px Consolas, monospace; background: #161b22; position: sticky; top: 0; z-index: 2; }
+.wrap { position: relative; display: flex; padding: 8px 0; }
+.gutter { padding: 0 12px; text-align: right; color: #6e7681; user-select: none; }
+.gutter a { display: block; color: inherit; text-decoration: none; }
+pre { margin: 0; flex: 1; overflow-x: auto; }
+pre code.hljs { padding: 0; background: transparent; font: inherit; line-height: 20px; }
+#mark { position: absolute; left: 0; right: 0; background: rgba(88, 166, 255, 0.18); pointer-events: none; display: none; }
+</style></head><body>
+<h1>project/apps/a_modbus/solis.jl</h1>
+<div class="wrap"><div id="mark"></div>
+<div class="gutter"><a id="L1" href="#L1">1</a>
+<a id="L2" href="#L2">2</a>
+<a id="L3" href="#L3">3</a>
+<a id="L4" href="#L4">4</a>
+<a id="L5" href="#L5">5</a>
+<a id="L6" href="#L6">6</a>
+<a id="L7" href="#L7">7</a>
+<a id="L8" href="#L8">8</a>
+<a id="L9" href="#L9">9</a>
+<a id="L10" href="#L10">10</a>
+<a id="L11" href="#L11">11</a>
+<a id="L12" href="#L12">12</a>
+<a id="L13" href="#L13">13</a>
+<a id="L14" href="#L14">14</a>
+<a id="L15" href="#L15">15</a>
+<a id="L16" href="#L16">16</a>
+<a id="L17" href="#L17">17</a>
+<a id="L18" href="#L18">18</a>
+<a id="L19" href="#L19">19</a>
+<a id="L20" href="#L20">20</a>
+<a id="L21" href="#L21">21</a>
+<a id="L22" href="#L22">22</a>
+<a id="L23" href="#L23">23</a>
+<a id="L24" href="#L24">24</a>
+<a id="L25" href="#L25">25</a>
+<a id="L26" href="#L26">26</a>
+<a id="L27" href="#L27">27</a>
+<a id="L28" href="#L28">28</a>
+<a id="L29" href="#L29">29</a>
+<a id="L30" href="#L30">30</a>
+<a id="L31" href="#L31">31</a>
+<a id="L32" href="#L32">32</a>
+<a id="L33" href="#L33">33</a>
+<a id="L34" href="#L34">34</a>
+<a id="L35" href="#L35">35</a>
+<a id="L36" href="#L36">36</a>
+<a id="L37" href="#L37">37</a>
+<a id="L38" href="#L38">38</a>
+<a id="L39" href="#L39">39</a>
+<a id="L40" href="#L40">40</a>
+<a id="L41" href="#L41">41</a>
+<a id="L42" href="#L42">42</a>
+<a id="L43" href="#L43">43</a>
+<a id="L44" href="#L44">44</a>
+<a id="L45" href="#L45">45</a>
+<a id="L46" href="#L46">46</a>
+<a id="L47" href="#L47">47</a>
+<a id="L48" href="#L48">48</a>
+<a id="L49" href="#L49">49</a>
+<a id="L50" href="#L50">50</a>
+<a id="L51" href="#L51">51</a>
+<a id="L52" href="#L52">52</a>
+<a id="L53" href="#L53">53</a>
+<a id="L54" href="#L54">54</a>
+<a id="L55" href="#L55">55</a>
+<a id="L56" href="#L56">56</a>
+<a id="L57" href="#L57">57</a>
+<a id="L58" href="#L58">58</a>
+<a id="L59" href="#L59">59</a>
+<a id="L60" href="#L60">60</a>
+<a id="L61" href="#L61">61</a>
+<a id="L62" href="#L62">62</a>
+<a id="L63" href="#L63">63</a>
+<a id="L64" href="#L64">64</a>
+<a id="L65" href="#L65">65</a>
+<a id="L66" href="#L66">66</a>
+<a id="L67" href="#L67">67</a>
+<a id="L68" href="#L68">68</a>
+<a id="L69" href="#L69">69</a>
+<a id="L70" href="#L70">70</a>
+<a id="L71" href="#L71">71</a>
+<a id="L72" href="#L72">72</a>
+<a id="L73" href="#L73">73</a>
+<a id="L74" href="#L74">74</a>
+<a id="L75" href="#L75">75</a>
+<a id="L76" href="#L76">76</a>
+<a id="L77" href="#L77">77</a>
+<a id="L78" href="#L78">78</a>
+<a id="L79" href="#L79">79</a>
+<a id="L80" href="#L80">80</a>
+<a id="L81" href="#L81">81</a>
+<a id="L82" href="#L82">82</a>
+<a id="L83" href="#L83">83</a>
+<a id="L84" href="#L84">84</a>
+<a id="L85" href="#L85">85</a>
+<a id="L86" href="#L86">86</a>
+<a id="L87" href="#L87">87</a>
+<a id="L88" href="#L88">88</a>
+<a id="L89" href="#L89">89</a>
+<a id="L90" href="#L90">90</a>
+<a id="L91" href="#L91">91</a>
+<a id="L92" href="#L92">92</a>
+<a id="L93" href="#L93">93</a>
+<a id="L94" href="#L94">94</a>
+<a id="L95" href="#L95">95</a>
+<a id="L96" href="#L96">96</a>
+<a id="L97" href="#L97">97</a>
+<a id="L98" href="#L98">98</a>
+<a id="L99" href="#L99">99</a>
+<a id="L100" href="#L100">100</a>
+<a id="L101" href="#L101">101</a>
+<a id="L102" href="#L102">102</a>
+<a id="L103" href="#L103">103</a>
+<a id="L104" href="#L104">104</a>
+<a id="L105" href="#L105">105</a>
+<a id="L106" href="#L106">106</a>
+<a id="L107" href="#L107">107</a>
+<a id="L108" href="#L108">108</a>
+<a id="L109" href="#L109">109</a>
+<a id="L110" href="#L110">110</a>
+<a id="L111" href="#L111">111</a>
+<a id="L112" href="#L112">112</a>
+<a id="L113" href="#L113">113</a>
+<a id="L114" href="#L114">114</a>
+<a id="L115" href="#L115">115</a>
+<a id="L116" href="#L116">116</a>
+<a id="L117" href="#L117">117</a>
+<a id="L118" href="#L118">118</a>
+<a id="L119" href="#L119">119</a>
+<a id="L120" href="#L120">120</a>
+<a id="L121" href="#L121">121</a>
+<a id="L122" href="#L122">122</a>
+<a id="L123" href="#L123">123</a>
+<a id="L124" href="#L124">124</a>
+<a id="L125" href="#L125">125</a>
+<a id="L126" href="#L126">126</a>
+<a id="L127" href="#L127">127</a>
+<a id="L128" href="#L128">128</a>
+<a id="L129" href="#L129">129</a>
+<a id="L130" href="#L130">130</a>
+<a id="L131" href="#L131">131</a>
+<a id="L132" href="#L132">132</a>
+<a id="L133" href="#L133">133</a>
+<a id="L134" href="#L134">134</a>
+<a id="L135" href="#L135">135</a>
+<a id="L136" href="#L136">136</a>
+<a id="L137" href="#L137">137</a>
+<a id="L138" href="#L138">138</a>
+<a id="L139" href="#L139">139</a>
+<a id="L140" href="#L140">140</a>
+<a id="L141" href="#L141">141</a>
+<a id="L142" href="#L142">142</a>
+<a id="L143" href="#L143">143</a>
+<a id="L144" href="#L144">144</a>
+<a id="L145" href="#L145">145</a>
+<a id="L146" href="#L146">146</a>
+<a id="L147" href="#L147">147</a>
+<a id="L148" href="#L148">148</a>
+<a id="L149" href="#L149">149</a>
+<a id="L150" href="#L150">150</a>
+<a id="L151" href="#L151">151</a>
+<a id="L152" href="#L152">152</a>
+<a id="L153" href="#L153">153</a>
+<a id="L154" href="#L154">154</a>
+<a id="L155" href="#L155">155</a>
+<a id="L156" href="#L156">156</a>
+<a id="L157" href="#L157">157</a>
+<a id="L158" href="#L158">158</a>
+<a id="L159" href="#L159">159</a>
+<a id="L160" href="#L160">160</a>
+<a id="L161" href="#L161">161</a>
+<a id="L162" href="#L162">162</a>
+<a id="L163" href="#L163">163</a>
+<a id="L164" href="#L164">164</a>
+<a id="L165" href="#L165">165</a>
+<a id="L166" href="#L166">166</a>
+<a id="L167" href="#L167">167</a>
+<a id="L168" href="#L168">168</a>
+<a id="L169" href="#L169">169</a>
+<a id="L170" href="#L170">170</a>
+<a id="L171" href="#L171">171</a>
+<a id="L172" href="#L172">172</a>
+<a id="L173" href="#L173">173</a>
+<a id="L174" href="#L174">174</a>
+<a id="L175" href="#L175">175</a>
+<a id="L176" href="#L176">176</a>
+<a id="L177" href="#L177">177</a>
+<a id="L178" href="#L178">178</a>
+<a id="L179" href="#L179">179</a>
+<a id="L180" href="#L180">180</a>
+<a id="L181" href="#L181">181</a>
+<a id="L182" href="#L182">182</a>
+<a id="L183" href="#L183">183</a>
+<a id="L184" href="#L184">184</a>
+<a id="L185" href="#L185">185</a>
+<a id="L186" href="#L186">186</a>
+<a id="L187" href="#L187">187</a>
+<a id="L188" href="#L188">188</a>
+<a id="L189" href="#L189">189</a>
+<a id="L190" href="#L190">190</a>
+<a id="L191" href="#L191">191</a>
+<a id="L192" href="#L192">192</a>
+<a id="L193" href="#L193">193</a>
+<a id="L194" href="#L194">194</a>
+<a id="L195" href="#L195">195</a>
+<a id="L196" href="#L196">196</a>
+<a id="L197" href="#L197">197</a>
+<a id="L198" href="#L198">198</a>
+<a id="L199" href="#L199">199</a>
+<a id="L200" href="#L200">200</a>
+<a id="L201" href="#L201">201</a>
+<a id="L202" href="#L202">202</a>
+<a id="L203" href="#L203">203</a>
+<a id="L204" href="#L204">204</a>
+<a id="L205" href="#L205">205</a>
+<a id="L206" href="#L206">206</a>
+<a id="L207" href="#L207">207</a>
+<a id="L208" href="#L208">208</a>
+<a id="L209" href="#L209">209</a>
+<a id="L210" href="#L210">210</a>
+<a id="L211" href="#L211">211</a>
+<a id="L212" href="#L212">212</a>
+<a id="L213" href="#L213">213</a>
+<a id="L214" href="#L214">214</a>
+<a id="L215" href="#L215">215</a>
+<a id="L216" href="#L216">216</a>
+<a id="L217" href="#L217">217</a>
+<a id="L218" href="#L218">218</a>
+<a id="L219" href="#L219">219</a>
+<a id="L220" href="#L220">220</a>
+<a id="L221" href="#L221">221</a>
+<a id="L222" href="#L222">222</a>
+<a id="L223" href="#L223">223</a>
+<a id="L224" href="#L224">224</a>
+<a id="L225" href="#L225">225</a>
+<a id="L226" href="#L226">226</a>
+<a id="L227" href="#L227">227</a>
+<a id="L228" href="#L228">228</a>
+<a id="L229" href="#L229">229</a>
+<a id="L230" href="#L230">230</a>
+<a id="L231" href="#L231">231</a>
+<a id="L232" href="#L232">232</a>
+<a id="L233" href="#L233">233</a>
+<a id="L234" href="#L234">234</a>
+<a id="L235" href="#L235">235</a>
+<a id="L236" href="#L236">236</a>
+<a id="L237" href="#L237">237</a>
+<a id="L238" href="#L238">238</a>
+<a id="L239" href="#L239">239</a>
+<a id="L240" href="#L240">240</a>
+<a id="L241" href="#L241">241</a>
+<a id="L242" href="#L242">242</a>
+<a id="L243" href="#L243">243</a>
+<a id="L244" href="#L244">244</a>
+<a id="L245" href="#L245">245</a>
+<a id="L246" href="#L246">246</a>
+<a id="L247" href="#L247">247</a>
+<a id="L248" href="#L248">248</a>
+<a id="L249" href="#L249">249</a>
+<a id="L250" href="#L250">250</a>
+<a id="L251" href="#L251">251</a>
+<a id="L252" href="#L252">252</a>
+<a id="L253" href="#L253">253</a>
+<a id="L254" href="#L254">254</a>
+<a id="L255" href="#L255">255</a>
+<a id="L256" href="#L256">256</a>
+<a id="L257" href="#L257">257</a>
+<a id="L258" href="#L258">258</a>
+<a id="L259" href="#L259">259</a>
+<a id="L260" href="#L260">260</a>
+<a id="L261" href="#L261">261</a>
+<a id="L262" href="#L262">262</a>
+<a id="L263" href="#L263">263</a>
+<a id="L264" href="#L264">264</a>
+<a id="L265" href="#L265">265</a>
+<a id="L266" href="#L266">266</a>
+<a id="L267" href="#L267">267</a>
+<a id="L268" href="#L268">268</a>
+<a id="L269" href="#L269">269</a>
+<a id="L270" href="#L270">270</a>
+<a id="L271" href="#L271">271</a>
+<a id="L272" href="#L272">272</a>
+<a id="L273" href="#L273">273</a>
+<a id="L274" href="#L274">274</a>
+<a id="L275" href="#L275">275</a>
+<a id="L276" href="#L276">276</a>
+<a id="L277" href="#L277">277</a>
+<a id="L278" href="#L278">278</a>
+<a id="L279" href="#L279">279</a>
+<a id="L280" href="#L280">280</a>
+<a id="L281" href="#L281">281</a>
+<a id="L282" href="#L282">282</a>
+<a id="L283" href="#L283">283</a>
+<a id="L284" href="#L284">284</a>
+<a id="L285" href="#L285">285</a>
+<a id="L286" href="#L286">286</a>
+<a id="L287" href="#L287">287</a>
+<a id="L288" href="#L288">288</a>
+<a id="L289" href="#L289">289</a>
+<a id="L290" href="#L290">290</a>
+<a id="L291" href="#L291">291</a>
+<a id="L292" href="#L292">292</a>
+<a id="L293" href="#L293">293</a>
+<a id="L294" href="#L294">294</a>
+<a id="L295" href="#L295">295</a>
+<a id="L296" href="#L296">296</a>
+<a id="L297" href="#L297">297</a>
+<a id="L298" href="#L298">298</a>
+<a id="L299" href="#L299">299</a>
+<a id="L300" href="#L300">300</a>
+<a id="L301" href="#L301">301</a>
+<a id="L302" href="#L302">302</a>
+<a id="L303" href="#L303">303</a>
+<a id="L304" href="#L304">304</a>
+<a id="L305" href="#L305">305</a>
+<a id="L306" href="#L306">306</a>
+<a id="L307" href="#L307">307</a>
+<a id="L308" href="#L308">308</a>
+<a id="L309" href="#L309">309</a>
+<a id="L310" href="#L310">310</a>
+<a id="L311" href="#L311">311</a>
+<a id="L312" href="#L312">312</a>
+<a id="L313" href="#L313">313</a>
+<a id="L314" href="#L314">314</a>
+<a id="L315" href="#L315">315</a>
+<a id="L316" href="#L316">316</a>
+<a id="L317" href="#L317">317</a>
+<a id="L318" href="#L318">318</a>
+<a id="L319" href="#L319">319</a>
+<a id="L320" href="#L320">320</a>
+<a id="L321" href="#L321">321</a>
+<a id="L322" href="#L322">322</a>
+<a id="L323" href="#L323">323</a>
+<a id="L324" href="#L324">324</a>
+<a id="L325" href="#L325">325</a>
+<a id="L326" href="#L326">326</a>
+<a id="L327" href="#L327">327</a>
+<a id="L328" href="#L328">328</a>
+<a id="L329" href="#L329">329</a>
+<a id="L330" href="#L330">330</a>
+<a id="L331" href="#L331">331</a>
+<a id="L332" href="#L332">332</a>
+<a id="L333" href="#L333">333</a>
+<a id="L334" href="#L334">334</a>
+<a id="L335" href="#L335">335</a>
+<a id="L336" href="#L336">336</a>
+<a id="L337" href="#L337">337</a>
+<a id="L338" href="#L338">338</a>
+<a id="L339" href="#L339">339</a>
+<a id="L340" href="#L340">340</a>
+<a id="L341" href="#L341">341</a>
+<a id="L342" href="#L342">342</a>
+<a id="L343" href="#L343">343</a>
+<a id="L344" href="#L344">344</a>
+<a id="L345" href="#L345">345</a>
+<a id="L346" href="#L346">346</a>
+<a id="L347" href="#L347">347</a>
+<a id="L348" href="#L348">348</a>
+<a id="L349" href="#L349">349</a>
+<a id="L350" href="#L350">350</a>
+<a id="L351" href="#L351">351</a>
+<a id="L352" href="#L352">352</a>
+<a id="L353" href="#L353">353</a>
+<a id="L354" href="#L354">354</a>
+<a id="L355" href="#L355">355</a>
+<a id="L356" href="#L356">356</a>
+<a id="L357" href="#L357">357</a>
+<a id="L358" href="#L358">358</a>
+<a id="L359" href="#L359">359</a>
+<a id="L360" href="#L360">360</a>
+<a id="L361" href="#L361">361</a>
+<a id="L362" href="#L362">362</a>
+<a id="L363" href="#L363">363</a>
+<a id="L364" href="#L364">364</a>
+<a id="L365" href="#L365">365</a>
+<a id="L366" href="#L366">366</a>
+<a id="L367" href="#L367">367</a>
+<a id="L368" href="#L368">368</a>
+<a id="L369" href="#L369">369</a>
+<a id="L370" href="#L370">370</a>
+<a id="L371" href="#L371">371</a>
+<a id="L372" href="#L372">372</a>
+<a id="L373" href="#L373">373</a>
+<a id="L374" href="#L374">374</a>
+<a id="L375" href="#L375">375</a>
+<a id="L376" href="#L376">376</a>
+<a id="L377" href="#L377">377</a>
+<a id="L378" href="#L378">378</a>
+<a id="L379" href="#L379">379</a>
+<a id="L380" href="#L380">380</a>
+<a id="L381" href="#L381">381</a>
+<a id="L382" href="#L382">382</a>
+<a id="L383" href="#L383">383</a>
+<a id="L384" href="#L384">384</a>
+<a id="L385" href="#L385">385</a>
+<a id="L386" href="#L386">386</a>
+<a id="L387" href="#L387">387</a>
+<a id="L388" href="#L388">388</a>
+<a id="L389" href="#L389">389</a>
+<a id="L390" href="#L390">390</a>
+<a id="L391" href="#L391">391</a>
+<a id="L392" href="#L392">392</a>
+<a id="L393" href="#L393">393</a>
+<a id="L394" href="#L394">394</a>
+<a id="L395" href="#L395">395</a>
+<a id="L396" href="#L396">396</a>
+<a id="L397" href="#L397">397</a>
+<a id="L398" href="#L398">398</a>
+<a id="L399" href="#L399">399</a>
+<a id="L400" href="#L400">400</a>
+<a id="L401" href="#L401">401</a>
+<a id="L402" href="#L402">402</a>
+<a id="L403" href="#L403">403</a>
+<a id="L404" href="#L404">404</a>
+<a id="L405" href="#L405">405</a>
+<a id="L406" href="#L406">406</a>
+<a id="L407" href="#L407">407</a>
+<a id="L408" href="#L408">408</a>
+<a id="L409" href="#L409">409</a>
+<a id="L410" href="#L410">410</a>
+<a id="L411" href="#L411">411</a>
+<a id="L412" href="#L412">412</a>
+<a id="L413" href="#L413">413</a>
+<a id="L414" href="#L414">414</a>
+<a id="L415" href="#L415">415</a>
+<a id="L416" href="#L416">416</a>
+<a id="L417" href="#L417">417</a>
+<a id="L418" href="#L418">418</a>
+<a id="L419" href="#L419">419</a>
+<a id="L420" href="#L420">420</a>
+<a id="L421" href="#L421">421</a>
+<a id="L422" href="#L422">422</a>
+<a id="L423" href="#L423">423</a>
+<a id="L424" href="#L424">424</a>
+<a id="L425" href="#L425">425</a>
+<a id="L426" href="#L426">426</a>
+<a id="L427" href="#L427">427</a>
+<a id="L428" href="#L428">428</a>
+<a id="L429" href="#L429">429</a>
+<a id="L430" href="#L430">430</a>
+<a id="L431" href="#L431">431</a>
+<a id="L432" href="#L432">432</a>
+<a id="L433" href="#L433">433</a>
+<a id="L434" href="#L434">434</a>
+<a id="L435" href="#L435">435</a>
+<a id="L436" href="#L436">436</a>
+<a id="L437" href="#L437">437</a>
+<a id="L438" href="#L438">438</a>
+<a id="L439" href="#L439">439</a>
+<a id="L440" href="#L440">440</a>
+<a id="L441" href="#L441">441</a>
+<a id="L442" href="#L442">442</a>
+<a id="L443" href="#L443">443</a>
+<a id="L444" href="#L444">444</a>
+<a id="L445" href="#L445">445</a>
+<a id="L446" href="#L446">446</a>
+<a id="L447" href="#L447">447</a>
+<a id="L448" href="#L448">448</a>
+<a id="L449" href="#L449">449</a>
+<a id="L450" href="#L450">450</a>
+<a id="L451" href="#L451">451</a>
+<a id="L452" href="#L452">452</a>
+<a id="L453" href="#L453">453</a>
+<a id="L454" href="#L454">454</a>
+<a id="L455" href="#L455">455</a>
+<a id="L456" href="#L456">456</a>
+<a id="L457" href="#L457">457</a>
+<a id="L458" href="#L458">458</a>
+<a id="L459" href="#L459">459</a>
+<a id="L460" href="#L460">460</a>
+<a id="L461" href="#L461">461</a>
+<a id="L462" href="#L462">462</a>
+<a id="L463" href="#L463">463</a>
+<a id="L464" href="#L464">464</a>
+<a id="L465" href="#L465">465</a>
+<a id="L466" href="#L466">466</a>
+<a id="L467" href="#L467">467</a>
+<a id="L468" href="#L468">468</a>
+<a id="L469" href="#L469">469</a>
+<a id="L470" href="#L470">470</a>
+<a id="L471" href="#L471">471</a>
+<a id="L472" href="#L472">472</a>
+<a id="L473" href="#L473">473</a>
+<a id="L474" href="#L474">474</a>
+<a id="L475" href="#L475">475</a>
+<a id="L476" href="#L476">476</a>
+<a id="L477" href="#L477">477</a>
+<a id="L478" href="#L478">478</a>
+<a id="L479" href="#L479">479</a>
+<a id="L480" href="#L480">480</a>
+<a id="L481" href="#L481">481</a>
+<a id="L482" href="#L482">482</a>
+<a id="L483" href="#L483">483</a>
+<a id="L484" href="#L484">484</a>
+<a id="L485" href="#L485">485</a>
+<a id="L486" href="#L486">486</a>
+<a id="L487" href="#L487">487</a>
+<a id="L488" href="#L488">488</a>
+<a id="L489" href="#L489">489</a>
+<a id="L490" href="#L490">490</a>
+<a id="L491" href="#L491">491</a>
+<a id="L492" href="#L492">492</a>
+<a id="L493" href="#L493">493</a>
+<a id="L494" href="#L494">494</a>
+<a id="L495" href="#L495">495</a>
+<a id="L496" href="#L496">496</a>
+<a id="L497" href="#L497">497</a>
+<a id="L498" href="#L498">498</a>
+<a id="L499" href="#L499">499</a>
+<a id="L500" href="#L500">500</a>
+<a id="L501" href="#L501">501</a>
+<a id="L502" href="#L502">502</a>
+<a id="L503" href="#L503">503</a>
+<a id="L504" href="#L504">504</a>
+<a id="L505" href="#L505">505</a>
+<a id="L506" href="#L506">506</a>
+<a id="L507" href="#L507">507</a>
+<a id="L508" href="#L508">508</a>
+<a id="L509" href="#L509">509</a></div>
+<pre><code class="language-julia">using .StepBase
+using .StepConversion
+using .StepTolerance
+using .StepRegex
+using .StepBuffer
+
+"""Solis hybrid-inverter Modbus app.
+
+Owns one lazy `Modbus.Connection`, polls inverter, PV, battery, grid, energy, and schedule register blocks, decodes
+telemetry into Home Assistant sensors and binary sensors, and handles configured control writes. Connection settings and
+the command entity are held in `AppConfig`.
+
+# Poll groups
+- `on_solis_energy_status`: PV totals, inverter status, temperature, frequency, and faults.
+- `on_solis_pv_ac`: PV strings and inverter AC power values.
+- `on_solis_battery_energy`: battery, home, backup, grid, and energy totals.
+- `on_solis_grid` and `on_solis_schedule`: grid telemetry and charge schedule state.
+"""
+# =============================================================================
+# IMPORTS
+# =============================================================================
+#
+# Solis Hybrid inverter app over Modbus TCP.
+using .HA_Core
+using .HA_Core.TimeUtil
+import .HA_Core: app_config, initialize!, terminate!, app_counters
+
+"""
+App that polls the Solis inverter.
+
+# Fields
+- `ctx::AppContext`: Runtime context created by the core; the app never builds it.
+"""
+mutable struct AppSolis &lt;: AbstractApp
+    ctx::AppContext
+end
+
+"""
+Static configuration of the app: log file and level, the command entity, and the settings: the `modbus` connection (host,
+port, device id, `timeout` in s, `retries` and `retry_delay` per request, `fail_after`, `retry`, `retry_max` and `retry_stable`
+for a link that is down) and the `polls` timers (`offset` and `interval` in s per register block).
+"""
+app_config(::Type{AppSolis}) = AppConfig(
+    monitor_prefix = "solis",
+    log_file = "/applog/solis.log",
+    log_level = "INFO",
+    commands = (; command_entity = "input_text.solis_cmd"),
+    # timeout in s, extra attempts per request, pause between attempts in s; link down after fail_after failed rounds in a row,
+    # then wait retry s (doubles per round, at most retry_max) and start again at retry after retry_stable s of good service.
+    settings = (;
+        modbus = (;
+            host = "192.168.0.198",
+            port = 8899,
+            device_id = 1,
+            timeout = 2,
+            retries = 2,
+            retry_delay = 0.5,
+            fail_after = 2,
+            retry = 10,
+            retry_max = 120,
+            retry_stable = 60,
+        ),
+        polls = (;
+            energy_status = (; offset = 2, interval = 121),
+            pv_ac = (; offset = 4, interval = 31),
+            battery_energy = (; offset = 1, interval = 32),
+            grid = (; offset = 3, interval = 20),
+            schedule = (; offset = 6, interval = 120),
+        ),
+    ),
+)
+
+"Return the Modbus connection of the app."
+solis_conn(app) = context(app).state[:modbus]::Modbus.Connection
+
+"Return the retry and reconnect counters of the connection for the health sensor."
+function app_counters(app::AppSolis)
+    conn = get(context(app).state, :modbus, nothing)
+    return conn === nothing ? (; retry = 0, reconn = 0) : Modbus.counters(conn)
+end
+
+"Create the Modbus connection and register the command handler and one timer per register block."
+function initialize!(app::AppSolis)
+    cfg = context(app).config.settings.modbus
+    isempty(cfg.host) &amp;&amp; error("Solis needs a host in AppConfig.settings.modbus")
+    context(app).state[:modbus] = Modbus.Connection(
+        cfg.host,
+        cfg.port;
+        device_id = cfg.device_id,
+        timeout = cfg.timeout,
+        retries = cfg.retries,
+        retry_delay = cfg.retry_delay,
+        fail_after = cfg.fail_after,
+        retry = cfg.retry,
+        retry_max = cfg.retry_max,
+        retry_stable = cfg.retry_stable,
+    )
+    polls = context(app).config.settings.polls
+    add_handle!(app, "command", TrigState(context(app).config.commands.command_entity), on_solis_command)
+    add_handle!(app, "energy_status", TrigEvery(polls.energy_status.offset, polls.energy_status.interval), on_solis_energy_status)
+    add_handle!(app, "pv_ac", TrigEvery(polls.pv_ac.offset, polls.pv_ac.interval), on_solis_pv_ac)
+    add_handle!(app, "battery_energy", TrigEvery(polls.battery_energy.offset, polls.battery_energy.interval), on_solis_battery_energy)
+    add_handle!(app, "grid", TrigEvery(polls.grid.offset, polls.grid.interval), on_solis_grid)
+    add_handle!(app, "schedule", TrigEvery(polls.schedule.offset, polls.schedule.interval), on_solis_schedule)
+end
+
+"Close the Modbus connection."
+function terminate!(app::AppSolis)
+    conn = get(context(app).state, :modbus, nothing)
+    conn === nothing || Modbus.close!(conn)
+end
+
+# -----------------------------------------------------------------------------
+# Handlers
+# -----------------------------------------------------------------------------
+
+"Poll the PV totals, inverter status, temperature, frequency and faults (registers 33029 to 33121)."
+function on_solis_energy_status(app, _)
+    conn = solis_conn(app)
+    state = StepBase.PipelineState(nothing; trig = "energy_status")
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.read_buffer(; conn, fc = 4, first = 33029, last = 33121, state)
+        state.bufferpos = 1
+    end
+            state.stop == StepBase.OK || return (Modbus.process_writes!(conn); nothing)
+    StepBase.section(state; log = true) do
+        state.bufferpos = 1
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_t", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 5
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_m", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 9
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_m_1", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 13
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_d", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 15
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_d_1", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 17
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_y", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 21
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_energy_y_1", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 85
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_dcbus_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 129
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_temp", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 131
+        StepBuffer.read_uint16_scale(; state, scale = 0.01, digits = 2)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_freq", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 175
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_fault1", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 177
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_fault2", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 179
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_fault3", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 181
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_fault4", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 183
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_fault5", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 185
+        StepBuffer.read_uint16(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_status", state)
+    end
+    timestamp_state = StepBase.PipelineState(localtime_iso(app); trig = "timestamp")
+    StepBase.section(timestamp_state; log = true) do
+        Hass.StepHass.set_timestamp(; prefix = "sensor.$(context(app).config.monitor_prefix)", state = timestamp_state)
+    end
+    Modbus.process_writes!(conn)
+    return nothing
+end
+
+"Poll the PV strings and the inverter AC values (registers 33049 to 33084)."
+function on_solis_pv_ac(app, _)
+    conn = solis_conn(app)
+    state = StepBase.PipelineState(nothing; trig = "pv_ac")
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.read_buffer(; conn, fc = 4, first = 33049, last = 33084, state)
+        state.bufferpos = 1
+    end
+            state.stop == StepBase.OK || return (Modbus.process_writes!(conn); nothing)
+    StepBase.section(state; log = true) do
+        state.bufferpos = 1
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_dc1_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 3
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_dc1_current", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 5
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_dc2_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 7
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_dc2_current", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 17
+        StepBuffer.read_uint32(; state)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_pv_dc_power", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 49
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 53
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_current", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 57
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_power_act", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 61
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_power_react", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 65
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_power_appar", state)
+    end
+            Modbus.process_writes!(conn)
+    return nothing
+end
+
+"Poll the battery, home, backup, grid power and energy totals (registers 33133 to 33180)."
+function on_solis_battery_energy(app, _)
+    conn = solis_conn(app)
+    state = StepBase.PipelineState(nothing; trig = "battery_energy")
+    direction = Ref(1)
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.read_buffer(; conn, fc = 4, first = 33133, last = 33180, state)
+        state.bufferpos = 1
+    end
+            state.stop == StepBase.OK || return (Modbus.process_writes!(conn); nothing)
+    StepBase.section(state; log = true) do
+        state.bufferpos = 1
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_battery_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 3
+        StepBuffer.read_sint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_battery_current", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 5
+        StepBuffer.read_uint16(; state)
+        direction[] = state.data
+        Hass.StepHass.set_sensor(; id = "sensor.solis_battery_direction", state)
+    end
+    for (offset, scale, entity) in (
+        (6, 0.1, "sensor.solis_inverter_llcbus_voltage"),
+        (8, 0.1, "sensor.solis_backup_voltage"),
+        (10, 0.1, "sensor.solis_backup_current"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16_scale(; state, scale, digits = 1)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    for (offset, entity) in (
+        (12, "sensor.solis_battery_cap"),
+        (14, "sensor.solis_battery_health"),
+        (16, "sensor.solis_battery_fault1"),
+        (18, "sensor.solis_battery_fault2"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16(; state)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    for (offset, entity) in ((20, "sensor.solis_home_power"), (22, "sensor.solis_backup_power"))
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16_scale(; state, scale = 0.001, digits = 3)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 25
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        state.data *= direction[]
+        Hass.StepHass.set_sensor(; id = "sensor.solis_battery_power", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 29
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_inverter_grid_power", state)
+    end
+    for (offset, entity) in (
+        (48, "sensor.solis_battery_energy_charge_t"),
+        (56, "sensor.solis_battery_energy_discharge_t"),
+        (64, "sensor.solis_grid_energy_cons_t"),
+        (72, "sensor.solis_grid_energy_prod_t"),
+        (80, "sensor.solis_home_energy_t"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint32(; state)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    for (offset, entity) in (
+        (52, "sensor.solis_battery_energy_charge_d"),
+        (54, "sensor.solis_battery_energy_charge_d_1"),
+        (60, "sensor.solis_battery_energy_discharge_d"),
+        (62, "sensor.solis_battery_energy_discharge_d_1"),
+        (68, "sensor.solis_grid_energy_cons_d"),
+        (70, "sensor.solis_grid_energy_cons_d_1"),
+        (76, "sensor.solis_grid_energy_prod_d"),
+        (78, "sensor.solis_grid_energy_prod_d_1"),
+        (84, "sensor.solis_home_energy_d"),
+        (86, "sensor.solis_home_cons_d_1"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    timestamp_state = StepBase.PipelineState(localtime_iso(app); trig = "timestamp")
+    StepBase.section(timestamp_state; log = true) do
+        Hass.StepHass.set_timestamp(; prefix = "sensor.$(context(app).config.monitor_prefix)", state = timestamp_state)
+    end
+    Modbus.process_writes!(conn)
+    return nothing
+end
+
+"Poll the grid voltage, current and power (registers 33251 to 33274)."
+function on_solis_grid(app, _)
+    conn = solis_conn(app)
+    state = StepBase.PipelineState(nothing; trig = "grid")
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.read_buffer(; conn, fc = 4, first = 33251, last = 33274, state)
+        state.bufferpos = 1
+    end
+            state.stop == StepBase.OK || return (Modbus.process_writes!(conn); nothing)
+    StepBase.section(state; log = true) do
+        state.bufferpos = 1
+        StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_voltage", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 3
+        StepBuffer.read_uint16_scale(; state, scale = 0.01, digits = 2)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_current", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 13
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_power_act", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 25
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_power_react", state)
+    end
+    StepBase.section(state; log = true) do
+        state.bufferpos = 41
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        Hass.StepHass.set_sensor(; id = "sensor.solis_grid_power_appar", state)
+    end
+            Modbus.process_writes!(conn)
+    return nothing
+end
+
+"Poll the charge schedule: mode bits, charge and discharge currents and times (registers 43110 to 43150)."
+function on_solis_schedule(app, _)
+    conn = solis_conn(app)
+    state = StepBase.PipelineState(nothing; trig = "schedule")
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.read_buffer(; conn, fc = 3, first = 43110, last = 43150, state)
+        state.bufferpos = 1
+    end
+            state.stop == StepBase.OK || return (Modbus.process_writes!(conn); nothing)
+    for (bit, entity) in (
+        (5, "binary_sensor.solis_s_gridcharge"),
+        (3, "binary_sensor.solis_s_battwakeup"),
+        (2, "binary_sensor.solis_s_offgrid"),
+        (1, "binary_sensor.solis_s_tcharge"),
+        (0, "binary_sensor.solis_s_spontaneous"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = 1
+            StepBuffer.read_uint16(; state)
+            state.data = (state.data &amp; (1 &lt;&lt; bit)) != 0
+            Hass.StepHass.set_binary_sensor(; id = entity, state)
+        end
+    end
+    for (offset, scale, digits, entity) in ((62, 0.1, 1, "sensor.solis_tcharge_current"), (64, 0.1, 1, "sensor.solis_tdischarge_current"))
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16_scale(; state, scale, digits)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    for (offset, entity) in (
+        (66, "sensor.solis_tcharge_hstart"),
+        (68, "sensor.solis_tcharge_mstart"),
+        (70, "sensor.solis_tcharge_hend"),
+        (72, "sensor.solis_tcharge_mend"),
+        (74, "sensor.solis_tdischarge_hstart"),
+        (76, "sensor.solis_tdischarge_mstart"),
+        (78, "sensor.solis_tdischarge_hend"),
+        (80, "sensor.solis_tdischarge_mend"),
+    )
+        StepBase.section(state; log = true) do
+            state.bufferpos = offset + 1
+            StepBuffer.read_uint16(; state)
+            Hass.StepHass.set_sensor(; id = entity, state)
+        end
+    end
+    timestamp_state = StepBase.PipelineState(localtime_iso(app); trig = "timestamp")
+    StepBase.section(timestamp_state; log = true) do
+        Hass.StepHass.set_timestamp(; prefix = "sensor.$(context(app).config.monitor_prefix)", state = timestamp_state)
+    end
+    Modbus.process_writes!(conn)
+    return nothing
+end
+
+"""
+Write one register for a command `name:value` of the command entity, e.g. `set_c_cur:16`; unknown names and values that are no
+number are ignored.
+
+# Arguments
+- `app`: the app.
+- `data`: state change of the command entity.
+"""
+function on_solis_command(app, data)
+    command = get(data, "new", nothing)
+    command isa AbstractString &amp;&amp; occursin(':', command) || return nothing
+    name, value = split(command, ':'; limit = 2)
+    addresses = Dict(
+        "set_c_cur" =&gt; 43141,
+        "set_c_hstrt" =&gt; 43143,
+        "set_c_mstrt" =&gt; 43144,
+        "set_c_hend" =&gt; 43145,
+        "set_c_mend" =&gt; 43146,
+        "set_d_cur" =&gt; 43142,
+        "set_d_hstrt" =&gt; 43147,
+        "set_d_mstrt" =&gt; 43148,
+        "set_d_hend" =&gt; 43149,
+        "set_d_mend" =&gt; 43150,
+        "set_mode" =&gt; 43110,
+    )
+    haskey(addresses, name) || return nothing
+    parsed = tryparse(Int, strip(value))
+    parsed === nothing &amp;&amp; (@error("Solis command $command: value is no number"); return nothing)
+    @info("Solis $name: write $value")
+    state = StepBase.PipelineState(parsed; trig = "solis_command")
+    StepBase.section(state; log = true) do
+        Modbus.StepModbus.write_data(; conn = solis_conn(app), fc = 6, addr = addresses[name], state)
+    end
+    return nothing
+end</code></pre></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+<script>
+hljs.highlightAll();
+const m = location.hash.match(/^#L(\d+)(?:-L(\d+))?$/);
+if (m) {
+  const from = +m[1], to = +(m[2] || m[1]), mark = document.getElementById("mark");
+  mark.style.top = (8 + (from - 1) * 20) + "px";
+  mark.style.height = ((to - from + 1) * 20) + "px";
+  mark.style.display = "block";
+  window.scrollTo(0, Math.max(0, 8 + (from - 1) * 20 - 120));
+}
+</script></body></html>
