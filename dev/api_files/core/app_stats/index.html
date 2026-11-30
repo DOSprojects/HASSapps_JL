@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>base/core/app_stats.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../assets/materialdocs.css?v=4bf16ec5">
+  <link rel="stylesheet" href="../../../assets/materialdocs.css?v=f9dd5ac9">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="base/core/app_stats.jl — HASSapps_JL">
   <meta property="og:title" content="base/core/app_stats.jl — HASSapps_JL">
@@ -87,9 +87,12 @@
           <a href="../../../api_files/core/logging/">Logging</a>
           <a href="../../../api_files/core/project_store/">Project store</a>
           <a href="../../../api_files/core/integration_registry/">Integration registry</a>
-          <a href="../../../api_files/core/sun_util/">Sun</a>
           <a href="../../../api_files/core/backoff_util/">Backoff</a>
           <a href="../../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Sun</span>
+          <a href="../../../api_files/modules/sun/sun/">Module</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Steps</span>
@@ -121,6 +124,10 @@
           <a href="../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">OAuth</span>
+          <a href="../../../api_files/integrations/oauth2/oauth2/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../api_files/integrations/modbus/modbus/">Module</a>
           <a href="../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
@@ -150,6 +157,8 @@
             <a href="../../../api_files/project/apps/a_demo/example1/">Example1</a>
             <a href="../../../api_files/project/apps/a_demo/example2/">Example2</a>
             <a href="../../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+            <a href="../../../api_files/project/apps/a_demo/example_oauth2/">Example Oauth2</a>
+            <a href="../../../api_files/project/apps/a_demo/example_pyllant/">Example Pyllant</a>
           </div>
           <div class="md-nav-section md-nav-collapsed">
             <span class="md-nav-section-title">a_device</span>
@@ -224,7 +233,7 @@
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_stats.jl.html#L63-L66" target="_blank" rel="noopener">base/core/app_stats.jl, lines 63-66</a><pre><code class="language-julia">struct AppLockTimeout &lt;: Exception
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_stats.jl.html#L70-L73" target="_blank" rel="noopener">base/core/app_stats.jl, lines 70-73</a><pre><code class="language-julia">struct AppLockTimeout &lt;: Exception
     app::String
     seconds::Float64
 end</code></pre></div>
@@ -262,7 +271,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_stats.jl.html#L91-L103" target="_blank" rel="noopener">base/core/app_stats.jl, lines 91-103</a><pre><code class="language-julia">mutable struct AppStats
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_stats.jl.html#L98-L110" target="_blank" rel="noopener">base/core/app_stats.jl, lines 98-110</a><pre><code class="language-julia">mutable struct AppStats
     lock::ReentrantLock
     status::Symbol
     stopinfo::String
@@ -331,7 +340,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_stats.jl.html#L153-L165" target="_blank" rel="noopener">base/core/app_stats.jl, lines 153-165</a><pre><code class="language-julia">function _lock_within(f::Function, l::ReentrantLock, timeout::Union{Real,Nothing}, app::String)
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_stats.jl.html#L160-L172" target="_blank" rel="noopener">base/core/app_stats.jl, lines 160-172</a><pre><code class="language-julia">function _lock_within(f::Function, l::ReentrantLock, timeout::Union{Real,Nothing}, app::String)
     timeout === nothing &amp;&amp; return lock(f, l)
     deadline = time() + timeout
     while !trylock(l)
@@ -362,7 +371,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_stats.jl.html#L131-L139" target="_blank" rel="noopener">base/core/app_stats.jl, lines 131-139</a><pre><code class="language-julia">function _record!(m::AppStats, callback::AbstractString, type::StopType)
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_stats.jl.html#L138-L146" target="_blank" rel="noopener">base/core/app_stats.jl, lines 138-146</a><pre><code class="language-julia">function _record!(m::AppStats, callback::AbstractString, type::StopType)
     lock(m.lock) do
         m.counters[type] = get(m.counters, type, 0) + 1
         per = get!(() -&gt; Dict{StopType,Int}(), m.callbacks, callback)
@@ -380,7 +389,17 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Sum of all counts in <code class="md-code-inline">counters</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_stats.jl.html#L142-L142" target="_blank" rel="noopener">base/core/app_stats.jl, lines 142-142</a><pre><code class="language-julia">_total(counters::Dict{StopType,Int}) = sum(values(counters); init = 0)</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_stats.jl.html#L149-L149" target="_blank" rel="noopener">base/core/app_stats.jl, lines 149-149</a><pre><code class="language-julia">_total(counters::Dict{StopType,Int}) = sum(values(counters); init = 0)</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.callback_stop-Tuple{CallbackStop}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.callback_stop</code><span class="md-kind">function</span><span class="md-docstring-sig">callback_stop(e::CallbackStop)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Return the <a href="../../../api_files/core/app_stats/#Main.HA_Core.CallbackStop"><code class="md-code-inline">CallbackStop</code></a> that an exception which escaped a callback stands for, or <code class="md-code-inline">nothing</code> when it is a real error. <code class="md-code-inline">_dispatch</code> uses it to log a deliberate stop by its type, without a stack trace. A module that has its own stop exception, like the steps, adds a method.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_stats.jl.html#L60-L60" target="_blank" rel="noopener">base/core/app_stats.jl, lines 60-60</a><pre><code class="language-julia">callback_stop(e::CallbackStop) = e</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core.stop_callback">
 <div class="md-docstring-header">
@@ -416,6 +435,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../siteinfo.js"></script>
   <script src="../../../../versions.js"></script>
-  <script src="../../../assets/materialdocs.js?v=4bf16ec5"></script>
+  <script src="../../../assets/materialdocs.js?v=f9dd5ac9"></script>
 </body>
 </html>

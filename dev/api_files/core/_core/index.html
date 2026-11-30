@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>base/core/_core.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../assets/materialdocs.css?v=1057b4ba">
+  <link rel="stylesheet" href="../../../assets/materialdocs.css?v=2d1f018e">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="base/core/_core.jl — HASSapps_JL">
   <meta property="og:title" content="base/core/_core.jl — HASSapps_JL">
@@ -87,9 +87,12 @@
           <a href="../../../api_files/core/logging/">Logging</a>
           <a href="../../../api_files/core/project_store/">Project store</a>
           <a href="../../../api_files/core/integration_registry/">Integration registry</a>
-          <a href="../../../api_files/core/sun_util/">Sun</a>
           <a href="../../../api_files/core/backoff_util/">Backoff</a>
           <a href="../../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Sun</span>
+          <a href="../../../api_files/modules/sun/sun/">Module</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Steps</span>
@@ -121,6 +124,10 @@
           <a href="../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">OAuth</span>
+          <a href="../../../api_files/integrations/oauth2/oauth2/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../api_files/integrations/modbus/modbus/">Module</a>
           <a href="../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
@@ -150,6 +157,8 @@
             <a href="../../../api_files/project/apps/a_demo/example1/">Example1</a>
             <a href="../../../api_files/project/apps/a_demo/example2/">Example2</a>
             <a href="../../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+            <a href="../../../api_files/project/apps/a_demo/example_oauth2/">Example Oauth2</a>
+            <a href="../../../api_files/project/apps/a_demo/example_pyllant/">Example Pyllant</a>
           </div>
           <div class="md-nav-section md-nav-collapsed">
             <span class="md-nav-section-title">a_device</span>
@@ -190,7 +199,7 @@
 <p>Everything that is independent of a specific system lives here: the framework runs apps, delivers events to them and keeps them healthy. Integrations such as Home Assistant (<code class="md-code-inline">base/integrations</code>, <code class="md-code-inline">project/integrations</code>) plug into this core; modules (<code class="md-code-inline">base/modules</code>, <code class="md-code-inline">project/modules</code>) are shared code that the integrations and apps use.</p>
 <p>Parts, in include order:</p>
 <ul class="md-list-tight">
-<li><p><code class="md-code-inline">time_util</code>, <code class="md-code-inline">backoff_util</code> and <code class="md-code-inline">sun_util</code>: independent helpers, included first as the nested modules <code class="md-code-inline">HA_Core.TimeUtil</code>, <code class="md-code-inline">HA_Core.BackoffUtil</code> and <code class="md-code-inline">HA_Core.SunUtil</code>; they are not re-exported, so callers qualify or import them. <code class="md-code-inline">time_util</code> holds the project time zone (<code class="md-code-inline">LocalTime</code>), <code class="md-code-inline">backoff_util</code> the growing retry delays for reconnecting integrations (<code class="md-code-inline">Backoff</code>), <code class="md-code-inline">sun_util</code> the sunrise and sunset times.</p>
+<li><p><code class="md-code-inline">time_util</code> and <code class="md-code-inline">backoff_util</code>: independent helpers, included first as the nested modules <code class="md-code-inline">HA_Core.TimeUtil</code> and <code class="md-code-inline">HA_Core.BackoffUtil</code>; they are not re-exported, so callers qualify or import them. <code class="md-code-inline">time_util</code> holds the project time zone (<code class="md-code-inline">LocalTime</code>) and <code class="md-code-inline">backoff_util</code> the growing retry delays for reconnecting integrations (<code class="md-code-inline">Backoff</code>).</p>
 </li>
 <li><p><code class="md-code-inline">integration_registry</code>: startup hooks that integrations register and the bootstrap calls.</p>
 </li>
@@ -237,6 +246,6 @@
   <script>hljs.highlightAll();</script>
   <script src="../../../siteinfo.js"></script>
   <script src="../../../../versions.js"></script>
-  <script src="../../../assets/materialdocs.js?v=1057b4ba"></script>
+  <script src="../../../assets/materialdocs.js?v=2d1f018e"></script>
 </body>
 </html>

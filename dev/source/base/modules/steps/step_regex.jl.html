@@ -185,7 +185,34 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L170" href="#L170">170</a>
 <a id="L171" href="#L171">171</a>
 <a id="L172" href="#L172">172</a>
-<a id="L173" href="#L173">173</a></div>
+<a id="L173" href="#L173">173</a>
+<a id="L174" href="#L174">174</a>
+<a id="L175" href="#L175">175</a>
+<a id="L176" href="#L176">176</a>
+<a id="L177" href="#L177">177</a>
+<a id="L178" href="#L178">178</a>
+<a id="L179" href="#L179">179</a>
+<a id="L180" href="#L180">180</a>
+<a id="L181" href="#L181">181</a>
+<a id="L182" href="#L182">182</a>
+<a id="L183" href="#L183">183</a>
+<a id="L184" href="#L184">184</a>
+<a id="L185" href="#L185">185</a>
+<a id="L186" href="#L186">186</a>
+<a id="L187" href="#L187">187</a>
+<a id="L188" href="#L188">188</a>
+<a id="L189" href="#L189">189</a>
+<a id="L190" href="#L190">190</a>
+<a id="L191" href="#L191">191</a>
+<a id="L192" href="#L192">192</a>
+<a id="L193" href="#L193">193</a>
+<a id="L194" href="#L194">194</a>
+<a id="L195" href="#L195">195</a>
+<a id="L196" href="#L196">196</a>
+<a id="L197" href="#L197">197</a>
+<a id="L198" href="#L198">198</a>
+<a id="L199" href="#L199">199</a>
+<a id="L200" href="#L200">200</a></div>
 <pre><code class="language-julia">"""
 Regex extraction steps.
 
@@ -195,6 +222,7 @@ Steps:
 - `int_re(pattern)`, `float_re(pattern, digits)`: integer or rounded float of capture group 1.
 - `tstamp_re(pattern; parse)`: UNIX timestamp (`Int`) of capture group 1.
 - `float_and_tstamp_re(pattern, digits; parse)`: `Dict("t" =&gt; timestamp, "v" =&gt; float)` of capture groups 1 (timestamp) and 2 (float).
+- `custom_re(pattern, parse; groups)`: whatever `parse(group1, group2, ...)` returns, for values the other steps do not cover.
 - `_regex_stop`, `_regex_match`, `_utc_tstamp`, `_captured_tstamp`, `_captured_float`: internal helpers.
 
 Differences from the Python version: patterns are Julia `Regex` objects, a failed match or conversion always stops
@@ -220,7 +248,7 @@ import ..StepConversion: timestr_to_tstamp
 # EXPORTS
 # =============================================================================
 
-export int_re, float_re, tstamp_re, float_and_tstamp_re
+export int_re, float_re, tstamp_re, float_and_tstamp_re, custom_re
 
 # =============================================================================
 # REGEX HELPERS
@@ -355,6 +383,32 @@ function float_and_tstamp_re(;
     t = _captured_tstamp(; name = "float_and_tstamp_re", pattern, text = m.captures[1], parse, state)
     v = _captured_float(; name = "float_and_tstamp_re", pattern, text = m.captures[2], digits, state)
     state.data = Dict{String,Any}("t" =&gt; t, "v" =&gt; v)
+    return nothing
+end
+
+"""
+Set `data` to what `parse` makes of the capture groups of `pattern`, searched in `value`. Use it when none of the other
+regex steps fits, for example a text value, a scaled number or a tuple of several groups.
+
+`parse` is called with the captured texts as separate arguments: `parse(group1, group2, ...)`. Its result becomes `data`.
+
+# Keywords
+- `value=NaN`: the text to search; when `NaN` the step searches `buffer` instead.
+- `pattern::Regex`: pattern with at least `groups` capture groups.
+- `parse`: function that converts the captured texts to the result; it throws to reject a value.
+- `groups::Integer=1`: number of capture groups passed to `parse`.
+- `state::PipelineState`: the run state, `data` is set.
+- `stoptype::StopType=ERROR`: stop type when there is no match or `parse` throws.
+"""
+function custom_re(; value = NaN, pattern::Regex, parse, groups::Integer = 1, state::PipelineState, stoptype::StopType = ERROR)
+    x = _search_text(; value, state)
+    m = _regex_match(; name = "custom_re", pattern, value = x, groups, stoptype)
+    texts = m.captures[1:groups]
+    try
+        state.data = parse(texts...)
+    catch e
+        throw(_regex_stop(; name = "custom_re", pattern, value = x, detail = "conversion failed, raw=$(join(texts, ",")), reason=$(sprint(showerror, e))", stoptype))
+    end
     return nothing
 end
 

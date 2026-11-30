@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>base/integrations/hass/hass.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=8d07ab8d">
+  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=7beeabdd">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="base/integrations/hass/hass.jl — HASSapps_JL">
   <meta property="og:title" content="base/integrations/hass/hass.jl — HASSapps_JL">
@@ -87,9 +87,12 @@
           <a href="../../../../api_files/core/logging/">Logging</a>
           <a href="../../../../api_files/core/project_store/">Project store</a>
           <a href="../../../../api_files/core/integration_registry/">Integration registry</a>
-          <a href="../../../../api_files/core/sun_util/">Sun</a>
           <a href="../../../../api_files/core/backoff_util/">Backoff</a>
           <a href="../../../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Sun</span>
+          <a href="../../../../api_files/modules/sun/sun/">Module</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Steps</span>
@@ -121,6 +124,10 @@
           <a href="../../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">OAuth</span>
+          <a href="../../../../api_files/integrations/oauth2/oauth2/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../../api_files/integrations/modbus/modbus/">Module</a>
           <a href="../../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
@@ -150,6 +157,8 @@
             <a href="../../../../api_files/project/apps/a_demo/example1/">Example1</a>
             <a href="../../../../api_files/project/apps/a_demo/example2/">Example2</a>
             <a href="../../../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+            <a href="../../../../api_files/project/apps/a_demo/example_oauth2/">Example Oauth2</a>
+            <a href="../../../../api_files/project/apps/a_demo/example_pyllant/">Example Pyllant</a>
           </div>
           <div class="md-nav-section md-nav-collapsed">
             <span class="md-nav-section-title">a_device</span>
@@ -190,7 +199,7 @@
 <p>Self-contained: it only uses the public engine API (<code class="md-code-inline">fire_event!</code>, <code class="md-code-inline">Engine.events</code>) and keeps its single client in a module variable, so nothing here is added to the engine types or registry.</p>
 <p>One websocket per client: authenticate, subscribe to events, wait until Home Assistant is <code class="md-code-inline">RUNNING</code>, load all states into a local cache, then keep the cache current from <code class="md-code-inline">state_changed</code> events. The client reconnects with a growing delay (<code class="md-code-inline">retry</code> to <code class="md-code-inline">retry_max</code>) and reloads the cache each time.</p>
 <h1 id="Events-fired-on-the-engine-bus" class="md-heading">Events fired on the engine bus<a href="#Events-fired-on-the-engine-bus" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
-<p>Every Home Assistant event is fired under its own <code class="md-code-inline">event_type</code> with the Home Assistant event data plus <code class="md-code-inline">&quot;metadata&quot;</code> (<code class="md-code-inline">origin</code>, <code class="md-code-inline">time_fired</code>, <code class="md-code-inline">context</code>). <code class="md-code-inline">&quot;state_changed&quot;</code> also has <code class="md-code-inline">&quot;entity&quot;</code>, <code class="md-code-inline">&quot;old&quot;</code> and <code class="md-code-inline">&quot;new&quot;</code> (state strings, so core <code class="md-code-inline">TrigState</code> works) and <code class="md-code-inline">&quot;old_state&quot;</code> and <code class="md-code-inline">&quot;new_state&quot;</code> (<code class="md-code-inline">EntityState</code> or <code class="md-code-inline">nothing</code>, with attributes). <code class="md-code-inline">&quot;plugin_started&quot;</code> (cache loaded, data has <code class="md-code-inline">&quot;metadata&quot;</code> = the Home Assistant config) and <code class="md-code-inline">&quot;plugin_stopped&quot;</code> (connection lost) tell an app when to start and stop working.</p>
+<p>Every Home Assistant event is fired under its own <code class="md-code-inline">event_type</code> with the Home Assistant event data plus <code class="md-code-inline">&quot;metadata&quot;</code> (<code class="md-code-inline">origin</code>, <code class="md-code-inline">time_fired</code>, <code class="md-code-inline">context</code>). <code class="md-code-inline">&quot;state_changed&quot;</code> also has <code class="md-code-inline">&quot;entity&quot;</code>, <code class="md-code-inline">&quot;old&quot;</code> and <code class="md-code-inline">&quot;new&quot;</code> (state strings, so core <code class="md-code-inline">TrigState</code> works) and <code class="md-code-inline">&quot;old_state&quot;</code> and <code class="md-code-inline">&quot;new_state&quot;</code> (<code class="md-code-inline">EntityState</code> or <code class="md-code-inline">nothing</code>, with attributes). <code class="md-code-inline">&quot;plugin_started&quot;</code> (cache loaded and one REST call made as warm-up, data has <code class="md-code-inline">&quot;metadata&quot;</code> = the Home Assistant config) and <code class="md-code-inline">&quot;plugin_stopped&quot;</code> (connection lost) tell an app when to start and stop working.</p>
 <h1 id="Usage" class="md-heading">Usage<a href="#Usage" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
 <div class="md-code-block">
 <button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
@@ -892,6 +901,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../../siteinfo.js"></script>
   <script src="../../../../../versions.js"></script>
-  <script src="../../../../assets/materialdocs.js?v=8d07ab8d"></script>
+  <script src="../../../../assets/materialdocs.js?v=7beeabdd"></script>
 </body>
 </html>

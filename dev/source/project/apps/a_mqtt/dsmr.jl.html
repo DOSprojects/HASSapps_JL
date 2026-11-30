@@ -706,13 +706,13 @@ function _step_dsmr_sensor_peak!(s::StepBase.PipelineState, id::AbstractString, 
     value isa AbstractDict &amp;&amp; haskey(value, "t") &amp;&amp; haskey(value, "v") ||
         dsmr_fail("Missing timestamp/value payload for peak sensor update")
     month = Base.parse(Int, Dates.format(ZonedDateTime(unix2datetime(value["t"]), zone; from_utc = true), "yymm"))
-    qpeaks = get!(() -&gt; Dict{String,Any}[], s.state, :qpeak)
+    qpeaks = get!(() -&gt; Dict{String,Any}[], s.vars, :qpeak)
     n = length(qpeaks)
     meanpeak = n == 13 ? sum(p["v"] for p in qpeaks) / 13 : nothing
-    meanpeak === nothing || (s.state[:meanpeak] = meanpeak)
+    meanpeak === nothing || (s.vars[:meanpeak] = meanpeak)
     push!(qpeaks, Dict{String,Any}("m" =&gt; month, "t" =&gt; value["t"], "v" =&gt; value["v"]))
     runmeanpeak = n == 13 ? sum(p["v"] for p in qpeaks[2:end]) / 13 : nothing
-    runmeanpeak === nothing || (s.state[:runmeanpeak] = runmeanpeak)
+    runmeanpeak === nothing || (s.vars[:runmeanpeak] = runmeanpeak)
     s.data = Dict{String,Any}(
         "state" =&gt; value["v"],
         "attr" =&gt; Dict{String,Any}("time" =&gt; value["t"], "peaks" =&gt; qpeaks, "mpeak" =&gt; meanpeak, "rpeak" =&gt; runmeanpeak),
@@ -751,38 +751,38 @@ function on_p1(app, data)
     StepBase.section(s; log = true, stop = StepBase.SILENT) do
         StepRegex.float_re(; state = s, pattern = r"1-0:1.8.1\((\d{6}\.\d{3})\*kWh\)", digits = 3)
         gates[:cons_t1](s)
-        s.state[:cons_t1] = s.data
+        s.vars[:cons_t1] = s.data
         Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_cons_t1", state = s)
     end
     StepBase.section(s; log = true, stop = StepBase.SILENT) do
         StepRegex.float_re(; state = s, pattern = r"1-0:1.8.2\((\d{6}\.\d{3})\*kWh\)", digits = 3)
         gates[:cons_t2](s)
-        s.state[:cons_t2] = s.data
+        s.vars[:cons_t2] = s.data
         Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_cons_t2", state = s)
     end
     StepBase.section(s; log = true) do
-        haskey(s.state, :cons_t1) &amp;&amp; haskey(s.state, :cons_t2) ||
+        haskey(s.vars, :cons_t1) &amp;&amp; haskey(s.vars, :cons_t2) ||
             throw(StepBase.PipelineStop("cons_t1 and cons_t2 readings missing", StepBase.SILENT))
-        s.data = round(s.state[:cons_t1] + s.state[:cons_t2]; digits = 3)
+        s.data = round(s.vars[:cons_t1] + s.vars[:cons_t2]; digits = 3)
         Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_cons", state = s)
     end
     # production T1, T2 and total
     StepBase.section(s; log = true, stop = StepBase.SILENT) do
         StepRegex.float_re(; state = s, pattern = r"1-0:2.8.1\((\d{6}\.\d{3})\*kWh\)", digits = 3)
         gates[:prod_t1](s)
-        s.state[:prod_t1] = s.data
+        s.vars[:prod_t1] = s.data
         Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_prod_t1", state = s)
     end
     StepBase.section(s; log = true, stop = StepBase.SILENT) do
         StepRegex.float_re(; state = s, pattern = r"1-0:2.8.2\((\d{6}\.\d{3})\*kWh\)", digits = 3)
         gates[:prod_t2](s)
-        s.state[:prod_t2] = s.data
+        s.vars[:prod_t2] = s.data
         Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_prod_t2", state = s)
     end
     StepBase.section(s; log = true) do
-        haskey(s.state, :prod_t1) &amp;&amp; haskey(s.state, :prod_t2) ||
+        haskey(s.vars, :prod_t1) &amp;&amp; haskey(s.vars, :prod_t2) ||
             throw(StepBase.PipelineStop("prod_t1 and prod_t2 readings missing", StepBase.SILENT))
-        s.data = round(s.state[:prod_t1] + s.state[:prod_t2]; digits = 3)
+        s.data = round(s.vars[:prod_t1] + s.vars[:prod_t2]; digits = 3)
         Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_prod", state = s)
     end
     # immediate readings: tariff, power, current, voltage, switch position
@@ -824,7 +824,7 @@ function on_p1(app, data)
     end
     StepBase.section(s; log = true, stop = StepBase.SILENT) do
         _step_dsmr_month_peaks!(s, to_tstamp, zone)
-        s.state[:qpeak] = s.data
+        s.vars[:qpeak] = s.data
     end
     StepBase.section(s; log = true) do
         StepRegex.float_and_tstamp_re(;
@@ -836,13 +836,13 @@ function on_p1(app, data)
         _step_dsmr_sensor_peak!(s, "sensor.dsmr_elek_quart_month", zone)
     end
     StepBase.section(s; log = true) do
-        value = get(s.state, :meanpeak, nothing)
+        value = get(s.vars, :meanpeak, nothing)
         value === nothing &amp;&amp; throw(StepBase.PipelineStop("meanpeak not available", StepBase.SILENT))
         s.data = value
         Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_quart_mean", state = s)
     end
     StepBase.section(s; log = true) do
-        value = get(s.state, :runmeanpeak, nothing)
+        value = get(s.vars, :runmeanpeak, nothing)
         value === nothing &amp;&amp; throw(StepBase.PipelineStop("runmeanpeak not available", StepBase.SILENT))
         s.data = value
         Hass.StepHass.set_sensor(; id = "sensor.dsmr_elek_quart_rmean", state = s)

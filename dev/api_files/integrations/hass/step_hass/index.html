@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>base/integrations/hass/step_hass.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=77318c2f">
+  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=d85e7420">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="base/integrations/hass/step_hass.jl — HASSapps_JL">
   <meta property="og:title" content="base/integrations/hass/step_hass.jl — HASSapps_JL">
@@ -87,9 +87,12 @@
           <a href="../../../../api_files/core/logging/">Logging</a>
           <a href="../../../../api_files/core/project_store/">Project store</a>
           <a href="../../../../api_files/core/integration_registry/">Integration registry</a>
-          <a href="../../../../api_files/core/sun_util/">Sun</a>
           <a href="../../../../api_files/core/backoff_util/">Backoff</a>
           <a href="../../../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Sun</span>
+          <a href="../../../../api_files/modules/sun/sun/">Module</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Steps</span>
@@ -121,6 +124,10 @@
           <a href="../../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">OAuth</span>
+          <a href="../../../../api_files/integrations/oauth2/oauth2/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../../api_files/integrations/modbus/modbus/">Module</a>
           <a href="../../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
@@ -150,6 +157,8 @@
             <a href="../../../../api_files/project/apps/a_demo/example1/">Example1</a>
             <a href="../../../../api_files/project/apps/a_demo/example2/">Example2</a>
             <a href="../../../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+            <a href="../../../../api_files/project/apps/a_demo/example_oauth2/">Example Oauth2</a>
+            <a href="../../../../api_files/project/apps/a_demo/example_pyllant/">Example Pyllant</a>
           </div>
           <div class="md-nav-section md-nav-collapsed">
             <span class="md-nav-section-title">a_device</span>
@@ -199,7 +208,7 @@
 <pre><code class="language-julia"></code></pre>
 </div>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L46-L46" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 46-46</a><pre><code class="language-julia">const _LAST_REFRESH = Dict{String,Float64}()</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L48-L48" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 48-48</a><pre><code class="language-julia">const _LAST_REFRESH = Dict{String,Float64}()</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.Hass.StepHass._missing_entity-Tuple{AbstractString, AbstractString, Main.StepBase.StopType}">
 <div class="md-docstring-header">
@@ -209,7 +218,7 @@
 <div class="md-docstring-content">
 <p>Return the stop that ends a run when <code class="md-code-inline">id</code> is not known to Home Assistant.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L54-L55" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 54-55</a><pre><code class="language-julia">_missing_entity(id::AbstractString, action::AbstractString, stoptype::StepBase.StopType) =
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L56-L57" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 56-57</a><pre><code class="language-julia">_missing_entity(id::AbstractString, action::AbstractString, stoptype::StepBase.StopType) =
     StepBase.PipelineStop("Entity $id not found for $action", stoptype)</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.Hass.StepHass.eval_template-Tuple{}">
@@ -231,7 +240,7 @@
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L225-L233" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 225-233</a><pre><code class="language-julia">function eval_template(; expression::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR, variables = nothing)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L251-L259" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 251-259</a><pre><code class="language-julia">function eval_template(; expression::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR, variables = nothing)
     state.data = try
         template_value(client(), expression; variables)
     catch e
@@ -258,7 +267,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L160-L165" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 160-165</a><pre><code class="language-julia">function get_sensor(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L162-L167" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 162-167</a><pre><code class="language-julia">function get_sensor(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
     entity = entity_state(client(), id)
     entity === nothing &amp;&amp; throw(_missing_entity(id, "sensor read", stoptype))
     state.data = entity.state
@@ -282,10 +291,70 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L176-L181" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 176-181</a><pre><code class="language-julia">function get_sensor_attr(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L178-L183" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 178-183</a><pre><code class="language-julia">function get_sensor_attr(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
     entity = entity_state(client(), id)
     entity === nothing &amp;&amp; throw(_missing_entity(id, "sensor read", stoptype))
     state.data = Dict{String,Any}("state" =&gt; entity.state, "attr" =&gt; deepcopy(entity.attributes))
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.StepHass.get_sensors_attr-Tuple{}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.StepHass.get_sensors_attr</code><span class="md-kind">function</span><span class="md-docstring-sig">get_sensors_attr(; state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR, ids = nothing)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Replace <code class="md-code-inline">data</code> with <code class="md-code-inline">Dict(id =&gt; Dict(&quot;state&quot; =&gt; ..., &quot;attr&quot; =&gt; ...))</code> for several entities, from the cache. The attributes are copies. Without <code class="md-code-inline">ids</code>, <code class="md-code-inline">data</code> must be a vector of entity IDs, e.g. from <a href="../../../../api_files/integrations/hass/step_hass/#Main.Hass.StepHass.list_entities-Tuple{}"><code class="md-code-inline">list_entities</code></a>. Entities that are not known to Home Assistant are left out of the result, so compare the keys with the IDs when every entity is required. An invalid <code class="md-code-inline">ids</code> or <code class="md-code-inline">data</code> stops the run with <code class="md-code-inline">stoptype</code>.</p>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">state::StepBase.PipelineState</code>: the run state, <code class="md-code-inline">data</code> is replaced.</p>
+</li>
+<li><p><code class="md-code-inline">stoptype::StepBase.StopType=ERROR</code>: stop type when <code class="md-code-inline">ids</code> or <code class="md-code-inline">data</code> is not a vector of entity IDs.</p>
+</li>
+<li><p><code class="md-code-inline">ids=nothing</code>: vector of entity IDs; <code class="md-code-inline">nothing</code> uses <code class="md-code-inline">data</code>.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L195-L207" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 195-207</a><pre><code class="language-julia">function get_sensors_attr(; state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR, ids = nothing)
+    list = ids === nothing ? state.data : ids
+    list isa AbstractVector{&lt;:AbstractString} || throw(StepBase.PipelineStop("Entity IDs must be a vector of strings, got $(typeof(list))", stoptype))
+    c = client()
+    result = Dict{String,Any}()
+    for id in list
+        entity = entity_state(c, id)
+        entity === nothing &amp;&amp; continue
+        result[id] = Dict{String,Any}("state" =&gt; entity.state, "attr" =&gt; deepcopy(entity.attributes))
+    end
+    state.data = result
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.Hass.StepHass.list_entities-Tuple{}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.StepHass.list_entities</code><span class="md-kind">function</span><span class="md-docstring-sig">list_entities(; platform::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Replace <code class="md-code-inline">data</code> with the entity IDs of one Home Assistant integration (platform), e.g. <code class="md-code-inline">&quot;mypyllant&quot;</code>, as a <code class="md-code-inline">Vector{String}</code>. A failed request, or a platform without entities (usually a wrong platform name), stops the run with <code class="md-code-inline">stoptype</code>.</p>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">platform::AbstractString</code>: integration name as in the entity registry.</p>
+</li>
+<li><p><code class="md-code-inline">state::StepBase.PipelineState</code>: the run state, <code class="md-code-inline">data</code> is replaced.</p>
+</li>
+<li><p><code class="md-code-inline">stoptype::StepBase.StopType=ERROR</code>: stop type when the request fails or the platform has no entities.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L270-L280" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 270-280</a><pre><code class="language-julia">function list_entities(; platform::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
+    ids = try
+        template_value(client(), "integration_entities(platform)"; variables = Dict("platform" =&gt; platform))
+    catch e
+        e isa HassError || rethrow()
+        throw(StepBase.PipelineStop("Entity list of $platform failed: $(e.message)", stoptype))
+    end
+    ids isa AbstractVector &amp;&amp; !isempty(ids) || throw(StepBase.PipelineStop("No entities for platform $platform", stoptype))
+    state.data = String[string(id) for id in ids]
     return nothing
 end</code></pre></div>
 </div>
@@ -312,7 +381,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L247-L265" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 247-265</a><pre><code class="language-julia">function read_history(;
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L294-L312" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 294-312</a><pre><code class="language-julia">function read_history(;
     ids = nothing,
     state::StepBase.PipelineState,
     stoptype::StepBase.StopType = StepBase.ERROR,
@@ -355,7 +424,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L195-L213" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 195-213</a><pre><code class="language-julia">function run_service(;
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L221-L239" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 221-239</a><pre><code class="language-julia">function run_service(;
     service::AbstractString,
     state::StepBase.PipelineState,
     stoptype::StepBase.StopType = StepBase.ERROR,
@@ -392,7 +461,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L102-L109" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 102-109</a><pre><code class="language-julia">function set_binary_sensor(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L104-L111" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 104-111</a><pre><code class="language-julia">function set_binary_sensor(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
     state.data isa Bool ||
         throw(StepBase.PipelineStop("set_binary_sensor needs a Bool, got $(repr(state.data)); use to_bool first", stoptype))
     c = client()
@@ -418,7 +487,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L120-L130" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 120-130</a><pre><code class="language-julia">function set_refresh(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L122-L132" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 122-132</a><pre><code class="language-julia">function set_refresh(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
     now_ts = time()
     previous = lock(_REFRESH_LOCK) do
         old = get(_LAST_REFRESH, id, nothing)
@@ -447,7 +516,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L66-L72" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 66-72</a><pre><code class="language-julia">function set_sensor(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L68-L74" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 68-74</a><pre><code class="language-julia">function set_sensor(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
     state.data === nothing &amp;&amp; throw(StepBase.PipelineStop("No value for $id", StepBase.SILENT))
     c = client()
     entity_exists(c, id) || throw(_missing_entity(id, "sensor update", stoptype))
@@ -472,7 +541,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L83-L92" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 83-92</a><pre><code class="language-julia">function set_sensor_attr(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L85-L94" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 85-94</a><pre><code class="language-julia">function set_sensor_attr(; id::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
     state.data isa AbstractDict ||
         throw(StepBase.PipelineStop("set_sensor_attr needs a dictionary with \"state\" and \"attr\", got $(repr(state.data))", stoptype))
     c = client()
@@ -500,7 +569,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L141-L150" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 141-150</a><pre><code class="language-julia">function set_timestamp(; prefix::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/step_hass.jl.html#L143-L152" target="_blank" rel="noopener">base/integrations/hass/step_hass.jl, lines 143-152</a><pre><code class="language-julia">function set_timestamp(; prefix::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
     set_sensor(; id = "$(prefix)_timestamp", state, stoptype)
     data = state.data
     try
@@ -528,6 +597,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../../siteinfo.js"></script>
   <script src="../../../../../versions.js"></script>
-  <script src="../../../../assets/materialdocs.js?v=77318c2f"></script>
+  <script src="../../../../assets/materialdocs.js?v=d85e7420"></script>
 </body>
 </html>

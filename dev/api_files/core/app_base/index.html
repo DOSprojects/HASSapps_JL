@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>base/core/app_base.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../assets/materialdocs.css?v=41efd163">
+  <link rel="stylesheet" href="../../../assets/materialdocs.css?v=27246c1e">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="base/core/app_base.jl — HASSapps_JL">
   <meta property="og:title" content="base/core/app_base.jl — HASSapps_JL">
@@ -87,9 +87,12 @@
           <a href="../../../api_files/core/logging/">Logging</a>
           <a href="../../../api_files/core/project_store/">Project store</a>
           <a href="../../../api_files/core/integration_registry/">Integration registry</a>
-          <a href="../../../api_files/core/sun_util/">Sun</a>
           <a href="../../../api_files/core/backoff_util/">Backoff</a>
           <a href="../../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Sun</span>
+          <a href="../../../api_files/modules/sun/sun/">Module</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Steps</span>
@@ -121,6 +124,10 @@
           <a href="../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">OAuth</span>
+          <a href="../../../api_files/integrations/oauth2/oauth2/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../api_files/integrations/modbus/modbus/">Module</a>
           <a href="../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
@@ -150,6 +157,8 @@
             <a href="../../../api_files/project/apps/a_demo/example1/">Example1</a>
             <a href="../../../api_files/project/apps/a_demo/example2/">Example2</a>
             <a href="../../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+            <a href="../../../api_files/project/apps/a_demo/example_oauth2/">Example Oauth2</a>
+            <a href="../../../api_files/project/apps/a_demo/example_pyllant/">Example Pyllant</a>
           </div>
           <div class="md-nav-section md-nav-collapsed">
             <span class="md-nav-section-title">a_device</span>
@@ -229,7 +238,17 @@
 <div class="md-docstring-content">
 <p>Supertype of the engine, so <code class="md-code-inline">AppContext</code> can refer to it before <code class="md-code-inline">Engine</code> is defined.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L31-L31" target="_blank" rel="noopener">base/core/app_base.jl, lines 31-31</a><pre><code class="language-julia">abstract type AbstractEngine end</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L37-L37" target="_blank" rel="noopener">base/core/app_base.jl, lines 37-37</a><pre><code class="language-julia">abstract type AbstractEngine end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.AbstractScheduledTrigger">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-abstract-type"><code>Main.HA_Core.AbstractScheduledTrigger</code><span class="md-kind">abstract type</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Supertype of triggers that fire at a local wall-clock time. A subtype only adds a <code class="md-code-inline">next_fire(trig, store, from)</code> method; the core arms the timer, runs the callback and arms the next run.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L34-L34" target="_blank" rel="noopener">base/core/app_base.jl, lines 34-34</a><pre><code class="language-julia">abstract type AbstractScheduledTrigger &lt;: AbstractTrigger end</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core.AbstractTrigger">
 <div class="md-docstring-header">
@@ -270,7 +289,7 @@
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L47-L57" target="_blank" rel="noopener">base/core/app_base.jl, lines 47-57</a><pre><code class="language-julia">struct AppConfig
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L53-L63" target="_blank" rel="noopener">base/core/app_base.jl, lines 53-63</a><pre><code class="language-julia">struct AppConfig
     log_file::String
     log_level::LogLevel
     log_size::Union{Nothing,Int}
@@ -311,7 +330,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L73-L93" target="_blank" rel="noopener">base/core/app_base.jl, lines 73-93</a><pre><code class="language-julia">AppConfig(;
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L79-L99" target="_blank" rel="noopener">base/core/app_base.jl, lines 79-99</a><pre><code class="language-julia">AppConfig(;
     log_file::AbstractString = "",
     log_level::Union{AbstractString,LogLevel} = "INFO",
     log_size::Union{Nothing,AbstractString} = nothing,
@@ -364,7 +383,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L124-L135" target="_blank" rel="noopener">base/core/app_base.jl, lines 124-135</a><pre><code class="language-julia">mutable struct AppContext
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L130-L141" target="_blank" rel="noopener">base/core/app_base.jl, lines 130-141</a><pre><code class="language-julia">mutable struct AppContext
     name::String
     engine::AbstractEngine
     config::AppConfig
@@ -394,7 +413,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L103-L107" target="_blank" rel="noopener">base/core/app_base.jl, lines 103-107</a><pre><code class="language-julia">mutable struct _TriggerHandle
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L109-L113" target="_blank" rel="noopener">base/core/app_base.jl, lines 109-113</a><pre><code class="language-julia">mutable struct _TriggerHandle
     key::String
     trig::AbstractTrigger
     handle::Any
@@ -408,7 +427,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Return the current project local time of an app as ISO 8601 text, see <code class="md-code-inline">TimeUtil.localtime_iso</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L158-L158" target="_blank" rel="noopener">base/core/app_base.jl, lines 158-158</a><pre><code class="language-julia">TimeUtil.localtime_iso(app::AbstractApp) = localtime_iso(context(app).store.local_time)</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L164-L164" target="_blank" rel="noopener">base/core/app_base.jl, lines 164-164</a><pre><code class="language-julia">TimeUtil.localtime_iso(app::AbstractApp) = localtime_iso(context(app).store.local_time)</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core.app_config-Tuple{Type{&lt;:AbstractApp}}">
 <div class="md-docstring-header">
@@ -418,7 +437,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Return configuration for an app type, including its required log directory.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L167-L167" target="_blank" rel="noopener">base/core/app_base.jl, lines 167-167</a><pre><code class="language-julia">app_config(::Type{&lt;:AbstractApp}) = AppConfig()</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L173-L173" target="_blank" rel="noopener">base/core/app_base.jl, lines 173-173</a><pre><code class="language-julia">app_config(::Type{&lt;:AbstractApp}) = AppConfig()</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core.app_counters-Tuple{AbstractApp}">
 <div class="md-docstring-header">
@@ -428,7 +447,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Retry and reconnect counters of the links of an app, shown in the health sensor; an app with links overrides this.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L170-L170" target="_blank" rel="noopener">base/core/app_base.jl, lines 170-170</a><pre><code class="language-julia">app_counters(::AbstractApp) = (; retry = 0, reconn = 0)</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L176-L176" target="_blank" rel="noopener">base/core/app_base.jl, lines 176-176</a><pre><code class="language-julia">app_counters(::AbstractApp) = (; retry = 0, reconn = 0)</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core.app_names-Tuple{AbstractApp}">
 <div class="md-docstring-header">
@@ -438,7 +457,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Names under which an app shows in the health sensor; empty means the name of the app file. An app that drives several devices overrides this.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L173-L173" target="_blank" rel="noopener">base/core/app_base.jl, lines 173-173</a><pre><code class="language-julia">app_names(::AbstractApp) = String[]</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L179-L179" target="_blank" rel="noopener">base/core/app_base.jl, lines 179-179</a><pre><code class="language-julia">app_names(::AbstractApp) = String[]</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core.context-Tuple{AbstractApp}">
 <div class="md-docstring-header">
@@ -448,7 +467,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Return the <code class="md-code-inline">AppContext</code> of an app.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L155-L155" target="_blank" rel="noopener">base/core/app_base.jl, lines 155-155</a><pre><code class="language-julia">context(app::AbstractApp) = app.ctx</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L161-L161" target="_blank" rel="noopener">base/core/app_base.jl, lines 161-161</a><pre><code class="language-julia">context(app::AbstractApp) = app.ctx</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core.initialize!-Tuple{AbstractApp}">
 <div class="md-docstring-header">
@@ -458,7 +477,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Called once when the app starts or reloads. Register triggers here with <code class="md-code-inline">add_handle!</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L161-L161" target="_blank" rel="noopener">base/core/app_base.jl, lines 161-161</a><pre><code class="language-julia">initialize!(::AbstractApp) = nothing</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L167-L167" target="_blank" rel="noopener">base/core/app_base.jl, lines 167-167</a><pre><code class="language-julia">initialize!(::AbstractApp) = nothing</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core.terminate!-Tuple{AbstractApp}">
 <div class="md-docstring-header">
@@ -468,7 +487,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Called when the app stops or reloads. Handles are removed afterwards, so only clean up other resources.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L164-L164" target="_blank" rel="noopener">base/core/app_base.jl, lines 164-164</a><pre><code class="language-julia">terminate!(::AbstractApp) = nothing</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/app_base.jl.html#L170-L170" target="_blank" rel="noopener">base/core/app_base.jl, lines 170-170</a><pre><code class="language-julia">terminate!(::AbstractApp) = nothing</code></pre></div>
 </div>
       </article>
       <footer class="md-footer">
@@ -487,6 +506,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../siteinfo.js"></script>
   <script src="../../../../versions.js"></script>
-  <script src="../../../assets/materialdocs.js?v=41efd163"></script>
+  <script src="../../../assets/materialdocs.js?v=27246c1e"></script>
 </body>
 </html>

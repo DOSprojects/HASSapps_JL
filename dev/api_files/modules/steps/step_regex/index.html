@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>base/modules/steps/step_regex.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=6225fe0d">
+  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=9afdc5d9">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="base/modules/steps/step_regex.jl — HASSapps_JL">
   <meta property="og:title" content="base/modules/steps/step_regex.jl — HASSapps_JL">
@@ -87,9 +87,12 @@
           <a href="../../../../api_files/core/logging/">Logging</a>
           <a href="../../../../api_files/core/project_store/">Project store</a>
           <a href="../../../../api_files/core/integration_registry/">Integration registry</a>
-          <a href="../../../../api_files/core/sun_util/">Sun</a>
           <a href="../../../../api_files/core/backoff_util/">Backoff</a>
           <a href="../../../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Sun</span>
+          <a href="../../../../api_files/modules/sun/sun/">Module</a>
         </div>
         <div class="md-nav-section">
           <span class="md-nav-section-title">Steps</span>
@@ -121,6 +124,10 @@
           <a href="../../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">OAuth</span>
+          <a href="../../../../api_files/integrations/oauth2/oauth2/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../../api_files/integrations/modbus/modbus/">Module</a>
           <a href="../../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
@@ -150,6 +157,8 @@
             <a href="../../../../api_files/project/apps/a_demo/example1/">Example1</a>
             <a href="../../../../api_files/project/apps/a_demo/example2/">Example2</a>
             <a href="../../../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+            <a href="../../../../api_files/project/apps/a_demo/example_oauth2/">Example Oauth2</a>
+            <a href="../../../../api_files/project/apps/a_demo/example_pyllant/">Example Pyllant</a>
           </div>
           <div class="md-nav-section md-nav-collapsed">
             <span class="md-nav-section-title">a_device</span>
@@ -196,6 +205,8 @@
 </li>
 <li><p><code class="md-code-inline">float_and_tstamp_re(pattern, digits; parse)</code>: <code class="md-code-inline">Dict(&quot;t&quot; =&gt; timestamp, &quot;v&quot; =&gt; float)</code> of capture groups 1 (timestamp) and 2 (float).</p>
 </li>
+<li><p><code class="md-code-inline">custom_re(pattern, parse; groups)</code>: whatever <code class="md-code-inline">parse(group1, group2, ...)</code> returns, for values the other steps do not cover.</p>
+</li>
 <li><p><code class="md-code-inline">_regex_stop</code>, <code class="md-code-inline">_regex_match</code>, <code class="md-code-inline">_utc_tstamp</code>, <code class="md-code-inline">_captured_tstamp</code>, <code class="md-code-inline">_captured_float</code>: internal helpers.</p>
 </li>
 </ul>
@@ -208,7 +219,7 @@
 <div class="md-docstring-content">
 <p>Convert captured <code class="md-code-inline">text</code> to a float rounded to <code class="md-code-inline">digits</code> decimals; a failing conversion stops with <code class="md-code-inline">ERROR</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L83-L87" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 83-87</a><pre><code class="language-julia">function _captured_float(; name::AbstractString, pattern::Regex, text::AbstractString, digits::Integer, state::PipelineState)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L84-L88" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 84-88</a><pre><code class="language-julia">function _captured_float(; name::AbstractString, pattern::Regex, text::AbstractString, digits::Integer, state::PipelineState)
     v = tryparse(Float64, text)
     v === nothing &amp;&amp; throw(_regex_stop(; name, pattern, value = state.data, detail = "conversion failed, raw=$text", stoptype = ERROR))
     return round(v; digits)
@@ -222,7 +233,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Convert captured timestamp <code class="md-code-inline">text</code> with <code class="md-code-inline">parse</code> to a UNIX timestamp; a failing conversion stops with <code class="md-code-inline">ERROR</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L66-L80" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 66-80</a><pre><code class="language-julia">function _captured_tstamp(; name::AbstractString, pattern::Regex, text::AbstractString, parse, state::PipelineState)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L67-L81" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 67-81</a><pre><code class="language-julia">function _captured_tstamp(; name::AbstractString, pattern::Regex, text::AbstractString, parse, state::PipelineState)
     try
         return trunc(Int, parse(text))
     catch e
@@ -246,7 +257,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>The match of <code class="md-code-inline">pattern</code> in the buffer; stops when the buffer is no text, nothing matches or fewer than <code class="md-code-inline">groups</code> groups took part.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L49-L56" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 49-56</a><pre><code class="language-julia">function _regex_match(; name::AbstractString, pattern::Regex, value, groups::Integer, stoptype::StopType)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L50-L57" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 50-57</a><pre><code class="language-julia">function _regex_match(; name::AbstractString, pattern::Regex, value, groups::Integer, stoptype::StopType)
     value isa AbstractString || throw(_regex_stop(; name, pattern, value, detail = "needs a text buffer", stoptype))
     m = match(pattern, value)
     m === nothing &amp;&amp; throw(_regex_stop(; name, pattern, value, detail = "no match", stoptype))
@@ -263,7 +274,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Return the stop that ends a run when <code class="md-code-inline">pattern</code> failed, with the pattern and the start of the buffer in the message.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L42-L43" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 42-43</a><pre><code class="language-julia">_regex_stop(; name::AbstractString, pattern::Regex, value, detail::AbstractString, stoptype::StopType) =
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L43-L44" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 43-44</a><pre><code class="language-julia">_regex_stop(; name::AbstractString, pattern::Regex, value, detail::AbstractString, stoptype::StopType) =
     PipelineStop("$name $detail, pattern=$(pattern.pattern), payload=$(first(repr(value), 240))", stoptype)</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.StepRegex._search_text-Tuple{}">
@@ -274,7 +285,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Return the text to search: <code class="md-code-inline">value</code>, or <code class="md-code-inline">state.buffer</code> when <code class="md-code-inline">value</code> is <code class="md-code-inline">NaN</code> (not given).</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L46-L46" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 46-46</a><pre><code class="language-julia">_search_text(; value = NaN, state::PipelineState) = value isa Real &amp;&amp; isnan(value) ? state.buffer : value</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L47-L47" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 47-47</a><pre><code class="language-julia">_search_text(; value = NaN, state::PipelineState) = value isa Real &amp;&amp; isnan(value) ? state.buffer : value</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.StepRegex._utc_tstamp-Tuple{AbstractString}">
 <div class="md-docstring-header">
@@ -284,10 +295,46 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Convert UTC <code class="md-code-inline">yymmddHHMMSS</code> text to a UNIX timestamp; the default <code class="md-code-inline">parse</code> of the timestamp steps.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L59-L63" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 59-63</a><pre><code class="language-julia">function _utc_tstamp(text::AbstractString)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L60-L64" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 60-64</a><pre><code class="language-julia">function _utc_tstamp(text::AbstractString)
     state = PipelineState(text)
     timestr_to_tstamp(; state, value = text, pattern = "yymmddHHMMSS")
     return state.data
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.StepRegex.custom_re-Tuple{}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.StepRegex.custom_re</code><span class="md-kind">function</span><span class="md-docstring-sig">custom_re(; value = NaN, pattern::Regex, parse, groups::Integer = 1, state::PipelineState, stoptype::StopType = ERROR)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Set <code class="md-code-inline">data</code> to what <code class="md-code-inline">parse</code> makes of the capture groups of <code class="md-code-inline">pattern</code>, searched in <code class="md-code-inline">value</code>. Use it when none of the other regex steps fits, for example a text value, a scaled number or a tuple of several groups.</p>
+<p><code class="md-code-inline">parse</code> is called with the captured texts as separate arguments: <code class="md-code-inline">parse(group1, group2, ...)</code>. Its result becomes <code class="md-code-inline">data</code>.</p>
+<p><strong>Keywords</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">value=NaN</code>: the text to search; when <code class="md-code-inline">NaN</code> the step searches <code class="md-code-inline">buffer</code> instead.</p>
+</li>
+<li><p><code class="md-code-inline">pattern::Regex</code>: pattern with at least <code class="md-code-inline">groups</code> capture groups.</p>
+</li>
+<li><p><code class="md-code-inline">parse</code>: function that converts the captured texts to the result; it throws to reject a value.</p>
+</li>
+<li><p><code class="md-code-inline">groups::Integer=1</code>: number of capture groups passed to <code class="md-code-inline">parse</code>.</p>
+</li>
+<li><p><code class="md-code-inline">state::PipelineState</code>: the run state, <code class="md-code-inline">data</code> is set.</p>
+</li>
+<li><p><code class="md-code-inline">stoptype::StopType=ERROR</code>: stop type when there is no match or <code class="md-code-inline">parse</code> throws.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L188-L198" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 188-198</a><pre><code class="language-julia">function custom_re(; value = NaN, pattern::Regex, parse, groups::Integer = 1, state::PipelineState, stoptype::StopType = ERROR)
+    x = _search_text(; value, state)
+    m = _regex_match(; name = "custom_re", pattern, value = x, groups, stoptype)
+    texts = m.captures[1:groups]
+    try
+        state.data = parse(texts...)
+    catch e
+        throw(_regex_stop(; name = "custom_re", pattern, value = x, detail = "conversion failed, raw=$(join(texts, ",")), reason=$(sprint(showerror, e))", stoptype))
+    end
+    return nothing
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.StepRegex.float_and_tstamp_re-Tuple{}">
@@ -313,7 +360,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L157-L171" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 157-171</a><pre><code class="language-julia">function float_and_tstamp_re(;
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L158-L172" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 158-172</a><pre><code class="language-julia">function float_and_tstamp_re(;
     value = NaN,
     pattern::Regex,
     digits::Integer,
@@ -350,7 +397,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L121-L126" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 121-126</a><pre><code class="language-julia">function float_re(; value = NaN, pattern::Regex, digits::Integer, state::PipelineState, stoptype::StopType = ERROR)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L122-L127" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 122-127</a><pre><code class="language-julia">function float_re(; value = NaN, pattern::Regex, digits::Integer, state::PipelineState, stoptype::StopType = ERROR)
     x = _search_text(; value, state)
     m = _regex_match(; name = "float_re", pattern, value = x, groups = 1, stoptype)
     state.data = _captured_float(; name = "float_re", pattern, text = m.captures[1], digits, state)
@@ -376,7 +423,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L102-L109" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 102-109</a><pre><code class="language-julia">function int_re(; value = NaN, pattern::Regex, state::PipelineState, stoptype::StopType = ERROR)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L103-L110" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 103-110</a><pre><code class="language-julia">function int_re(; value = NaN, pattern::Regex, state::PipelineState, stoptype::StopType = ERROR)
     x = _search_text(; value, state)
     m = _regex_match(; name = "int_re", pattern, value = x, groups = 1, stoptype)
     v = tryparse(Int, m.captures[1])
@@ -406,7 +453,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L138-L143" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 138-143</a><pre><code class="language-julia">function tstamp_re(; value = NaN, pattern::Regex, parse = _utc_tstamp, state::PipelineState, stoptype::StopType = ERROR)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/modules/steps/step_regex.jl.html#L139-L144" target="_blank" rel="noopener">base/modules/steps/step_regex.jl, lines 139-144</a><pre><code class="language-julia">function tstamp_re(; value = NaN, pattern::Regex, parse = _utc_tstamp, state::PipelineState, stoptype::StopType = ERROR)
     x = _search_text(; value, state)
     m = _regex_match(; name = "tstamp_re", pattern, value = x, groups = 1, stoptype)
     state.data = _captured_tstamp(; name = "tstamp_re", pattern, text = m.captures[1], parse, state)
@@ -430,6 +477,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../../siteinfo.js"></script>
   <script src="../../../../../versions.js"></script>
-  <script src="../../../../assets/materialdocs.js?v=6225fe0d"></script>
+  <script src="../../../../assets/materialdocs.js?v=9afdc5d9"></script>
 </body>
 </html>

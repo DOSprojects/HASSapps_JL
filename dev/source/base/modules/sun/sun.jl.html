@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>base/core/sun_util.jl</title>
+<html><head><meta charset="utf-8"><title>base/modules/sun/sun.jl</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
 <style>
 body { margin: 0; background: #000; color: #e6edf3; font: 13px/20px Consolas, "Courier New", monospace; }
@@ -11,7 +11,7 @@ pre { margin: 0; flex: 1; overflow-x: auto; }
 pre code.hljs { padding: 0; background: transparent; font: inherit; line-height: 20px; }
 #mark { position: absolute; left: 0; right: 0; background: rgba(88, 166, 255, 0.18); pointer-events: none; display: none; }
 </style></head><body>
-<h1>base/core/sun_util.jl</h1>
+<h1>base/modules/sun/sun.jl</h1>
 <div class="wrap"><div id="mark"></div>
 <div class="gutter"><a id="L1" href="#L1">1</a>
 <a id="L2" href="#L2">2</a>
@@ -47,22 +47,86 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L32" href="#L32">32</a>
 <a id="L33" href="#L33">33</a>
 <a id="L34" href="#L34">34</a>
-<a id="L35" href="#L35">35</a></div>
+<a id="L35" href="#L35">35</a>
+<a id="L36" href="#L36">36</a>
+<a id="L37" href="#L37">37</a>
+<a id="L38" href="#L38">38</a>
+<a id="L39" href="#L39">39</a>
+<a id="L40" href="#L40">40</a>
+<a id="L41" href="#L41">41</a>
+<a id="L42" href="#L42">42</a>
+<a id="L43" href="#L43">43</a>
+<a id="L44" href="#L44">44</a>
+<a id="L45" href="#L45">45</a>
+<a id="L46" href="#L46">46</a>
+<a id="L47" href="#L47">47</a>
+<a id="L48" href="#L48">48</a>
+<a id="L49" href="#L49">49</a>
+<a id="L50" href="#L50">50</a>
+<a id="L51" href="#L51">51</a>
+<a id="L52" href="#L52">52</a>
+<a id="L53" href="#L53">53</a>
+<a id="L54" href="#L54">54</a>
+<a id="L55" href="#L55">55</a>
+<a id="L56" href="#L56">56</a>
+<a id="L57" href="#L57">57</a>
+<a id="L58" href="#L58">58</a>
+<a id="L59" href="#L59">59</a>
+<a id="L60" href="#L60">60</a>
+<a id="L61" href="#L61">61</a>
+<a id="L62" href="#L62">62</a>
+<a id="L63" href="#L63">63</a>
+<a id="L64" href="#L64">64</a>
+<a id="L65" href="#L65">65</a>
+<a id="L66" href="#L66">66</a>
+<a id="L67" href="#L67">67</a></div>
 <pre><code class="language-julia">"""
-Sunrise and sunset times.
+Sunrise and sunset times, and the `TrigSun` trigger.
 
-Computes the time of sunrise or sunset for a date and place, for the `TrigSun` trigger in `triggers.jl`. It uses the almanac algorithm for the Sun's position (sunrise and sunset when the Sun's centre is 90.833 degrees from the zenith, which includes refraction), accurate to a few minutes.
+Computes the time of sunrise or sunset for a date and place, and fires a callback every day at sunrise or sunset. It uses the almanac algorithm for the Sun's position (sunrise and sunset when the Sun's centre is 90.833 degrees from the zenith, which includes refraction), accurate to a few minutes.
 
-Functions:
+`TrigSun` is a wall-clock trigger: it subtypes `HA_Core.AbstractScheduledTrigger` and adds a `next_fire` method, so the core arms its timer like that of `TrigDaily`. The place comes from `[location]` in `project.toml`. List `"sun"` under `[modules].core` and write `using .Sun` in an app that uses it.
+
+Types and functions:
+- `TrigSun(event, offset)`: runs the callback every day at `:sunrise` or `:sunset`, shifted by `offset` minutes.
 - `sun_time(date, latitude, longitude, event)`: UTC `DateTime` of `:sunrise` or `:sunset`, or `nothing` when the sun does not rise or set that day (polar day or night).
-
-The nested module `HA_Core.SunUtil`.
 """
-module SunUtil
+module Sun
 
-export sun_time
+export TrigSun, sun_time
 
 using Dates
+import ..HA_Core: AbstractScheduledTrigger, ProjectStore, next_fire
+
+"""
+Fires the callback every day at `:sunrise` or `:sunset`, shifted by `offset` minutes.
+
+# Fields
+- `event::Symbol`: `:sunrise` or `:sunset`.
+- `offset::Float64`: Shift in minutes; negative runs earlier.
+"""
+struct TrigSun &lt;: AbstractScheduledTrigger
+    event::Symbol
+    offset::Float64
+    TrigSun(event::Symbol, offset::Real = 0) =
+        event in (:sunrise, :sunset) ? new(event, offset) :
+        error("TrigSun event must be :sunrise or :sunset")
+end
+
+"Local time of the next sunrise or sunset, shifted by the trigger offset, after `from`; an error when none follows within 3 days."
+function next_fire(trig::TrigSun, store::ProjectStore, from::DateTime)
+    location = store.config["location"]
+    offset = Minute(round(Int, Dates.value(now() - now(UTC)) / 60_000))
+    from_utc = from - offset
+    shift = Millisecond(round(Int, trig.offset * 60_000))
+    for day = Date(from_utc):Day(1):(Date(from_utc)+Day(2))
+        t = sun_time(day, location["latitude"], location["longitude"], trig.event)
+        t === nothing &amp;&amp; continue
+        t += shift
+        t &gt; from_utc &amp;&amp; return t + offset
+    end
+    error("No $(trig.event) within the next 3 days")
+end
 
 "UTC time of `:sunrise` or `:sunset` on `date`, or `nothing` when the sun does not rise or set."
 function sun_time(date::Date, latitude::Real, longitude::Real, event::Symbol)
@@ -82,7 +146,7 @@ function sun_time(date::Date, latitude::Real, longitude::Real, event::Symbol)
     return DateTime(date) + Millisecond(round(Int, utc_hours * 3_600_000))
 end
 
-end # module SunUtil</code></pre></div>
+end # module Sun</code></pre></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
 <script>

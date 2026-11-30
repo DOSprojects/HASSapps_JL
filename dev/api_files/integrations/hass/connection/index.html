@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>base/integrations/hass/connection.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=425ac028">
+  <link rel="stylesheet" href="../../../../assets/materialdocs.css?v=b0576c81">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="base/integrations/hass/connection.jl — HASSapps_JL">
   <meta property="og:title" content="base/integrations/hass/connection.jl — HASSapps_JL">
@@ -87,9 +87,12 @@
           <a href="../../../../api_files/core/logging/">Logging</a>
           <a href="../../../../api_files/core/project_store/">Project store</a>
           <a href="../../../../api_files/core/integration_registry/">Integration registry</a>
-          <a href="../../../../api_files/core/sun_util/">Sun</a>
           <a href="../../../../api_files/core/backoff_util/">Backoff</a>
           <a href="../../../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Sun</span>
+          <a href="../../../../api_files/modules/sun/sun/">Module</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Steps</span>
@@ -121,6 +124,10 @@
           <a href="../../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">OAuth</span>
+          <a href="../../../../api_files/integrations/oauth2/oauth2/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../../api_files/integrations/modbus/modbus/">Module</a>
           <a href="../../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
@@ -150,6 +157,8 @@
             <a href="../../../../api_files/project/apps/a_demo/example1/">Example1</a>
             <a href="../../../../api_files/project/apps/a_demo/example2/">Example2</a>
             <a href="../../../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+            <a href="../../../../api_files/project/apps/a_demo/example_oauth2/">Example Oauth2</a>
+            <a href="../../../../api_files/project/apps/a_demo/example_pyllant/">Example Pyllant</a>
           </div>
           <div class="md-nav-section md-nav-collapsed">
             <span class="md-nav-section-title">a_device</span>
@@ -201,6 +210,30 @@
 </ol>
 <p>The app monitor is wired in here too: <code class="md-code-inline">publish_monitor</code> writes the app status to a sensor entity and <code class="md-code-inline">run_monitor_command</code> runs commands typed into a helper entity (see <code class="md-code-inline">start!</code>).</p>
 <p>Entry points: <code class="md-code-inline">start!</code>, <code class="md-code-inline">stop!</code> and <code class="md-code-inline">client</code>. Everything else is internal to the module. Never log the access token.</p>
+<div class="md-docstring" id="Main.Hass._warm_up_rest!-Tuple{Main.Hass.Client}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.Hass._warm_up_rest!</code><span class="md-kind">function</span><span class="md-docstring-sig">_warm_up_rest!(c::Client)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Make one <code class="md-code-inline">GET api/</code> call before the client is marked connected and log its duration. The first REST call of a process sets up the HTTP connection and compiles the HTTP code, which can exceed the connect timeout and pause the REST calls of every app. A failure is logged and does not stop the setup; the REST pause it opens is cleared by <code class="md-code-inline">setup</code>.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L292-L301" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 292-301</a><pre><code class="language-julia">function _warm_up_rest!(c::Client)
+    started = time()
+    try
+        rest(c, "GET", "api/")
+        @info "Home Assistant REST warm-up" seconds = round(time() - started; digits = 2)
+    catch e
+        @warn "Home Assistant REST warm-up failed" seconds = round(time() - started; digits = 2) exception = e
+    end
+    return nothing
+end</code></pre></div>
+</div>
 <div class="md-docstring" id="Main.Hass.authenticate-Tuple{Any, String}">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding md-kind-function"><code>Main.Hass.authenticate</code><span class="md-kind">function</span><span class="md-docstring-sig">authenticate(ws, token::String)</span></h4>
@@ -216,7 +249,7 @@
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L336-L343" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 336-343</a><pre><code class="language-julia">function authenticate(ws, token::String)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L356-L363" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 356-363</a><pre><code class="language-julia">function authenticate(ws, token::String)
     msg = parse_msg(HTTP.WebSockets.receive(ws))
     get(msg, "type", "") == "auth_required" ||
         error("Unexpected first message from Home Assistant")
@@ -233,7 +266,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>The client started with <a href="../../../../api_files/integrations/hass/connection/#Main.Hass.start!-Tuple{Engine}"><code class="md-code-inline">start!</code></a>. Use it once in <code class="md-code-inline">initialize!</code>: <code class="md-code-inline">ha = Hass.client()</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L495-L499" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 495-499</a><pre><code class="language-julia">function client()
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L515-L519" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 515-519</a><pre><code class="language-julia">function client()
     c = CLIENT[]
     c === nothing &amp;&amp; throw(ArgumentError("No Home Assistant client started"))
     return c
@@ -314,7 +347,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L381-L396" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 381-396</a><pre><code class="language-julia">function connect_once(c::Client)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L401-L416" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 401-416</a><pre><code class="language-julia">function connect_once(c::Client)
     HTTP.WebSockets.open(ws_url(c); connect_timeout = ceil(Int, c.timeout)) do ws
         authenticate(ws, c.token)
         conn = Conn(ws)
@@ -346,7 +379,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L353-L373" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 353-373</a><pre><code class="language-julia">function disconnect!(c::Client, conn::Conn)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L373-L393" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 373-393</a><pre><code class="language-julia">function disconnect!(c::Client, conn::Conn)
     lost = Dict{String,Any}(
         "type" =&gt; "result",
         "success" =&gt; false,
@@ -622,7 +655,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L405-L421" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 405-421</a><pre><code class="language-julia">function run(c::Client)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L425-L441" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 425-441</a><pre><code class="language-julia">function run(c::Client)
     HA_Core.link_state!("hass", :down; kind = :request)
     while c.running
         started = time()
@@ -670,7 +703,7 @@ end</code></pre></div>
 <a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
 </div>
 <div class="md-docstring-content">
-<p>Prepare a new connection: subscribe to events, wait for <code class="md-code-inline">RUNNING</code>, load config, services and cache, then mark the client connected. Runs next to the receive loop, which has to stay free to deliver the replies.</p>
+<p>Prepare a new connection: subscribe to events, wait for <code class="md-code-inline">RUNNING</code>, load config, services and cache, call the REST API once to warm it up, then mark the client connected. Runs next to the receive loop, which has to stay free to deliver the replies.</p>
 <p><strong>Arguments</strong></p>
 <ul class="md-list-tight">
 <li><p><code class="md-code-inline">c::Client</code>: Home Assistant client.</p>
@@ -679,7 +712,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L292-L327" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 292-327</a><pre><code class="language-julia">function setup(c::Client, conn::Conn)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L311-L347" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 311-347</a><pre><code class="language-julia">function setup(c::Client, conn::Conn)
     try
         if c.event_types === nothing
             command(c, Dict{String,Any}("type" =&gt; "subscribe_events"))
@@ -699,6 +732,7 @@ end</code></pre></div>
         conn.alive || return
         refresh_services!(c)
         load_cache!(c)
+        _warm_up_rest!(c)
         c.connected = true
         HA_Core.link_state!("hass", :up; kind = :request)
         c.rest_block_until = 0.0
@@ -754,7 +788,7 @@ end</code></pre></div>
 <p><strong>Returns</strong></p>
 <p>The <a href="../../../../api_files/integrations/hass/types/#Main.Hass.Client"><code class="md-code-inline">Client</code></a>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L448-L470" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 448-470</a><pre><code class="language-julia">function start!(engine::Engine; url::AbstractString, token::AbstractString, events::Union{Vector{String},Nothing} = nothing, timeout::Real = 10.0, retry::Real = 5.0, retry_max::Real = 60.0, retry_stable::Real = 30.0, refresh::Real = 600.0, monitor_sensor::AbstractString = "", monitor_command::AbstractString = "")
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L468-L490" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 468-490</a><pre><code class="language-julia">function start!(engine::Engine; url::AbstractString, token::AbstractString, events::Union{Vector{String},Nothing} = nothing, timeout::Real = 10.0, retry::Real = 5.0, retry_max::Real = 60.0, retry_stable::Real = 30.0, refresh::Real = 600.0, monitor_sensor::AbstractString = "", monitor_command::AbstractString = "")
     occursin(r"^https?://", url) ||
         throw(ArgumentError("url must start with http:// or https://"))
     isempty(monitor_sensor) || check_entity(monitor_sensor)
@@ -791,7 +825,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L478-L492" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 478-492</a><pre><code class="language-julia">function stop!(c::Client)
+<div class="md-source" hidden><a class="md-source-file" href="../../../../source/base/integrations/hass/connection.jl.html#L498-L512" target="_blank" rel="noopener">base/integrations/hass/connection.jl, lines 498-512</a><pre><code class="language-julia">function stop!(c::Client)
     c.running || return nothing
     c.running = false
     isempty(c.monitor_sensor) || HA_Core.delete_health_hook!("hass")
@@ -824,6 +858,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../../siteinfo.js"></script>
   <script src="../../../../../versions.js"></script>
-  <script src="../../../../assets/materialdocs.js?v=425ac028"></script>
+  <script src="../../../../assets/materialdocs.js?v=b0576c81"></script>
 </body>
 </html>

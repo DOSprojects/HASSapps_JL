@@ -127,7 +127,7 @@ export fetch_http
 
 """
 Fetch `url` and put the decoded response in `data` and `buffer` of the run, reset the read position and keep
-whether it was JSON in `state.state[:is_json]`. A failed request stops the run with `stoptype` and the reason and the number of attempts as message.
+whether it was JSON in `state.vars[:is_json]`. A failed request stops the run with `stoptype` and the reason and the number of attempts as message.
 
 # Keywords
 - `url::AbstractString`: URL to call.
@@ -164,7 +164,7 @@ function fetch_http(;
     state.data = result.data
     state.buffer = result.data
     state.bufferpos = 1
-    state.state[:is_json] = result.is_json
+    state.vars[:is_json] = result.is_json
     return nothing
 end
 

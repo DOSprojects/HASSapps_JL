@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>base/core/triggers.jl — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../../assets/materialdocs.css?v=64a59fb7">
+  <link rel="stylesheet" href="../../../assets/materialdocs.css?v=b4a63f2d">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="base/core/triggers.jl — HASSapps_JL">
   <meta property="og:title" content="base/core/triggers.jl — HASSapps_JL">
@@ -87,9 +87,12 @@
           <a href="../../../api_files/core/logging/">Logging</a>
           <a href="../../../api_files/core/project_store/">Project store</a>
           <a href="../../../api_files/core/integration_registry/">Integration registry</a>
-          <a href="../../../api_files/core/sun_util/">Sun</a>
           <a href="../../../api_files/core/backoff_util/">Backoff</a>
           <a href="../../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Sun</span>
+          <a href="../../../api_files/modules/sun/sun/">Module</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Steps</span>
@@ -121,6 +124,10 @@
           <a href="../../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">OAuth</span>
+          <a href="../../../api_files/integrations/oauth2/oauth2/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../../api_files/integrations/modbus/modbus/">Module</a>
           <a href="../../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
@@ -150,6 +157,8 @@
             <a href="../../../api_files/project/apps/a_demo/example1/">Example1</a>
             <a href="../../../api_files/project/apps/a_demo/example2/">Example2</a>
             <a href="../../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+            <a href="../../../api_files/project/apps/a_demo/example_oauth2/">Example Oauth2</a>
+            <a href="../../../api_files/project/apps/a_demo/example_pyllant/">Example Pyllant</a>
           </div>
           <div class="md-nav-section md-nav-collapsed">
             <span class="md-nav-section-title">a_device</span>
@@ -190,24 +199,24 @@
 <p>Defines what can make an app callback run, and how a callback is run once it fires. An app registers a trigger with <code class="md-code-inline">add_handle!</code>; the engine turns it into a listener, timer, schedule or task.</p>
 <p>Trigger types:</p>
 <ul class="md-list-tight">
-<li><p><code class="md-code-inline">TrigEvent</code>: every event with a given name.</p>
+<li><p><code class="md-code-inline">TrigEvent</code>: every event with a given name. Events are published with <code class="md-code-inline">fire_event!</code> (see <code class="md-code-inline">engine.jl</code>); the trigger only listens.</p>
 </li>
 <li><p><code class="md-code-inline">TrigState</code>: <code class="md-code-inline">state_changed</code> of one entity, optionally only for a new value or a predicate.</p>
 </li>
 <li><p><code class="md-code-inline">TrigEvery</code> and <code class="md-code-inline">TrigAfter</code>: after a delay, then repeating or once.</p>
 </li>
-<li><p><code class="md-code-inline">TrigAt</code>, <code class="md-code-inline">TrigDaily</code> and <code class="md-code-inline">TrigSun</code>: once at a local time, every day at a local time, and every day at sunrise or sunset with an offset.</p>
+<li><p><code class="md-code-inline">TrigAt</code> and <code class="md-code-inline">TrigDaily</code>: once at a local time, and every day at a local time. They subtype <code class="md-code-inline">AbstractScheduledTrigger</code>; the <code class="md-code-inline">Sun</code> module adds <code class="md-code-inline">TrigSun</code> (sunrise and sunset) the same way, with a <code class="md-code-inline">next_fire</code> method.</p>
 </li>
 <li><p><code class="md-code-inline">TrigTask</code>: a long-running task with a cancel flag; <code class="md-code-inline">iscancelled</code> and <code class="md-code-inline">cancellable_sleep</code> let it end cleanly.</p>
 </li>
 </ul>
 <p>Callback dispatch:</p>
 <ul class="md-list-tight">
-<li><p><code class="md-code-inline">_dispatch</code>: runs a callback under the app lock and the app logger, tracks it for the watchdog, and counts how it ended in the app monitor. A <code class="md-code-inline">CallbackStop</code> ends it on purpose; other exceptions are logged.</p>
+<li><p><code class="md-code-inline">_dispatch</code>: runs a callback under the app lock and the app logger, tracks it for the watchdog, and counts how it ended in the app monitor. A <code class="md-code-inline">CallbackStop</code>, or an exception that <code class="md-code-inline">callback_stop</code> maps to one (a step&#39;s <code class="md-code-inline">PipelineStop</code>), ends it on purpose; other exceptions are logged.</p>
 </li>
 <li><p><code class="md-code-inline">_create_handle</code> and <code class="md-code-inline">_cancel_handle</code>: one method per trigger type that creates and cancels the underlying listener, timer, schedule or task.</p>
 </li>
-<li><p><code class="md-code-inline">_next_fire</code>, <code class="md-code-inline">_arm!</code>: compute the next local time of a schedule and arm its timer again after every run.</p>
+<li><p><code class="md-code-inline">next_fire</code>, <code class="md-code-inline">_arm!</code>: compute the next local time of a schedule and arm its timer again after every run. <code class="md-code-inline">next_fire</code> is the extension point of a new wall-clock trigger.</p>
 </li>
 <li><p><code class="md-code-inline">_matches</code>: decides whether a trigger listens to an event.</p>
 </li>
@@ -217,16 +226,6 @@
 <li><p><code class="md-code-inline">log_backtrace</code> says whether a stack trace is logged for an exception type, and <code class="md-code-inline">_logged_exception</code> applies it.</p>
 </li>
 </ul>
-<div class="md-docstring" id="Main.HA_Core._ScheduledTrig">
-<div class="md-docstring-header">
-<h4 class="md-docstring-binding md-kind-const"><code>Main.HA_Core._ScheduledTrig</code><span class="md-kind">const</span></h4>
-<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
-</div>
-<div class="md-docstring-content">
-<p>Triggers that fire at a wall-clock time: <code class="md-code-inline">TrigAt</code>, <code class="md-code-inline">TrigDaily</code> and <code class="md-code-inline">TrigSun</code>.</p>
-</div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L239-L239" target="_blank" rel="noopener">base/core/triggers.jl, lines 239-239</a><pre><code class="language-julia">const _ScheduledTrig = Union{TrigAt,TrigDaily,TrigSun}</code></pre></div>
-</div>
 <div class="md-docstring" id="Main.HA_Core.TrigAfter">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding md-kind-struct"><code>Main.HA_Core.TrigAfter</code><span class="md-kind">struct</span></h4>
@@ -257,7 +256,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L86-L88" target="_blank" rel="noopener">base/core/triggers.jl, lines 86-88</a><pre><code class="language-julia">struct TrigAt &lt;: AbstractTrigger
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L86-L88" target="_blank" rel="noopener">base/core/triggers.jl, lines 86-88</a><pre><code class="language-julia">struct TrigAt &lt;: AbstractScheduledTrigger
     when::DateTime
 end</code></pre></div>
 </div>
@@ -274,7 +273,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L96-L98" target="_blank" rel="noopener">base/core/triggers.jl, lines 96-98</a><pre><code class="language-julia">struct TrigDaily &lt;: AbstractTrigger
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L96-L98" target="_blank" rel="noopener">base/core/triggers.jl, lines 96-98</a><pre><code class="language-julia">struct TrigDaily &lt;: AbstractScheduledTrigger
     time::Time
 end</code></pre></div>
 </div>
@@ -284,7 +283,7 @@ end</code></pre></div>
 <a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
 </div>
 <div class="md-docstring-content">
-<p>Fires the callback for every event named <code class="md-code-inline">name</code>.</p>
+<p>Fires the callback for every event named <code class="md-code-inline">name</code>. Publish such an event with <a href="../../../api_files/core/engine/#Main.HA_Core.fire_event!"><code class="md-code-inline">fire_event!</code></a>.</p>
 <p><strong>Fields</strong></p>
 <ul class="md-list-tight">
 <li><p><code class="md-code-inline">name::String</code>: Event name to match.</p>
@@ -335,29 +334,6 @@ end</code></pre></div>
     new::Any
 end</code></pre></div>
 </div>
-<div class="md-docstring" id="Main.HA_Core.TrigSun">
-<div class="md-docstring-header">
-<h4 class="md-docstring-binding md-kind-struct"><code>Main.HA_Core.TrigSun</code><span class="md-kind">struct</span></h4>
-<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
-</div>
-<div class="md-docstring-content">
-<p>Fires the callback every day at <code class="md-code-inline">:sunrise</code> or <code class="md-code-inline">:sunset</code>, shifted by <code class="md-code-inline">offset</code> seconds.</p>
-<p><strong>Fields</strong></p>
-<ul class="md-list-tight">
-<li><p><code class="md-code-inline">event::Symbol</code>: <code class="md-code-inline">:sunrise</code> or <code class="md-code-inline">:sunset</code>.</p>
-</li>
-<li><p><code class="md-code-inline">offset::Float64</code>: Shift in seconds; negative runs earlier.</p>
-</li>
-</ul>
-</div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L107-L113" target="_blank" rel="noopener">base/core/triggers.jl, lines 107-113</a><pre><code class="language-julia">struct TrigSun &lt;: AbstractTrigger
-    event::Symbol
-    offset::Float64
-    TrigSun(event::Symbol, offset::Real = 0) =
-        event in (:sunrise, :sunset) ? new(event, offset) :
-        error("TrigSun event must be :sunrise or :sunset")
-end</code></pre></div>
-</div>
 <div class="md-docstring" id="Main.HA_Core.TrigTask">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding md-kind-struct"><code>Main.HA_Core.TrigTask</code><span class="md-kind">struct</span></h4>
@@ -383,7 +359,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L303-L306" target="_blank" rel="noopener">base/core/triggers.jl, lines 303-306</a><pre><code class="language-julia">mutable struct _AppTask
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L282-L285" target="_blank" rel="noopener">base/core/triggers.jl, lines 282-285</a><pre><code class="language-julia">mutable struct _AppTask
     task::Union{Task,Nothing}
     cancel::Threads.Atomic{Bool}
 end</code></pre></div>
@@ -403,22 +379,22 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L233-L236" target="_blank" rel="noopener">base/core/triggers.jl, lines 233-236</a><pre><code class="language-julia">mutable struct _Scheduled
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L219-L222" target="_blank" rel="noopener">base/core/triggers.jl, lines 219-222</a><pre><code class="language-julia">mutable struct _Scheduled
     timer::Union{Timer,Nothing}
     cancelled::Bool
 end</code></pre></div>
 </div>
-<div class="md-docstring" id="Main.HA_Core._arm!-Tuple{Main.HA_Core._Scheduled, AbstractApp, Union{TrigAt, TrigDaily, TrigSun}, Function, DateTime}">
+<div class="md-docstring" id="Main.HA_Core._arm!-Tuple{Main.HA_Core._Scheduled, AbstractApp, AbstractScheduledTrigger, Function, DateTime}">
 <div class="md-docstring-header">
-<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core._arm!</code><span class="md-kind">function</span><span class="md-docstring-sig">_arm!(h::_Scheduled, app::AbstractApp, trig::_ScheduledTrig, cb::Function, from::DateTime)</span></h4>
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core._arm!</code><span class="md-kind">function</span><span class="md-docstring-sig">_arm!(h::_Scheduled, app::AbstractApp, trig::AbstractScheduledTrigger, cb::Function, from::DateTime)</span></h4>
 <a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
 </div>
 <div class="md-docstring-content">
 <p>Start the timer for the next run of a wall-clock trigger; the timer arms the following run after it fired.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L269-L280" target="_blank" rel="noopener">base/core/triggers.jl, lines 269-280</a><pre><code class="language-julia">function _arm!(h::_Scheduled, app::AbstractApp, trig::_ScheduledTrig, cb::Function, from::DateTime)
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L248-L259" target="_blank" rel="noopener">base/core/triggers.jl, lines 248-259</a><pre><code class="language-julia">function _arm!(h::_Scheduled, app::AbstractApp, trig::AbstractScheduledTrigger, cb::Function, from::DateTime)
     h.cancelled &amp;&amp; return nothing
-    target = _next_fire(trig, context(app).store, from)
+    target = next_fire(trig, context(app).store, from)
     delay = max(Dates.value(target - now()) / 1000, 0.0)
     h.timer = Timer(delay) do _
         h.cancelled &amp;&amp; return
@@ -426,6 +402,20 @@ end</code></pre></div>
         # Start from a second later so an early timer cannot fire twice
         trig isa TrigAt || _arm!(h, app, trig, cb, now() + Second(1))
     end
+    return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core._cancel_handle-Tuple{AbstractApp, AbstractScheduledTrigger, Main.HA_Core._Scheduled}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core._cancel_handle</code><span class="md-kind">function</span><span class="md-docstring-sig">_cancel_handle(::AbstractApp, ::AbstractScheduledTrigger, h::_Scheduled)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Cancel a wall-clock trigger: no further runs.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L269-L273" target="_blank" rel="noopener">base/core/triggers.jl, lines 269-273</a><pre><code class="language-julia">function _cancel_handle(::AbstractApp, ::AbstractScheduledTrigger, h::_Scheduled)
+    h.cancelled = true
+    h.timer === nothing || close(h.timer)
     return nothing
 end</code></pre></div>
 </div>
@@ -437,7 +427,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Ask the task to end and wait up to <code class="md-code-inline">task_stop_seconds</code> for it; a task cannot be killed safely.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L343-L352" target="_blank" rel="noopener">base/core/triggers.jl, lines 343-352</a><pre><code class="language-julia">function _cancel_handle(app::AbstractApp, ::TrigTask, h::_AppTask)
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L322-L331" target="_blank" rel="noopener">base/core/triggers.jl, lines 322-331</a><pre><code class="language-julia">function _cancel_handle(app::AbstractApp, ::TrigTask, h::_AppTask)
     ctx = context(app)
     h.cancel[] = true
     limit = _engine_setting(ctx.engine, "task_stop_seconds", 5)
@@ -456,21 +446,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Close the timer of a timer trigger.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L223-L223" target="_blank" rel="noopener">base/core/triggers.jl, lines 223-223</a><pre><code class="language-julia">_cancel_handle(::AbstractApp, ::Union{TrigEvery,TrigAfter}, t::Timer) = close(t)</code></pre></div>
-</div>
-<div class="md-docstring" id="Main.HA_Core._cancel_handle-Tuple{AbstractApp, Union{TrigAt, TrigDaily, TrigSun}, Main.HA_Core._Scheduled}">
-<div class="md-docstring-header">
-<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core._cancel_handle</code><span class="md-kind">function</span><span class="md-docstring-sig">_cancel_handle(::AbstractApp, ::_ScheduledTrig, h::_Scheduled)</span></h4>
-<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
-</div>
-<div class="md-docstring-content">
-<p>Cancel a wall-clock trigger: no further runs.</p>
-</div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L290-L294" target="_blank" rel="noopener">base/core/triggers.jl, lines 290-294</a><pre><code class="language-julia">function _cancel_handle(::AbstractApp, ::_ScheduledTrig, h::_Scheduled)
-    h.cancelled = true
-    h.timer === nothing || close(h.timer)
-    return nothing
-end</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L209-L209" target="_blank" rel="noopener">base/core/triggers.jl, lines 209-209</a><pre><code class="language-julia">_cancel_handle(::AbstractApp, ::Union{TrigEvery,TrigAfter}, t::Timer) = close(t)</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core._cancel_handle-Tuple{AbstractApp, Union{TrigEvent, TrigState}, Int64}">
 <div class="md-docstring-header">
@@ -489,10 +465,24 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L208-L212" target="_blank" rel="noopener">base/core/triggers.jl, lines 208-212</a><pre><code class="language-julia">function _cancel_handle(app::AbstractApp, ::Union{TrigEvent,TrigState}, id::Int)
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L194-L198" target="_blank" rel="noopener">base/core/triggers.jl, lines 194-198</a><pre><code class="language-julia">function _cancel_handle(app::AbstractApp, ::Union{TrigEvent,TrigState}, id::Int)
     engine = context(app).engine
     lock(() -&gt; delete!(engine.listeners, id), engine.engine_lock)
     return nothing
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core._create_handle-Tuple{AbstractApp, AbstractScheduledTrigger, Function}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core._create_handle</code><span class="md-kind">function</span><span class="md-docstring-sig">_create_handle(app::AbstractApp, trig::AbstractScheduledTrigger, cb::Function)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Create the handle of a wall-clock trigger and arm its first run.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L262-L266" target="_blank" rel="noopener">base/core/triggers.jl, lines 262-266</a><pre><code class="language-julia">function _create_handle(app::AbstractApp, trig::AbstractScheduledTrigger, cb::Function)
+    h = _Scheduled(nothing, false)
+    _arm!(h, app, trig, cb, now())
+    return h
 end</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core._create_handle-Tuple{AbstractApp, TrigAfter, Function}">
@@ -503,7 +493,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Create the timer of a one-shot delayed trigger.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L219-L220" target="_blank" rel="noopener">base/core/triggers.jl, lines 219-220</a><pre><code class="language-julia">_create_handle(app::AbstractApp, trig::TrigAfter, cb::Function) =
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L205-L206" target="_blank" rel="noopener">base/core/triggers.jl, lines 205-206</a><pre><code class="language-julia">_create_handle(app::AbstractApp, trig::TrigAfter, cb::Function) =
     Timer(_ -&gt; _dispatch(app, cb, Dict{String,Any}()), trig.delay)</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core._create_handle-Tuple{AbstractApp, TrigEvery, Function}">
@@ -514,7 +504,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Create the timer of a repeating or delayed trigger.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L215-L216" target="_blank" rel="noopener">base/core/triggers.jl, lines 215-216</a><pre><code class="language-julia">_create_handle(app::AbstractApp, trig::TrigEvery, cb::Function) =
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L201-L202" target="_blank" rel="noopener">base/core/triggers.jl, lines 201-202</a><pre><code class="language-julia">_create_handle(app::AbstractApp, trig::TrigEvery, cb::Function) =
     Timer(_ -&gt; _dispatch(app, cb, Dict{String,Any}()), trig.delay; interval = trig.interval)</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core._create_handle-Tuple{AbstractApp, TrigTask, Function}">
@@ -525,7 +515,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Run the callback of a task trigger in its own task with the cancel flag in the payload.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L328-L340" target="_blank" rel="noopener">base/core/triggers.jl, lines 328-340</a><pre><code class="language-julia">function _create_handle(app::AbstractApp, ::TrigTask, cb::Function)
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L307-L319" target="_blank" rel="noopener">base/core/triggers.jl, lines 307-319</a><pre><code class="language-julia">function _create_handle(app::AbstractApp, ::TrigTask, cb::Function)
     ctx = context(app)
     h = _AppTask(nothing, Threads.Atomic{Bool}(false))
     data = Dict{String,Any}("cancel" =&gt; h.cancel)
@@ -536,20 +526,6 @@ end</code></pre></div>
     catch e
         @error "Task $cb of app $(ctx.name) failed" exception=_logged_exception(e, catch_backtrace())
     end
-    return h
-end</code></pre></div>
-</div>
-<div class="md-docstring" id="Main.HA_Core._create_handle-Tuple{AbstractApp, Union{TrigAt, TrigDaily, TrigSun}, Function}">
-<div class="md-docstring-header">
-<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core._create_handle</code><span class="md-kind">function</span><span class="md-docstring-sig">_create_handle(app::AbstractApp, trig::_ScheduledTrig, cb::Function)</span></h4>
-<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
-</div>
-<div class="md-docstring-content">
-<p>Create the handle of a wall-clock trigger and arm its first run.</p>
-</div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L283-L287" target="_blank" rel="noopener">base/core/triggers.jl, lines 283-287</a><pre><code class="language-julia">function _create_handle(app::AbstractApp, trig::_ScheduledTrig, cb::Function)
-    h = _Scheduled(nothing, false)
-    _arm!(h, app, trig, cb, now())
     return h
 end</code></pre></div>
 </div>
@@ -570,7 +546,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L191-L198" target="_blank" rel="noopener">base/core/triggers.jl, lines 191-198</a><pre><code class="language-julia">function _create_handle(app::AbstractApp, trig::Union{TrigEvent,TrigState}, cb::Function)
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L177-L184" target="_blank" rel="noopener">base/core/triggers.jl, lines 177-184</a><pre><code class="language-julia">function _create_handle(app::AbstractApp, trig::Union{TrigEvent,TrigState}, cb::Function)
     engine = context(app).engine
     lock(engine.engine_lock) do
         id = (engine.next_id += 1)
@@ -596,7 +572,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L139-L176" target="_blank" rel="noopener">base/core/triggers.jl, lines 139-176</a><pre><code class="language-julia">function _dispatch(app::AbstractApp, cb::Function, data::Dict{String,Any})
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L124-L162" target="_blank" rel="noopener">base/core/triggers.jl, lines 124-162</a><pre><code class="language-julia">function _dispatch(app::AbstractApp, cb::Function, data::Dict{String,Any})
     ctx = context(app)
     engine = ctx.engine
     limit = _engine_setting(engine, "max_queued_per_app", 50)
@@ -615,10 +591,11 @@ end</code></pre></div>
                     Base.invokelatest(cb, app, data)
                 end
             catch e
-                if e isa CallbackStop
-                    type = e.type
-                    type == StopError &amp;&amp; @error "Callback of app $(ctx.name) stopped: $(e.message)"
-                    type == StopSoft &amp;&amp; @info "Callback of app $(ctx.name) stopped: $(e.message)"
+                stop = callback_stop(e)
+                if stop !== nothing
+                    type = stop.type
+                    type == StopError &amp;&amp; @error "Callback of app $(ctx.name) stopped: $(stop.message)"
+                    type == StopSoft &amp;&amp; @info "Callback of app $(ctx.name) stopped: $(stop.message)"
                 else
                     type = StopError
                     @error "Error in app $(ctx.name)" exception=_logged_exception(e, catch_backtrace())
@@ -650,55 +627,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L361-L361" target="_blank" rel="noopener">base/core/triggers.jl, lines 361-361</a><pre><code class="language-julia">_matches(trig::TrigEvent, ev::EngineEvent) = trig.name == ev.name</code></pre></div>
-</div>
-<div class="md-docstring" id="Main.HA_Core._next_fire-Tuple{TrigAt, ProjectStore, DateTime}">
-<div class="md-docstring-header">
-<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core._next_fire</code><span class="md-kind">function</span><span class="md-docstring-sig">_next_fire(trig::TrigAt, ::ProjectStore, from::DateTime)</span></h4>
-<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
-</div>
-<div class="md-docstring-content">
-<p>Local time of the next run of <code class="md-code-inline">trig</code> after <code class="md-code-inline">from</code>.</p>
-</div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L242-L245" target="_blank" rel="noopener">base/core/triggers.jl, lines 242-245</a><pre><code class="language-julia">function _next_fire(trig::TrigAt, ::ProjectStore, from::DateTime)
-    trig.when &gt; from || error("TrigAt time $(trig.when) is in the past")
-    return trig.when
-end</code></pre></div>
-</div>
-<div class="md-docstring" id="Main.HA_Core._next_fire-Tuple{TrigDaily, ProjectStore, DateTime}">
-<div class="md-docstring-header">
-<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core._next_fire</code><span class="md-kind">function</span><span class="md-docstring-sig">_next_fire(trig::TrigDaily, ::ProjectStore, from::DateTime)</span></h4>
-<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
-</div>
-<div class="md-docstring-content">
-<p>Local time of the next daily run after <code class="md-code-inline">from</code>.</p>
-</div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L248-L251" target="_blank" rel="noopener">base/core/triggers.jl, lines 248-251</a><pre><code class="language-julia">function _next_fire(trig::TrigDaily, ::ProjectStore, from::DateTime)
-    t = DateTime(Date(from), trig.time)
-    return t &lt;= from ? t + Day(1) : t
-end</code></pre></div>
-</div>
-<div class="md-docstring" id="Main.HA_Core._next_fire-Tuple{TrigSun, ProjectStore, DateTime}">
-<div class="md-docstring-header">
-<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core._next_fire</code><span class="md-kind">function</span><span class="md-docstring-sig">_next_fire(trig::TrigSun, store::ProjectStore, from::DateTime)</span></h4>
-<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
-</div>
-<div class="md-docstring-content">
-<p>Local time of the next sunrise or sunset, shifted by the trigger offset, after <code class="md-code-inline">from</code>; an error when none follows within 3 days.</p>
-</div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L254-L266" target="_blank" rel="noopener">base/core/triggers.jl, lines 254-266</a><pre><code class="language-julia">function _next_fire(trig::TrigSun, store::ProjectStore, from::DateTime)
-    location = store.config["location"]
-    offset = Minute(round(Int, Dates.value(now() - now(UTC)) / 60_000))
-    from_utc = from - offset
-    shift = Millisecond(round(Int, trig.offset * 1000))
-    for day = Date(from_utc):Day(1):(Date(from_utc)+Day(2))
-        t = sun_time(day, location["latitude"], location["longitude"], trig.event)
-        t === nothing &amp;&amp; continue
-        t += shift
-        t &gt; from_utc &amp;&amp; return t + offset
-    end
-    error("No $(trig.event) within the next 3 days")
-end</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L340-L340" target="_blank" rel="noopener">base/core/triggers.jl, lines 340-340</a><pre><code class="language-julia">_matches(trig::TrigEvent, ev::EngineEvent) = trig.name == ev.name</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core._value_matches-Tuple{Function, Any}">
 <div class="md-docstring-header">
@@ -708,7 +637,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Return whether the state value matches: a predicate must return <code class="md-code-inline">true</code> (one that throws counts as no match), any other value must be equal.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L369-L375" target="_blank" rel="noopener">base/core/triggers.jl, lines 369-375</a><pre><code class="language-julia">function _value_matches(want::Function, value)
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L348-L354" target="_blank" rel="noopener">base/core/triggers.jl, lines 348-354</a><pre><code class="language-julia">function _value_matches(want::Function, value)
     try
         return want(value) === true
     catch
@@ -731,7 +660,7 @@ end</code></pre></div>
 </li>
 </ul>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L318-L325" target="_blank" rel="noopener">base/core/triggers.jl, lines 318-325</a><pre><code class="language-julia">function cancellable_sleep(data::Dict{String,Any}, seconds::Real)
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L297-L304" target="_blank" rel="noopener">base/core/triggers.jl, lines 297-304</a><pre><code class="language-julia">function cancellable_sleep(data::Dict{String,Any}, seconds::Real)
     deadline = time() + seconds
     while time() &lt; deadline
         iscancelled(data) &amp;&amp; return false
@@ -748,7 +677,7 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>True once the task handle was cancelled; <code class="md-code-inline">data</code> is the callback payload of a <code class="md-code-inline">TrigTask</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L309-L309" target="_blank" rel="noopener">base/core/triggers.jl, lines 309-309</a><pre><code class="language-julia">iscancelled(data::Dict{String,Any}) = data["cancel"][]</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L288-L288" target="_blank" rel="noopener">base/core/triggers.jl, lines 288-288</a><pre><code class="language-julia">iscancelled(data::Dict{String,Any}) = data["cancel"][]</code></pre></div>
 </div>
 <div class="md-docstring" id="Main.HA_Core.log_backtrace-Tuple{Exception}">
 <div class="md-docstring-header">
@@ -758,7 +687,52 @@ end</code></pre></div>
 <div class="md-docstring-content">
 <p>Return <code class="md-code-inline">false</code> for exceptions whose stack trace adds nothing, so a failing app callback logs the error line only. Add a method for an exception type of your own; the default is <code class="md-code-inline">true</code>.</p>
 </div>
-<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L123-L123" target="_blank" rel="noopener">base/core/triggers.jl, lines 123-123</a><pre><code class="language-julia">log_backtrace(::Exception) = true</code></pre></div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L108-L108" target="_blank" rel="noopener">base/core/triggers.jl, lines 108-108</a><pre><code class="language-julia">log_backtrace(::Exception) = true</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.next_fire">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.next_fire</code><span class="md-kind">function</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Local time of the next run of a wall-clock trigger after <code class="md-code-inline">from</code>. Add a method for each trigger type that subtypes <a href="../../../api_files/core/app_base/#Main.HA_Core.AbstractScheduledTrigger"><code class="md-code-inline">AbstractScheduledTrigger</code></a>; the <code class="md-code-inline">Sun</code> module does so for <code class="md-code-inline">TrigSun</code>.</p>
+<p><strong>Arguments</strong></p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">trig::AbstractScheduledTrigger</code>: the trigger.</p>
+</li>
+<li><p><code class="md-code-inline">store::ProjectStore</code>: project configuration, for example the <code class="md-code-inline">[location]</code>.</p>
+</li>
+<li><p><code class="md-code-inline">from::DateTime</code>: local time after which the run must lie.</p>
+</li>
+</ul>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L233-L233" target="_blank" rel="noopener">base/core/triggers.jl, lines 233-233</a><pre><code class="language-julia">function next_fire end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.next_fire-Tuple{TrigAt, ProjectStore, DateTime}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.next_fire</code><span class="md-kind">function</span><span class="md-docstring-sig">next_fire(trig::TrigAt, ::ProjectStore, from::DateTime)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Local time of the next run of <code class="md-code-inline">trig</code> after <code class="md-code-inline">from</code>.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L236-L239" target="_blank" rel="noopener">base/core/triggers.jl, lines 236-239</a><pre><code class="language-julia">function next_fire(trig::TrigAt, ::ProjectStore, from::DateTime)
+    trig.when &gt; from || error("TrigAt time $(trig.when) is in the past")
+    return trig.when
+end</code></pre></div>
+</div>
+<div class="md-docstring" id="Main.HA_Core.next_fire-Tuple{TrigDaily, ProjectStore, DateTime}">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding md-kind-function"><code>Main.HA_Core.next_fire</code><span class="md-kind">function</span><span class="md-docstring-sig">next_fire(trig::TrigDaily, ::ProjectStore, from::DateTime)</span></h4>
+<a class="md-docstring-source" href="#" title="Show source" onclick="var b=this.closest('.md-docstring').querySelector('.md-source');b.hidden=!b.hidden;return false">source</a>
+</div>
+<div class="md-docstring-content">
+<p>Local time of the next daily run after <code class="md-code-inline">from</code>.</p>
+</div>
+<div class="md-source" hidden><a class="md-source-file" href="../../../source/base/core/triggers.jl.html#L242-L245" target="_blank" rel="noopener">base/core/triggers.jl, lines 242-245</a><pre><code class="language-julia">function next_fire(trig::TrigDaily, ::ProjectStore, from::DateTime)
+    t = DateTime(Date(from), trig.time)
+    return t &lt;= from ? t + Day(1) : t
+end</code></pre></div>
 </div>
       </article>
       <footer class="md-footer">
@@ -777,6 +751,6 @@ end</code></pre></div>
   <script>hljs.highlightAll();</script>
   <script src="../../../siteinfo.js"></script>
   <script src="../../../../versions.js"></script>
-  <script src="../../../assets/materialdocs.js?v=64a59fb7"></script>
+  <script src="../../../assets/materialdocs.js?v=b4a63f2d"></script>
 </body>
 </html>

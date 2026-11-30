@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>project/apps/a_demo/example_oauth2.jl</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+body { margin: 0; background: #000; color: #e6edf3; font: 13px/20px Consolas, "Courier New", monospace; }
+h1 { margin: 0; padding: 8px 16px; font: 14px/20px Consolas, monospace; background: #161b22; position: sticky; top: 0; z-index: 2; }
+.wrap { position: relative; display: flex; padding: 8px 0; }
+.gutter { padding: 0 12px; text-align: right; color: #6e7681; user-select: none; }
+.gutter a { display: block; color: inherit; text-decoration: none; }
+pre { margin: 0; flex: 1; overflow-x: auto; }
+pre code.hljs { padding: 0; background: transparent; font: inherit; line-height: 20px; }
+#mark { position: absolute; left: 0; right: 0; background: rgba(88, 166, 255, 0.18); pointer-events: none; display: none; }
+</style></head><body>
+<h1>project/apps/a_demo/example_oauth2.jl</h1>
+<div class="wrap"><div id="mark"></div>
+<div class="gutter"><a id="L1" href="#L1">1</a>
+<a id="L2" href="#L2">2</a>
+<a id="L3" href="#L3">3</a>
+<a id="L4" href="#L4">4</a>
+<a id="L5" href="#L5">5</a>
+<a id="L6" href="#L6">6</a>
+<a id="L7" href="#L7">7</a>
+<a id="L8" href="#L8">8</a>
+<a id="L9" href="#L9">9</a>
+<a id="L10" href="#L10">10</a>
+<a id="L11" href="#L11">11</a>
+<a id="L12" href="#L12">12</a>
+<a id="L13" href="#L13">13</a>
+<a id="L14" href="#L14">14</a>
+<a id="L15" href="#L15">15</a>
+<a id="L16" href="#L16">16</a>
+<a id="L17" href="#L17">17</a>
+<a id="L18" href="#L18">18</a>
+<a id="L19" href="#L19">19</a>
+<a id="L20" href="#L20">20</a>
+<a id="L21" href="#L21">21</a>
+<a id="L22" href="#L22">22</a>
+<a id="L23" href="#L23">23</a>
+<a id="L24" href="#L24">24</a>
+<a id="L25" href="#L25">25</a>
+<a id="L26" href="#L26">26</a>
+<a id="L27" href="#L27">27</a>
+<a id="L28" href="#L28">28</a>
+<a id="L29" href="#L29">29</a>
+<a id="L30" href="#L30">30</a>
+<a id="L31" href="#L31">31</a>
+<a id="L32" href="#L32">32</a>
+<a id="L33" href="#L33">33</a>
+<a id="L34" href="#L34">34</a>
+<a id="L35" href="#L35">35</a>
+<a id="L36" href="#L36">36</a>
+<a id="L37" href="#L37">37</a>
+<a id="L38" href="#L38">38</a>
+<a id="L39" href="#L39">39</a>
+<a id="L40" href="#L40">40</a>
+<a id="L41" href="#L41">41</a>
+<a id="L42" href="#L42">42</a>
+<a id="L43" href="#L43">43</a>
+<a id="L44" href="#L44">44</a>
+<a id="L45" href="#L45">45</a>
+<a id="L46" href="#L46">46</a>
+<a id="L47" href="#L47">47</a>
+<a id="L48" href="#L48">48</a>
+<a id="L49" href="#L49">49</a>
+<a id="L50" href="#L50">50</a>
+<a id="L51" href="#L51">51</a>
+<a id="L52" href="#L52">52</a>
+<a id="L53" href="#L53">53</a>
+<a id="L54" href="#L54">54</a>
+<a id="L55" href="#L55">55</a>
+<a id="L56" href="#L56">56</a>
+<a id="L57" href="#L57">57</a>
+<a id="L58" href="#L58">58</a>
+<a id="L59" href="#L59">59</a>
+<a id="L60" href="#L60">60</a>
+<a id="L61" href="#L61">61</a>
+<a id="L62" href="#L62">62</a>
+<a id="L63" href="#L63">63</a>
+<a id="L64" href="#L64">64</a>
+<a id="L65" href="#L65">65</a>
+<a id="L66" href="#L66">66</a>
+<a id="L67" href="#L67">67</a>
+<a id="L68" href="#L68">68</a></div>
+<pre><code class="language-julia">"""OAuth2 demo app against the public Duende IdentityServer demo.
+
+Gets a token with the `client_credentials` grant through the `OAuth` integration and calls the protected `/api/test`
+endpoint on a timer. A `401` invalidates the token so the next call refreshes it. The demo client (`m2m` / `secret`, scope
+`api`) is public, so nothing secret is stored; the tokens are kept in `project/_config/tokens/duende_demo.json`.
+
+Needs `"oauth2"` and `"http_call"` in `[integrations].core` of `project.toml`.
+
+# Lifecycle
+- `initialize!`: create the OAuth session and register the poll timer.
+- `on_poll`: call the API with a valid token and log the claims it returns.
+"""
+# =============================================================================
+# IMPORTS
+# =============================================================================
+#
+# Demo app: OAuth2 client credentials and a Bearer call with `HttpCall`.
+using .HA_Core
+import .HA_Core: app_config, initialize!
+
+"""
+Demo app that polls a protected API.
+
+# Fields
+- `ctx::AppContext`: Runtime context created by the core; the app never builds it.
+"""
+mutable struct AppExampleOAuth2 &lt;: AbstractApp
+    ctx::AppContext
+end
+
+"Static configuration of the app: log file and level, and the OAuth `provider`, the `api` URL and the poll timer in s."
+app_config(::Type{AppExampleOAuth2}) = AppConfig(
+    log_file = "/applog/oauth2_demo.log",
+    log_level = "INFO",
+    settings = (;
+        provider = (; token_url = "https://demo.duendesoftware.com/connect/token", client_id = "m2m", client_secret = "secret", scopes = ["api"]),
+        api = "https://demo.duendesoftware.com/api/test",
+        poll = (; offset = 2, interval = 300),
+    ),
+)
+
+"Create the OAuth session, keep it in `ctx.state[:oauth]` and register the poll timer."
+function initialize!(app::AppExampleOAuth2)
+    ctx = context(app)
+    cfg = ctx.config.settings
+    provider = OAuth.Provider(; cfg.provider...)
+    path = joinpath(ctx.store.project_root, "project", "_config", "tokens", "duende_demo.json")
+    ctx.state[:oauth] = OAuth.Session(provider, path)
+    add_handle!(app, "poll", TrigEvery(cfg.poll.offset, cfg.poll.interval), on_poll)
+end
+
+"""
+Call the API with a Bearer token and log the number of claims. A `401` invalidates the token; any failure is logged and the
+next timer run tries again.
+"""
+function on_poll(app, _)
+    ctx = context(app)
+    session = ctx.state[:oauth]
+    try
+        isempty(session.access) &amp;&amp; OAuth.client_credentials!(session)
+        result = HttpCall.request("GET", ctx.config.settings.api; headers = ["Authorization" =&gt; OAuth.authorization(session)], timeout = 8)
+        @info("OAuth2 demo call ok", claims = length(result.data))
+    catch error
+        hasproperty(error, :status) &amp;&amp; error.status == 401 &amp;&amp; OAuth.invalidate!(session)
+        @warn("OAuth2 demo call failed", reason = first(sprint(showerror, error), 300))
+    end
+end
+</code></pre></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/julia.min.js"></script>
+<script>
+hljs.highlightAll();
+const m = location.hash.match(/^#L(\d+)(?:-L(\d+))?$/);
+if (m) {
+  const from = +m[1], to = +(m[2] || m[1]), mark = document.getElementById("mark");
+  mark.style.top = (8 + (from - 1) * 20) + "px";
+  mark.style.height = ((to - from + 1) * 20) + "px";
+  mark.style.display = "block";
+  window.scrollTo(0, Math.max(0, 8 + (from - 1) * 20 - 120));
+}
+</script></body></html>

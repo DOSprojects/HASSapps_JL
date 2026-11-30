@@ -586,7 +586,7 @@ The client reconnects with a growing delay (`retry` to `retry_max`) and reloads 
 # Events fired on the engine bus
 Every Home Assistant event is fired under its own `event_type` with the Home Assistant event data plus `"metadata"` (`origin`, `time_fired`, `context`).
 `"state_changed"` also has `"entity"`, `"old"` and `"new"` (state strings, so core `TrigState` works) and `"old_state"` and `"new_state"` ([`EntityState`](@ref) or `nothing`, with attributes).
-`"plugin_started"` (cache loaded, data has `"metadata"` = the Home Assistant config) and `"plugin_stopped"` (connection lost) tell an app when to start and stop working.
+`"plugin_started"` (cache loaded and one REST call made as warm-up, data has `"metadata"` = the Home Assistant config) and `"plugin_stopped"` (connection lost) tell an app when to start and stop working.
 
 # Usage
 ```julia

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Triggers and events — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../assets/materialdocs.css?v=4d395adf">
+  <link rel="stylesheet" href="../../assets/materialdocs.css?v=e0b83528">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="Triggers and events — HASSapps_JL">
   <meta property="og:title" content="Triggers and events — HASSapps_JL">
@@ -87,9 +87,12 @@
           <a href="../../api_files/core/logging/">Logging</a>
           <a href="../../api_files/core/project_store/">Project store</a>
           <a href="../../api_files/core/integration_registry/">Integration registry</a>
-          <a href="../../api_files/core/sun_util/">Sun</a>
           <a href="../../api_files/core/backoff_util/">Backoff</a>
           <a href="../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Sun</span>
+          <a href="../../api_files/modules/sun/sun/">Module</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Steps</span>
@@ -121,6 +124,10 @@
           <a href="../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">OAuth</span>
+          <a href="../../api_files/integrations/oauth2/oauth2/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../api_files/integrations/modbus/modbus/">Module</a>
           <a href="../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
@@ -150,6 +157,8 @@
             <a href="../../api_files/project/apps/a_demo/example1/">Example1</a>
             <a href="../../api_files/project/apps/a_demo/example2/">Example2</a>
             <a href="../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+            <a href="../../api_files/project/apps/a_demo/example_oauth2/">Example Oauth2</a>
+            <a href="../../api_files/project/apps/a_demo/example_pyllant/">Example Pyllant</a>
           </div>
           <div class="md-nav-section md-nav-collapsed">
             <span class="md-nav-section-title">a_device</span>
@@ -198,6 +207,18 @@
 <pre><code class="language-julia">fire_event!(engine, &quot;ping&quot;, data)</code></pre>
 </div>
 <p><code class="md-code-inline">TrigEvent</code> has no timer and does not generate events by itself. Any app or module can publish the event.</p>
+<h3 id="Publishing-events" class="md-heading">Publishing events<a href="#Publishing-events" class="md-heading-anchor" aria-label="Link to this section">#</a></h3>
+<p>An event is a name plus a <code class="md-code-inline">Dict{String,Any}</code> payload put on the engine bus. The trigger is the listener, and <code class="md-code-inline">fire_event!</code> is the publisher:</p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">fire_event!(engine, name, data)</code> is defined in the engine (<code class="md-code-inline">engine.jl</code>), not with the triggers. In an app, the engine is <code class="md-code-inline">ctx.engine</code> (<code class="md-code-inline">context(app).engine</code>).</p>
+</li>
+<li><p>It returns at once. The matching callbacks run later, each under its app lock, and the payload arrives as the callback <code class="md-code-inline">data</code>.</p>
+</li>
+<li><p>Integrations publish the same way: <code class="md-code-inline">Hass</code> fires every Home Assistant event under its <code class="md-code-inline">event_type</code> (plus <code class="md-code-inline">plugin_started</code> and <code class="md-code-inline">plugin_stopped</code>), <code class="md-code-inline">Mqtt</code> fires <code class="md-code-inline">mqtt_&lt;name&gt;</code> and <code class="md-code-inline">HttpListen</code> fires <code class="md-code-inline">http_&lt;name&gt;</code>. <code class="md-code-inline">TrigEvent</code> listens to these like to your own events.</p>
+</li>
+<li><p><code class="md-code-inline">Hass.fire_event</code> is something else: it sends an event to Home Assistant over the websocket, and it does not touch the engine bus.</p>
+</li>
+</ul>
 <h2 id="State-trigger" class="md-heading">State trigger<a href="#State-trigger" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
 <div class="md-code-block">
 <button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
@@ -241,10 +262,11 @@
 </li>
 <li><p><code class="md-code-inline">TrigDaily</code>: runs at a local time every day.</p>
 </li>
-<li><p><code class="md-code-inline">TrigSun</code>: runs at sunrise or sunset, with an optional offset.</p>
+<li><p><code class="md-code-inline">TrigSun</code>: runs at sunrise or sunset, with an optional offset in minutes (negative runs earlier), for example <code class="md-code-inline">TrigSun(:sunset, -30)</code>. It comes from the <code class="md-code-inline">Sun</code> module: list <code class="md-code-inline">&quot;sun&quot;</code> under <code class="md-code-inline">[modules].core</code> in <code class="md-code-inline">project.toml</code> and write <code class="md-code-inline">using .Sun</code> in the app. The place is the <code class="md-code-inline">[location]</code> of <code class="md-code-inline">project.toml</code>.</p>
 </li>
 </ul>
 <p>Scheduled wall-clock triggers re-arm themselves after each callback so daily and solar schedules follow changing dates and daylight conditions.</p>
+<p>To add a wall-clock trigger of your own, subtype <code class="md-code-inline">AbstractScheduledTrigger</code> and add a <code class="md-code-inline">next_fire(trig, store, from)</code> method that returns the next local <code class="md-code-inline">DateTime</code> after <code class="md-code-inline">from</code>. The core arms the timer and runs the callback; <code class="md-code-inline">TrigSun</code> in <code class="md-code-inline">base/modules/sun/sun.jl</code> is the example.</p>
 <h2 id="Demo-event-chain" class="md-heading">Demo event chain<a href="#Demo-event-chain" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
 <p>The demo apps show how triggers compose:</p>
 <div class="md-code-block">
@@ -270,6 +292,7 @@ on_sensor -&gt; randomize sensor.temp
       <div class="md-toc-inner">
         <p class="md-toc-title">On this page</p>
           <a class="md-toc-link md-toc-h2" href="#Event-trigger">Event trigger</a>
+            <a class="md-toc-link md-toc-h3" href="#Publishing-events">Publishing events</a>
           <a class="md-toc-link md-toc-h2" href="#State-trigger">State trigger</a>
           <a class="md-toc-link md-toc-h2" href="#Repeating-timer">Repeating timer</a>
           <a class="md-toc-link md-toc-h2" href="#One-shot-delay">One-shot delay</a>
@@ -285,6 +308,6 @@ on_sensor -&gt; randomize sensor.temp
   <script>hljs.highlightAll();</script>
   <script src="../../siteinfo.js"></script>
   <script src="../../../versions.js"></script>
-  <script src="../../assets/materialdocs.js?v=4d395adf"></script>
+  <script src="../../assets/materialdocs.js?v=e0b83528"></script>
 </body>
 </html>

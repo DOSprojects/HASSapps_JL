@@ -185,7 +185,13 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L170" href="#L170">170</a>
 <a id="L171" href="#L171">171</a>
 <a id="L172" href="#L172">172</a>
-<a id="L173" href="#L173">173</a></div>
+<a id="L173" href="#L173">173</a>
+<a id="L174" href="#L174">174</a>
+<a id="L175" href="#L175">175</a>
+<a id="L176" href="#L176">176</a>
+<a id="L177" href="#L177">177</a>
+<a id="L178" href="#L178">178</a>
+<a id="L179" href="#L179">179</a></div>
 <pre><code class="language-julia">"""
 App types and the interface an app implements.
 
@@ -214,6 +220,12 @@ abstract type AbstractApp end
 
 "Supertype of triggers; a trigger describes when a callback runs."
 abstract type AbstractTrigger end
+
+"""
+Supertype of triggers that fire at a local wall-clock time. A subtype only adds a `next_fire(trig, store, from)` method;
+the core arms the timer, runs the callback and arms the next run.
+"""
+abstract type AbstractScheduledTrigger &lt;: AbstractTrigger end
 
 "Supertype of the engine, so `AppContext` can refer to it before `Engine` is defined."
 abstract type AbstractEngine end

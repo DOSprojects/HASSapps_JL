@@ -537,7 +537,7 @@ function ometeo_fetch(trig::AbstractString, url::AbstractString, query, http)
         @error("OpenMeteo $trig: the answer is no JSON object: $(first(repr(s.data), 200))")
         return nothing
     end
-    s.state[:payload] = s.data
+    s.vars[:payload] = s.data
     s.buffer = get(s.data, "current", Dict{String,Any}())
     return s
 end
@@ -549,7 +549,7 @@ end
 "Step: the cloud cover in `data` with the hourly cloud cover of today and tomorrow as attributes (24 values each)."
 function _step_ometeo_cloud(s::StepBase.PipelineState)
     attr = Dict{String,Any}("today" =&gt; Any[nothing for _ = 1:24], "tomorrow" =&gt; Any[nothing for _ = 1:24])
-    payload = get(s.state, :payload, nothing)
+    payload = get(s.vars, :payload, nothing)
     hourly = payload isa AbstractDict ? get(payload, "hourly", nothing) : nothing
     times = hourly isa AbstractDict ? get(hourly, "time", nothing) : nothing
     clouds = hourly isa AbstractDict ? get(hourly, "cloud_cover", nothing) : nothing

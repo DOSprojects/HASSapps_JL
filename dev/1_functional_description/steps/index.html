@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Steps — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../assets/materialdocs.css?v=978d8749">
+  <link rel="stylesheet" href="../../assets/materialdocs.css?v=29e31b9f">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="Steps — HASSapps_JL">
   <meta property="og:title" content="Steps — HASSapps_JL">
@@ -87,9 +87,12 @@
           <a href="../../api_files/core/logging/">Logging</a>
           <a href="../../api_files/core/project_store/">Project store</a>
           <a href="../../api_files/core/integration_registry/">Integration registry</a>
-          <a href="../../api_files/core/sun_util/">Sun</a>
           <a href="../../api_files/core/backoff_util/">Backoff</a>
           <a href="../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Sun</span>
+          <a href="../../api_files/modules/sun/sun/">Module</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Steps</span>
@@ -121,6 +124,10 @@
           <a href="../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">OAuth</span>
+          <a href="../../api_files/integrations/oauth2/oauth2/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../api_files/integrations/modbus/modbus/">Module</a>
           <a href="../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
@@ -150,6 +157,8 @@
             <a href="../../api_files/project/apps/a_demo/example1/">Example1</a>
             <a href="../../api_files/project/apps/a_demo/example2/">Example2</a>
             <a href="../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+            <a href="../../api_files/project/apps/a_demo/example_oauth2/">Example Oauth2</a>
+            <a href="../../api_files/project/apps/a_demo/example_pyllant/">Example Pyllant</a>
           </div>
           <div class="md-nav-section md-nav-collapsed">
             <span class="md-nav-section-title">a_device</span>
@@ -187,6 +196,18 @@
       <div class="md-article-actions"><a class="md-icon-btn md-edit-link" href="https://github.com/DOSprojects/HASSapps_JL/blob/0000000000000000000000000000000000000000/docs/src_final/1_functional_description/steps.md" title="View source on GitHub" aria-label="View source on GitHub"><svg class="md-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></a></div>
 <h1 id="Steps" class="md-heading">Steps<a href="#Steps" class="md-heading-anchor" aria-label="Link to this section">#</a></h1>
 <p>A step is one small action on a value: read registers, convert a number, suppress a spike, publish a sensor. An app callback chains steps to turn an incoming event or a device answer into Home Assistant sensors. The step modules are <code class="md-code-inline">StepBase</code>, <code class="md-code-inline">StepBuffer</code>, <code class="md-code-inline">StepConversion</code>, <code class="md-code-inline">StepRegex</code>, <code class="md-code-inline">StepStat</code>, <code class="md-code-inline">StepTolerance</code> and the steps that belong to an integration: <code class="md-code-inline">StepHass</code>, <code class="md-code-inline">StepModbus</code>, <code class="md-code-inline">StepHttpCall</code> and <code class="md-code-inline">StepMqtt</code>.</p>
+<h2 id="Why-steps" class="md-heading">Why steps<a href="#Why-steps" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
+<p>Almost every app does the same thing: get a raw value from somewhere, clean it up, and publish it. Written by hand, each app repeats that chain for every signal, and every link in it can fail. Steps exist to solve three problems:</p>
+<ul class="md-list-tight">
+<li><p><strong>One way to fail.</strong> Without steps, every read, conversion and publish needs its own <code class="md-code-inline">try</code>/<code class="md-code-inline">catch</code>, its own log message and its own decision whether to go on. With steps, a step that cannot continue stops its group in the same way (see <a href="../../1_functional_description/steps/#Sections-and-stops">Sections and stops</a>), the failure is logged once with the name of the run, and the rest of the callback goes on. One unreadable register does not take down the other sensors.</p>
+</li>
+<li><p><strong>Small parts that can be reused and tested.</strong> &quot;Scale by 0.1&quot;, &quot;ignore a spike&quot; and &quot;keep a daily total&quot; are written and tested once in a step module. Apps combine them, so a new device is mostly a list of steps and sensor names, not new code.</p>
+</li>
+<li><p><strong>A callback that reads like the data flow.</strong> The steps in a section are read top to bottom: read, decode, convert, filter, publish. You see what happens to a value without following helper functions.</p>
+</li>
+</ul>
+<p>What a step does to a value stays visible in the run state (see <a href="../../1_functional_description/steps/#The-run-state">The run state</a>), so the same step works for a Modbus answer, an HTTP reply or an MQTT message.</p>
+<p>Steps are the main building block of an app callback in this framework: the project apps are written as chains of steps, and the framework (sections, stops, logging, the app monitor) is built around them. A callback is still an ordinary Julia function, so plain code can sit between steps, and <a href="../../1_functional_description/steps/#Custom-steps-in-an-app">a custom step</a> is just a function that follows the same rules.</p>
 <h2 id="The-run-state" class="md-heading">The run state<a href="#The-run-state" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
 <p>Every callback creates one <code class="md-code-inline">PipelineState</code> and passes it from step to step:</p>
 <div class="md-code-block">
@@ -211,8 +232,8 @@
 <td style="text-align:right">The raw input of steps that parse in sequence (for example Modbus registers) and the 1-based read position.</td>
 </tr>
 <tr>
-<td style="text-align:right"><code class="md-code-inline">state</code></td>
-<td style="text-align:right">Named values that live for one run, for example <code class="md-code-inline">state.state[:payload]</code>.</td>
+<td style="text-align:right"><code class="md-code-inline">vars</code></td>
+<td style="text-align:right">Named values that live for one run, for example <code class="md-code-inline">state.vars[:payload]</code>. A step stores a value here for a later step; the app can use it too.</td>
 </tr>
 <tr>
 <td style="text-align:right"><code class="md-code-inline">trig</code></td>
@@ -245,17 +266,26 @@
 gate(state)</code></pre>
 </div>
 <h2 id="Sections-and-stops" class="md-heading">Sections and stops<a href="#Sections-and-stops" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
-<p>A step that cannot continue throws a <code class="md-code-inline">PipelineStop</code>; it never returns an error code. <code class="md-code-inline">StepBase.section</code> catches it, so one failing group does not stop the rest of the callback:</p>
+<p>A step that cannot continue throws a <code class="md-code-inline">PipelineStop</code>; it never returns an error code. You can handle it in two ways.</p>
+<p><strong>Without a section.</strong> Let it escape the callback. The engine ends the callback and logs the stop by its type, in one line and without a stack trace, like <code class="md-code-inline">stop_callback</code>: <code class="md-code-inline">ERROR</code> as an error, <code class="md-code-inline">SOFT</code> as info, <code class="md-code-inline">SILENT</code> and <code class="md-code-inline">SPAWN</code> not at all. The run is counted in the app health under that type. Use this for a callback that must stop at the first failure:</p>
+<div class="md-code-block">
+<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
+<pre><code class="language-julia">function on_status(app, _)
+    state = StepBase.PipelineState(nothing; trig = &quot;status&quot;)
+    Modbus.StepModbus.read_buffer(; conn = solis_conn(app), fc = 4, first = 33029, last = 33121, state)
+    StepBuffer.read_uint16(; state)
+    Hass.StepHass.set_sensor(; id = &quot;sensor.solis_pv_dc_power&quot;, state)
+end</code></pre>
+</div>
+<p><strong>With a section.</strong> <code class="md-code-inline">StepBase.section</code> catches the stop, so one failing group does not stop the rest of the callback:</p>
 <div class="md-code-block">
 <button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
 <pre><code class="language-julia">StepBase.section(state; log = true) do
-    Modbus.StepModbus.read_buffer(; conn, fc = 4, first = 33029, last = 33121, state)
     StepBuffer.read_uint16(; state)
     Hass.StepHass.set_sensor(; id = &quot;sensor.solis_pv_dc_power&quot;, state)
-end
-state.stop == StepBase.OK || return nothing</code></pre>
+end</code></pre>
 </div>
-<p><code class="md-code-inline">section</code> resets <code class="md-code-inline">state.stop</code> to <code class="md-code-inline">OK</code>, runs the group, and stores the result in <code class="md-code-inline">state.stop</code> and <code class="md-code-inline">state.msg</code>. With <code class="md-code-inline">log = true</code> an <code class="md-code-inline">ERROR</code> is logged as an error and a <code class="md-code-inline">SOFT</code> stop as info.</p>
+<p><code class="md-code-inline">section</code> resets <code class="md-code-inline">state.stop</code> to <code class="md-code-inline">OK</code>, runs the group, and stores the result in <code class="md-code-inline">state.stop</code> and <code class="md-code-inline">state.msg</code>. With <code class="md-code-inline">log = true</code> an <code class="md-code-inline">ERROR</code> is logged as an error and a <code class="md-code-inline">SOFT</code> stop as info. Use a section for each group that the next groups must not depend on.</p>
 <div class="md-table-wrap">
 <table class="md-table">
 <thead>
@@ -297,13 +327,13 @@ state.stop == StepBase.OK || return nothing</code></pre>
 <p>Every step has a <code class="md-code-inline">stoptype</code> keyword that sets how that step ends a failed run. Use <code class="md-code-inline">stoptype = StepBase.SILENT</code> for a failure you expect and do not want in the log.</p>
 <h2 id="The-step-modules" class="md-heading">The step modules<a href="#The-step-modules" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
 <h3 id="StepBase" class="md-heading">StepBase<a href="#StepBase" class="md-heading-anchor" aria-label="Link to this section">#</a></h3>
-<p><code class="md-code-inline">PipelineState</code>, <code class="md-code-inline">PipelineStop</code>, <code class="md-code-inline">section</code> and <code class="md-code-inline">apply_function!</code>. <code class="md-code-inline">apply_function!(state, value, f, args...)</code> runs your own calculation and stores its result in <code class="md-code-inline">data</code>; it stores <code class="md-code-inline">nothing</code> when an argument is <code class="md-code-inline">nothing</code>.</p>
+<p><code class="md-code-inline">PipelineState</code>, <code class="md-code-inline">PipelineStop</code>, <code class="md-code-inline">section</code> and <code class="md-code-inline">apply_function!</code>. A <code class="md-code-inline">PipelineStop</code> that escapes a callback is handled like <code class="md-code-inline">stop_callback</code>. <code class="md-code-inline">apply_function!(state, value, f, args...)</code> runs your own calculation and stores its result in <code class="md-code-inline">data</code>; it stores <code class="md-code-inline">nothing</code> when an argument is <code class="md-code-inline">nothing</code>.</p>
 <h3 id="StepBuffer" class="md-heading">StepBuffer<a href="#StepBuffer" class="md-heading-anchor" aria-label="Link to this section">#</a></h3>
 <p>Reads a buffer in sequence. <code class="md-code-inline">init_buffer</code>, <code class="md-code-inline">set_buffer_pos</code> and <code class="md-code-inline">move_buffer_pos</code> position the read pointer; <code class="md-code-inline">dict_get</code> takes a key out of a decoded JSON object. The <code class="md-code-inline">read_uint16</code>, <code class="md-code-inline">read_sint16</code>, <code class="md-code-inline">read_uint32</code> and <code class="md-code-inline">read_sint32</code> steps (and the <code class="md-code-inline">_scale</code> variants that also scale and round) read a value at the position and advance it. A short or missing buffer stops the run with <code class="md-code-inline">ERROR</code>.</p>
 <h3 id="StepConversion" class="md-heading">StepConversion<a href="#StepConversion" class="md-heading-anchor" aria-label="Link to this section">#</a></h3>
 <p>Converts <code class="md-code-inline">data</code>: <code class="md-code-inline">to_bool</code>, <code class="md-code-inline">to_int</code>, <code class="md-code-inline">to_float</code>, <code class="md-code-inline">float_scale</code>, <code class="md-code-inline">float_o_scale</code> (offset, scale, offset), <code class="md-code-inline">to_compass</code> (degrees to N, NNE, ...), <code class="md-code-inline">timestr_to_tstamp</code> and <code class="md-code-inline">tstamp_to_timestr</code>. A value that cannot be converted stops the run with <code class="md-code-inline">stoptype</code>.</p>
 <h3 id="StepRegex" class="md-heading">StepRegex<a href="#StepRegex" class="md-heading-anchor" aria-label="Link to this section">#</a></h3>
-<p>Takes numbers and timestamps out of text: <code class="md-code-inline">int_re</code>, <code class="md-code-inline">float_re</code>, <code class="md-code-inline">tstamp_re</code> and <code class="md-code-inline">float_and_tstamp_re</code>.</p>
+<p>Takes numbers and timestamps out of text: <code class="md-code-inline">int_re</code>, <code class="md-code-inline">float_re</code>, <code class="md-code-inline">tstamp_re</code> and <code class="md-code-inline">float_and_tstamp_re</code>. <code class="md-code-inline">custom_re</code> takes any value: it passes the capture groups to a function you give (<code class="md-code-inline">parse</code>), for example a text, a scaled number or a tuple.</p>
 <h3 id="StepTolerance" class="md-heading">StepTolerance<a href="#StepTolerance" class="md-heading-anchor" aria-label="Link to this section">#</a></h3>
 <p><code class="md-code-inline">in_tolerance(; tolerance)</code> passes a value only when it is within <code class="md-code-inline">tolerance</code> of the previous value, and ends the run with <code class="md-code-inline">SILENT</code> otherwise. Use it to keep a spike out of Home Assistant. The first value is stored but not confirmed.</p>
 <h3 id="StepStat" class="md-heading">StepStat<a href="#StepStat" class="md-heading-anchor" aria-label="Link to this section">#</a></h3>
@@ -321,7 +351,7 @@ state.stop == StepBase.OK || return nothing</code></pre>
 <tbody>
 <tr>
 <td style="text-align:right"><code class="md-code-inline">Hass.StepHass</code></td>
-<td style="text-align:right"><code class="md-code-inline">set_sensor</code>, <code class="md-code-inline">set_sensor_attr</code>, <code class="md-code-inline">set_binary_sensor</code>, <code class="md-code-inline">set_refresh</code>, <code class="md-code-inline">set_timestamp</code>, <code class="md-code-inline">get_sensor</code>, <code class="md-code-inline">get_sensor_attr</code>, <code class="md-code-inline">run_service</code>, <code class="md-code-inline">eval_template</code>, <code class="md-code-inline">read_history</code></td>
+<td style="text-align:right"><code class="md-code-inline">set_sensor</code>, <code class="md-code-inline">set_sensor_attr</code>, <code class="md-code-inline">set_binary_sensor</code>, <code class="md-code-inline">set_refresh</code>, <code class="md-code-inline">set_timestamp</code>, <code class="md-code-inline">get_sensor</code>, <code class="md-code-inline">get_sensor_attr</code>, <code class="md-code-inline">get_sensors_attr</code>, <code class="md-code-inline">list_entities</code>, <code class="md-code-inline">run_service</code>, <code class="md-code-inline">eval_template</code>, <code class="md-code-inline">read_history</code></td>
 <td style="text-align:right">Publish <code class="md-code-inline">data</code> to Home Assistant, read entities, call services.</td>
 </tr>
 <tr>
@@ -343,64 +373,112 @@ state.stop == StepBase.OK || return nothing</code></pre>
 </table>
 </div>
 <p>The Modbus and HttpCall steps report their requests to the link health of that integration, so a failing request is visible in the app health and the integration health as well as in the log.</p>
-<h2 id="A-complete-example" class="md-heading">A complete example<a href="#A-complete-example" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
-<p>A callback that reads a register block and publishes two sensors, with a spike filter:</p>
+<p>To read all entities of a Home Assistant integration, chain <code class="md-code-inline">list_entities</code> and <code class="md-code-inline">get_sensors_attr</code>. The first puts the entity IDs in <code class="md-code-inline">data</code>, the second replaces them by <code class="md-code-inline">Dict(id =&gt; Dict(&quot;state&quot; =&gt; ..., &quot;attr&quot; =&gt; ...))</code>. Unknown entities are left out. See <code class="md-code-inline">a_demo/example_pyllant.jl</code>.</p>
 <div class="md-code-block">
 <button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
-<pre><code class="language-julia">const GRID_GATE = StepTolerance.in_tolerance(; tolerance = 10)
+<pre><code class="language-julia">StepBase.section(state; log = true) do
+    Hass.StepHass.list_entities(; platform = &quot;mypyllant&quot;, state)
+    Hass.StepHass.get_sensors_attr(; state)
+end</code></pre>
+</div>
+<h2 id="A-complete-example" class="md-heading">A complete example<a href="#A-complete-example" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
+<p>A callback that reads a register block and publishes three sensors. Each signal has its own section, its own spike filter and its own choice of how a failure ends:</p>
+<div class="md-code-block">
+<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
+<pre><code class="language-julia"># One gate per signal: it remembers the previous value of that signal.
+const GRID_VOLTAGE_GATE = StepTolerance.in_tolerance(; tolerance = 10)                         # a spike ends SILENT (default)
+const GRID_POWER_GATE = StepTolerance.in_tolerance(; tolerance = 5000, stoptype = StepBase.SOFT)  # a spike shows in the log as info
 
 function on_grid(app, _)
     conn = solis_conn(app)
     state = StepBase.PipelineState(nothing; trig = &quot;grid&quot;)
-    StepBase.section(state; log = true) do
-        Modbus.StepModbus.read_buffer(; conn, fc = 4, first = 33251, last = 33274, state)
-    end
-    state.stop == StepBase.OK || return nothing
 
+    # 1. read the block; no section: a failure ends the callback, and the engine logs it as one line
+    Modbus.StepModbus.read_buffer(; conn, fc = 4, first = 33251, last = 33274, state)
+
+    # 2. voltage: a rejected spike is skipped without a log line
     StepBase.section(state; log = true) do
         state.bufferpos = 1
         StepBuffer.read_uint16_scale(; state, scale = 0.1, digits = 1)
-        GRID_GATE(state)
+        GRID_VOLTAGE_GATE(state)
         Hass.StepHass.set_sensor(; id = &quot;sensor.solis_grid_voltage&quot;, state)
+    end
+
+    # 3. power: a 32-bit signed value; a rejected spike is logged as info
+    StepBase.section(state; log = true) do
+        state.bufferpos = 3
+        StepBuffer.read_sint32_scale(; state, scale = 0.001, digits = 3)
+        GRID_POWER_GATE(state)
+        Hass.StepHass.set_sensor(; id = &quot;sensor.solis_grid_power&quot;, state)
+    end
+
+    # 4. an optional register: when it is missing this is expected, so it must not be logged as an error
+    StepBase.section(state; log = true) do
+        state.bufferpos = 20
+        StepBuffer.read_uint16(; state, stoptype = StepBase.SILENT)
+        Hass.StepHass.set_sensor(; id = &quot;sensor.solis_grid_option&quot;, state)
     end
     return nothing
 end</code></pre>
 </div>
 <ol class="md-list-tight">
-<li><p>The first section reads the registers into <code class="md-code-inline">buffer</code>. If the connection fails, the error is logged once and the callback ends.</p>
+<li><p>The block read is not in a section. If the request fails, <code class="md-code-inline">read_buffer</code> stops with <code class="md-code-inline">ERROR</code>, the callback ends and the engine logs one error line. Nothing else can run without the block.</p>
 </li>
-<li><p>The second section decodes one register, filters spikes and publishes the value. A spike ends only this section, silently.</p>
+<li><p>A failure in one of the sections ends only that section. The sections below it still run, so a bad voltage does not stop the power sensor.</p>
+</li>
+<li><p>The stop type decides what you see: the spike gate ends <code class="md-code-inline">SILENT</code> by default, the power gate ends <code class="md-code-inline">SOFT</code> (an info line), and the optional register uses <code class="md-code-inline">stoptype = StepBase.SILENT</code>, so a missing value does not show up as an error. A step you do not configure ends <code class="md-code-inline">ERROR</code>.</p>
+</li>
+<li><p><code class="md-code-inline">bufferpos</code> is the 1-based register position in the block. A 16-bit read moves it by one register and a 32-bit read by two. The project apps set it at the start of each section, so a section does not depend on the sections before it.</p>
 </li>
 </ol>
 <h2 id="Custom-steps-in-an-app" class="md-heading">Custom steps in an app<a href="#Custom-steps-in-an-app" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
 <p>When no ready-made step does what you need, write an app-local step. It is a plain function in the app file, in the same shape as the ready-made steps, so it can sit between them in a section.</p>
 <div class="md-code-block">
 <button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
-<pre><code class="language-julia">&quot;Step: the dew point of the temperature in `state.data` and the humidity in `state.state[:humidity]`.&quot;
-function _step_pws_dewpoint(state::StepBase.PipelineState)
-    t = state.data
-    h = get(state.state, :humidity, nothing)
-    t isa Real &amp;&amp; h isa Real || throw(StepBase.PipelineStop(&quot;dewpoint needs temperature and humidity&quot;, StepBase.ERROR))
-    state.data = dewpoint(t, h, 1)
+<pre><code class="language-julia">&quot;&quot;&quot;
+Step: the dew point of `value` (temperature) and `humidity`, stored in `state.data`.
+
+# Keywords
+- `value=NaN`: the temperature; when `NaN` the step uses `state.data` instead.
+- `humidity=NaN`: the relative humidity in %; when `NaN` the step uses `state.vars[:humidity]`.
+- `digits::Integer=1`: decimals of the result.
+- `state::StepBase.PipelineState`: the run state, `data` is set.
+- `stoptype::StepBase.StopType=StepBase.ERROR`: stop type when an input is missing or out of range.
+&quot;&quot;&quot;
+function _step_pws_dewpoint(; value = NaN, humidity = NaN, digits::Integer = 1, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
+    t = value isa Real &amp;&amp; isnan(value) ? state.data : value
+    h = humidity isa Real &amp;&amp; isnan(humidity) ? get(state.vars, :humidity, nothing) : humidity
+    t isa Real &amp;&amp; h isa Real || throw(StepBase.PipelineStop(&quot;dewpoint needs temperature and humidity, got $(repr(t)) and $(repr(h))&quot;, stoptype))
+    0 &lt; h &lt;= 100 || throw(StepBase.PipelineStop(&quot;dewpoint humidity $h is outside 0..100&quot;, stoptype))
+    state.data = dewpoint(t, h, digits)
     return nothing
 end
 
+# the humidity of the post is kept for the dew point; a missing humidity is expected at night, so it ends SILENT
 StepBase.section(state; log = true) do
-    _step_pws_dewpoint(state)
+    StepBuffer.dict_get(; state, key = &quot;humidity&quot;)
+    StepConversion.to_int(; state)
+    state.vars[:humidity] = state.data
+end
+StepBase.section(state; log = true) do
+    StepBuffer.dict_get(; state, key = &quot;tempf&quot;)
+    StepConversion.float_o_scale(; state, offset1 = -32, scale = 1 / 1.8, offset2 = 0, digits = 1)
+    _step_pws_dewpoint(; state, stoptype = StepBase.SILENT)
     Hass.StepHass.set_sensor(; id = &quot;sensor.pws_out_dewpoint&quot;, state)
 end</code></pre>
 </div>
+<p>The example follows the shape of the ready-made steps: keywords only, <code class="md-code-inline">value</code> that falls back to <code class="md-code-inline">state.data</code>, <code class="md-code-inline">state</code> and <code class="md-code-inline">stoptype</code> last. A failure ends <code class="md-code-inline">ERROR</code> by default; the caller decides per call, here with <code class="md-code-inline">stoptype = StepBase.SILENT</code> because a post without humidity is not an error.</p>
 <p>What to take into account:</p>
 <ul class="md-list-tight">
 <li><p><strong>Name.</strong> Start the name with <code class="md-code-inline">_step_</code>, for example <code class="md-code-inline">_step_dsmr_month_peaks!</code>. The <code class="md-code-inline">_</code> keeps it internal to the app.</p>
 </li>
-<li><p><strong>Signature.</strong> The state comes first: <code class="md-code-inline">_step_x(state, args...)</code>. Fixed settings (an entity id, a time zone) are positional arguments or keywords. The ready-made steps take only keywords, so a custom step may do the same when that reads better.</p>
+<li><p><strong>Signature.</strong> Use keywords only, like the ready-made steps: <code class="md-code-inline">value</code> (falls back to <code class="md-code-inline">state.data</code> when <code class="md-code-inline">NaN</code>), the settings of the step, then <code class="md-code-inline">state</code> and <code class="md-code-inline">stoptype = StepBase.ERROR</code>. Take <code class="md-code-inline">stoptype</code> as a keyword, so the caller decides per call how a failure ends. A short helper that is used once may take the state as a positional argument instead.</p>
 </li>
-<li><p><strong>Input and output.</strong> Read <code class="md-code-inline">state.data</code> (or <code class="md-code-inline">state.buffer</code> / <code class="md-code-inline">state.state</code>) and put the result back in <code class="md-code-inline">state.data</code>. The next step continues with it, so a publishing step such as <code class="md-code-inline">set_sensor</code> can follow directly. Return <code class="md-code-inline">nothing</code>.</p>
+<li><p><strong>Input and output.</strong> Read <code class="md-code-inline">state.data</code> (or <code class="md-code-inline">state.buffer</code> / <code class="md-code-inline">state.vars</code>) and put the result back in <code class="md-code-inline">state.data</code>. The next step continues with it, so a publishing step such as <code class="md-code-inline">set_sensor</code> can follow directly. Return <code class="md-code-inline">nothing</code>.</p>
 </li>
-<li><p><strong>Failure.</strong> Throw <code class="md-code-inline">StepBase.PipelineStop(message, stoptype)</code> and never return an error code or log it yourself. Use <code class="md-code-inline">ERROR</code> for something that should not happen, <code class="md-code-inline">SILENT</code> for an expected skip such as a missing optional value, and <code class="md-code-inline">SOFT</code> for a stop that should be in the log as info. Any other exception is caught by <code class="md-code-inline">section</code> as an <code class="md-code-inline">ERROR</code> too, but a <code class="md-code-inline">PipelineStop</code> gives a clear message and the stop type you chose.</p>
+<li><p><strong>Failure.</strong> Throw <code class="md-code-inline">StepBase.PipelineStop(message, stoptype)</code> and never return an error code or log it yourself. Use <code class="md-code-inline">ERROR</code> for something that should not happen, <code class="md-code-inline">SILENT</code> for an expected skip such as a missing optional value, and <code class="md-code-inline">SOFT</code> for a stop that should be in the log as info. Pass the <code class="md-code-inline">stoptype</code> keyword to every <code class="md-code-inline">PipelineStop</code> the step throws. Any other exception is caught by <code class="md-code-inline">section</code> as an <code class="md-code-inline">ERROR</code> too, but a <code class="md-code-inline">PipelineStop</code> gives a clear message and the stop type you chose.</p>
 </li>
-<li><p><strong>Run inside a section.</strong> A step that can throw only runs inside <code class="md-code-inline">StepBase.section</code>. An exception outside it skips the rest of the callback.</p>
+<li><p><strong>Section or not.</strong> A <code class="md-code-inline">PipelineStop</code> that escapes the callback ends it with one log line. Put the step in a <code class="md-code-inline">StepBase.section</code> when the rest of the callback must continue after a failure.</p>
 </li>
 <li><p><strong>Wrap a plain function.</strong> For a calculation that already exists, <code class="md-code-inline">StepBase.apply_function!(state, state.data, f, args...)</code> is enough: it stores <code class="md-code-inline">f(args...)</code> in <code class="md-code-inline">data</code> and stores <code class="md-code-inline">nothing</code> when an argument is <code class="md-code-inline">nothing</code>. Pass <code class="md-code-inline">skip_missing = false</code> to give <code class="md-code-inline">f</code> the <code class="md-code-inline">nothing</code> as well.</p>
 </li>
@@ -412,18 +490,22 @@ end</code></pre>
 <p>A step with memory:</p>
 <div class="md-code-block">
 <button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
-<pre><code class="language-julia">mutable struct _StepPeak &lt;: StepBase.AbstractStep
+<pre><code class="language-julia">&quot;Step with memory: the highest number seen so far, in `state.data`.&quot;
+mutable struct _StepPeak &lt;: StepBase.AbstractStep
     peak::Float64
+    stoptype::StepBase.StopType
 end
 
-function (self::_StepPeak)(state::StepBase.PipelineState)
-    state.data isa Real || throw(StepBase.PipelineStop(&quot;peak needs a number&quot;, StepBase.ERROR))
+_peak(; stoptype::StepBase.StopType = StepBase.ERROR) = _StepPeak(-Inf, stoptype)
+
+function (self::_StepPeak)(state::StepBase.PipelineState; stoptype::StepBase.StopType = self.stoptype)
+    state.data isa Real || throw(StepBase.PipelineStop(&quot;peak needs a number, got $(repr(state.data))&quot;, stoptype))
     self.peak = max(self.peak, state.data)
     state.data = self.peak
     return nothing
 end</code></pre>
 </div>
-<p>Create it once, outside the callback (for example in <code class="md-code-inline">initialize!</code> and keep it in <code class="md-code-inline">context(app).state</code>), and call it with the state of every run.</p>
+<p>Create it once, outside the callback (for example <code class="md-code-inline">const DAY_PEAK = _peak()</code>, or in <code class="md-code-inline">initialize!</code> and keep it in <code class="md-code-inline">context(app).state</code>), and call it with the state of every run: <code class="md-code-inline">DAY_PEAK(state)</code>. A per-call <code class="md-code-inline">DAY_PEAK(state; stoptype = StepBase.SILENT)</code> overrides the default of the step.</p>
       </article>
       <footer class="md-footer">
 <p>Built with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and <a href="https://github.com/mthelm85/MaterialDocs.jl">MaterialDocs.jl</a>.</p>
@@ -432,6 +514,7 @@ end</code></pre>
     <aside class="md-toc">
       <div class="md-toc-inner">
         <p class="md-toc-title">On this page</p>
+          <a class="md-toc-link md-toc-h2" href="#Why-steps">Why steps</a>
           <a class="md-toc-link md-toc-h2" href="#The-run-state">The run state</a>
           <a class="md-toc-link md-toc-h2" href="#Calling-a-step">Calling a step</a>
           <a class="md-toc-link md-toc-h2" href="#Sections-and-stops">Sections and stops</a>
@@ -454,6 +537,6 @@ end</code></pre>
   <script>hljs.highlightAll();</script>
   <script src="../../siteinfo.js"></script>
   <script src="../../../versions.js"></script>
-  <script src="../../assets/materialdocs.js?v=978d8749"></script>
+  <script src="../../assets/materialdocs.js?v=29e31b9f"></script>
 </body>
 </html>

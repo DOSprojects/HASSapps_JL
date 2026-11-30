@@ -156,7 +156,17 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L141" href="#L141">141</a>
 <a id="L142" href="#L142">142</a>
 <a id="L143" href="#L143">143</a>
-<a id="L144" href="#L144">144</a></div>
+<a id="L144" href="#L144">144</a>
+<a id="L145" href="#L145">145</a>
+<a id="L146" href="#L146">146</a>
+<a id="L147" href="#L147">147</a>
+<a id="L148" href="#L148">148</a>
+<a id="L149" href="#L149">149</a>
+<a id="L150" href="#L150">150</a>
+<a id="L151" href="#L151">151</a>
+<a id="L152" href="#L152">152</a>
+<a id="L153" href="#L153">153</a>
+<a id="L154" href="#L154">154</a></div>
 <pre><code class="language-julia">"""
 Core pipeline state and section boundaries.
 
@@ -220,7 +230,7 @@ State of one pipeline run, passed from step to step.
 - `data::Any`: Value passed from step to step.
 - `buffer::Any`: Input of steps that parse sequentially.
 - `bufferpos::Int`: 1-based position in `buffer`.
-- `state::Dict{Symbol,Any}`: Named values kept between the steps of one run.
+- `vars::Dict{Symbol,Any}`: Named values kept between the steps of one run.
 - `trig::String`: Trigger name used in stop messages.
 - `stop::StopType`: How the last caught section ended, see [`section`](@ref); `OK` at the start.
 - `msg::String`: Message of that stop; empty when it ended `OK`.
@@ -235,7 +245,7 @@ mutable struct PipelineState
     data::Any
     buffer::Any
     bufferpos::Int
-    state::Dict{Symbol,Any}
+    vars::Dict{Symbol,Any}
     trig::String
     stop::StopType
     msg::String
@@ -278,6 +288,16 @@ function section(f::Function, state::PipelineState; log::Bool = false, stop::Uni
         log &amp;&amp; kind == SOFT &amp;&amp; @info("$(state.trig): $msg")
     end
     return nothing
+end
+
+# A `PipelineStop` that escapes a callback ends it like `stop_callback`: logged by its type, without a stack trace. The bridge
+# exists only when the engine core is loaded; the steps also run on their own, for example in tests.
+let core = parentmodule(@__MODULE__)
+    if isdefined(core, :HA_Core)
+        ha = getfield(core, :HA_Core)
+        kinds = Dict(OK =&gt; ha.StopOk, ERROR =&gt; ha.StopError, SOFT =&gt; ha.StopSoft, SILENT =&gt; ha.StopSilent, SPAWN =&gt; ha.StopSpawn)
+        @eval $(ha).callback_stop(e::PipelineStop) = $(ha).CallbackStop($(kinds)[e.stoptype], e.msg)
+    end
 end
 
 """

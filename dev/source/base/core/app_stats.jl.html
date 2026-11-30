@@ -177,7 +177,14 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L162" href="#L162">162</a>
 <a id="L163" href="#L163">163</a>
 <a id="L164" href="#L164">164</a>
-<a id="L165" href="#L165">165</a></div>
+<a id="L165" href="#L165">165</a>
+<a id="L166" href="#L166">166</a>
+<a id="L167" href="#L167">167</a>
+<a id="L168" href="#L168">168</a>
+<a id="L169" href="#L169">169</a>
+<a id="L170" href="#L170">170</a>
+<a id="L171" href="#L171">171</a>
+<a id="L172" href="#L172">172</a></div>
 <pre><code class="language-julia">"""
 App health data.
 
@@ -232,6 +239,13 @@ End the running callback and count it as `type`. `StopError` is logged as an err
 - `message::AbstractString=""`: reason shown in the log.
 """
 stop_callback(type::StopType, message::AbstractString = "") = throw(CallbackStop(type, String(message)))
+
+"""
+Return the [`CallbackStop`](@ref) that an exception which escaped a callback stands for, or `nothing` when it is a real error.
+`_dispatch` uses it to log a deliberate stop by its type, without a stack trace. A module that has its own stop exception, like the steps, adds a method.
+"""
+callback_stop(e::CallbackStop) = e
+callback_stop(::Any) = nothing
 
 """
 Exception thrown when a running callback keeps the app lock longer than the caller waits.

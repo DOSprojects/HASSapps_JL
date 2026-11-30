@@ -646,7 +646,7 @@ function on_solis_energy_status(app, _)
         Modbus.StepModbus.read_buffer(; conn, fc = 4, first = 33029, last = 33121, state)
         state.bufferpos = 1
     end
-            state.stop == StepBase.OK || return (Modbus.process_writes!(conn); nothing)
+    state.stop == StepBase.OK || return (Modbus.process_writes!(conn); nothing)
     StepBase.section(state; log = true) do
         state.bufferpos = 1
         StepBuffer.read_uint32(; state)

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Docker installation — HASSapps_JL</title>
-  <link rel="stylesheet" href="../../assets/materialdocs.css?v=ee28bb5e">
+  <link rel="stylesheet" href="../../assets/materialdocs.css?v=9ba8120a">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
   <meta name="title" content="Docker installation — HASSapps_JL">
   <meta property="og:title" content="Docker installation — HASSapps_JL">
@@ -87,9 +87,12 @@
           <a href="../../api_files/core/logging/">Logging</a>
           <a href="../../api_files/core/project_store/">Project store</a>
           <a href="../../api_files/core/integration_registry/">Integration registry</a>
-          <a href="../../api_files/core/sun_util/">Sun</a>
           <a href="../../api_files/core/backoff_util/">Backoff</a>
           <a href="../../api_files/core/time_util/">Time utilities</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">Sun</span>
+          <a href="../../api_files/modules/sun/sun/">Module</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Steps</span>
@@ -121,6 +124,10 @@
           <a href="../../api_files/integrations/http_call/step_http_call/">StepHttpCall</a>
         </div>
         <div class="md-nav-section md-nav-collapsed">
+          <span class="md-nav-section-title">OAuth</span>
+          <a href="../../api_files/integrations/oauth2/oauth2/">Module</a>
+        </div>
+        <div class="md-nav-section md-nav-collapsed">
           <span class="md-nav-section-title">Modbus</span>
           <a href="../../api_files/integrations/modbus/modbus/">Module</a>
           <a href="../../api_files/integrations/modbus/step_modbus/">StepModbus</a>
@@ -150,6 +157,8 @@
             <a href="../../api_files/project/apps/a_demo/example1/">Example1</a>
             <a href="../../api_files/project/apps/a_demo/example2/">Example2</a>
             <a href="../../api_files/project/apps/a_demo/example_hass/">Example Hass</a>
+            <a href="../../api_files/project/apps/a_demo/example_oauth2/">Example Oauth2</a>
+            <a href="../../api_files/project/apps/a_demo/example_pyllant/">Example Pyllant</a>
           </div>
           <div class="md-nav-section md-nav-collapsed">
             <span class="md-nav-section-title">a_device</span>
@@ -369,7 +378,7 @@ curl -I https://registry-1.docker.io/v2/</code></pre>
 <li><p>Stop and start the container in Portainer, or with <code class="md-code-inline">docker stop 430_hassapps_jl</code> and <code class="md-code-inline">docker start 430_hassapps_jl</code>.</p>
 </li>
 </ol>
-<p>The container restarts automatically (<code class="md-code-inline">unless-stopped</code>). Changes to <code class="md-code-inline">project.toml</code> or the module list need a restart: <code class="md-code-inline">docker restart 430_hassapps_jl</code>. New entries in <code class="md-code-inline">apps.toml</code> start automatically; changes to listed app files are reloaded without a restart. Removed app entries remain running until restart.</p>
+<p>The container restarts automatically (<code class="md-code-inline">unless-stopped</code>). Changes to <code class="md-code-inline">project.toml</code> or the module list need a restart: <code class="md-code-inline">docker restart 430_hassapps_jl</code>. New entries in <code class="md-code-inline">apps.toml</code> start automatically; removed entries are stopped; changes to listed app files are reloaded without a restart (see <a href="../../1_functional_description/app-lifecycle/#Hot-reload">Hot reload</a>).</p>
 <h2 id="Run-the-Docker-container" class="md-heading">Run the Docker container<a href="#Run-the-Docker-container" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
 <p>Create a stack in the Portainer Web editor with this Compose file.</p>
 <div class="md-code-block">
@@ -464,6 +473,6 @@ networks:
   <script>hljs.highlightAll();</script>
   <script src="../../siteinfo.js"></script>
   <script src="../../../versions.js"></script>
-  <script src="../../assets/materialdocs.js?v=ee28bb5e"></script>
+  <script src="../../assets/materialdocs.js?v=9ba8120a"></script>
 </body>
 </html>

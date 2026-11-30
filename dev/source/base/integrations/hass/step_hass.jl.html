@@ -279,7 +279,54 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L264" href="#L264">264</a>
 <a id="L265" href="#L265">265</a>
 <a id="L266" href="#L266">266</a>
-<a id="L267" href="#L267">267</a></div>
+<a id="L267" href="#L267">267</a>
+<a id="L268" href="#L268">268</a>
+<a id="L269" href="#L269">269</a>
+<a id="L270" href="#L270">270</a>
+<a id="L271" href="#L271">271</a>
+<a id="L272" href="#L272">272</a>
+<a id="L273" href="#L273">273</a>
+<a id="L274" href="#L274">274</a>
+<a id="L275" href="#L275">275</a>
+<a id="L276" href="#L276">276</a>
+<a id="L277" href="#L277">277</a>
+<a id="L278" href="#L278">278</a>
+<a id="L279" href="#L279">279</a>
+<a id="L280" href="#L280">280</a>
+<a id="L281" href="#L281">281</a>
+<a id="L282" href="#L282">282</a>
+<a id="L283" href="#L283">283</a>
+<a id="L284" href="#L284">284</a>
+<a id="L285" href="#L285">285</a>
+<a id="L286" href="#L286">286</a>
+<a id="L287" href="#L287">287</a>
+<a id="L288" href="#L288">288</a>
+<a id="L289" href="#L289">289</a>
+<a id="L290" href="#L290">290</a>
+<a id="L291" href="#L291">291</a>
+<a id="L292" href="#L292">292</a>
+<a id="L293" href="#L293">293</a>
+<a id="L294" href="#L294">294</a>
+<a id="L295" href="#L295">295</a>
+<a id="L296" href="#L296">296</a>
+<a id="L297" href="#L297">297</a>
+<a id="L298" href="#L298">298</a>
+<a id="L299" href="#L299">299</a>
+<a id="L300" href="#L300">300</a>
+<a id="L301" href="#L301">301</a>
+<a id="L302" href="#L302">302</a>
+<a id="L303" href="#L303">303</a>
+<a id="L304" href="#L304">304</a>
+<a id="L305" href="#L305">305</a>
+<a id="L306" href="#L306">306</a>
+<a id="L307" href="#L307">307</a>
+<a id="L308" href="#L308">308</a>
+<a id="L309" href="#L309">309</a>
+<a id="L310" href="#L310">310</a>
+<a id="L311" href="#L311">311</a>
+<a id="L312" href="#L312">312</a>
+<a id="L313" href="#L313">313</a>
+<a id="L314" href="#L314">314</a></div>
 <pre><code class="language-julia">"""
 Hass pipeline steps.
 
@@ -298,6 +345,8 @@ Steps:
 - `get_sensor_attr`: replace `data` with `Dict("state" =&gt; ..., "attr" =&gt; ...)` of an entity, the counterpart of `set_sensor_attr`.
 - `run_service`: call a Home Assistant service; a response of the service replaces `data`.
 - `eval_template`: replace `data` with the value of a template expression.
+- `list_entities`: replace `data` with the entity IDs of an integration (platform).
+- `get_sensors_attr`: replace `data` with `Dict(id =&gt; Dict("state" =&gt; ..., "attr" =&gt; ...))` for a vector of entity IDs; unknown entities are left out.
 - `read_history`: replace `data` with the state history of entities.
 """
 
@@ -318,7 +367,7 @@ import ..client, ..entity_exists, ..entity_state, ..set_state, ..call_service, .
 # EXPORTS
 # =============================================================================
 
-export set_sensor, set_sensor_attr, set_binary_sensor, set_refresh, set_timestamp, get_sensor, get_sensor_attr, run_service, eval_template, read_history
+export set_sensor, set_sensor_attr, set_binary_sensor, set_refresh, set_timestamp, get_sensor, get_sensor_attr, get_sensors_attr, run_service, eval_template, list_entities, read_history
 
 # =============================================================================
 # TYPES
@@ -463,6 +512,30 @@ function get_sensor_attr(; id::AbstractString, state::StepBase.PipelineState, st
 end
 
 """
+Replace `data` with `Dict(id =&gt; Dict("state" =&gt; ..., "attr" =&gt; ...))` for several entities, from the cache. The attributes are copies.
+Without `ids`, `data` must be a vector of entity IDs, e.g. from [`list_entities`](@ref). Entities that are not known to Home Assistant are left
+out of the result, so compare the keys with the IDs when every entity is required. An invalid `ids` or `data` stops the run with `stoptype`.
+
+# Keywords
+- `state::StepBase.PipelineState`: the run state, `data` is replaced.
+- `stoptype::StepBase.StopType=ERROR`: stop type when `ids` or `data` is not a vector of entity IDs.
+- `ids=nothing`: vector of entity IDs; `nothing` uses `data`.
+"""
+function get_sensors_attr(; state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR, ids = nothing)
+    list = ids === nothing ? state.data : ids
+    list isa AbstractVector{&lt;:AbstractString} || throw(StepBase.PipelineStop("Entity IDs must be a vector of strings, got $(typeof(list))", stoptype))
+    c = client()
+    result = Dict{String,Any}()
+    for id in list
+        entity = entity_state(c, id)
+        entity === nothing &amp;&amp; continue
+        result[id] = Dict{String,Any}("state" =&gt; entity.state, "attr" =&gt; deepcopy(entity.attributes))
+    end
+    state.data = result
+    return nothing
+end
+
+"""
 Call the Home Assistant service `"domain/service"`. When the service returns a response, it replaces `data`; otherwise `data` is unchanged.
 A failed call stops the run with `stoptype` and the reason of Home Assistant as message.
 
@@ -511,6 +584,27 @@ function eval_template(; expression::AbstractString, state::StepBase.PipelineSta
         e isa HassError || rethrow()
         throw(StepBase.PipelineStop("Template failed: $(e.message)", stoptype))
     end
+    return nothing
+end
+
+"""
+Replace `data` with the entity IDs of one Home Assistant integration (platform), e.g. `"mypyllant"`, as a `Vector{String}`.
+A failed request, or a platform without entities (usually a wrong platform name), stops the run with `stoptype`.
+
+# Keywords
+- `platform::AbstractString`: integration name as in the entity registry.
+- `state::StepBase.PipelineState`: the run state, `data` is replaced.
+- `stoptype::StepBase.StopType=ERROR`: stop type when the request fails or the platform has no entities.
+"""
+function list_entities(; platform::AbstractString, state::StepBase.PipelineState, stoptype::StepBase.StopType = StepBase.ERROR)
+    ids = try
+        template_value(client(), "integration_entities(platform)"; variables = Dict("platform" =&gt; platform))
+    catch e
+        e isa HassError || rethrow()
+        throw(StepBase.PipelineStop("Entity list of $platform failed: $(e.message)", stoptype))
+    end
+    ids isa AbstractVector &amp;&amp; !isempty(ids) || throw(StepBase.PipelineStop("No entities for platform $platform", stoptype))
+    state.data = String[string(id) for id in ids]
     return nothing
 end
 

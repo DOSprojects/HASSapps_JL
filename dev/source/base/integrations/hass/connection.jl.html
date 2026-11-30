@@ -511,7 +511,27 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L496" href="#L496">496</a>
 <a id="L497" href="#L497">497</a>
 <a id="L498" href="#L498">498</a>
-<a id="L499" href="#L499">499</a></div>
+<a id="L499" href="#L499">499</a>
+<a id="L500" href="#L500">500</a>
+<a id="L501" href="#L501">501</a>
+<a id="L502" href="#L502">502</a>
+<a id="L503" href="#L503">503</a>
+<a id="L504" href="#L504">504</a>
+<a id="L505" href="#L505">505</a>
+<a id="L506" href="#L506">506</a>
+<a id="L507" href="#L507">507</a>
+<a id="L508" href="#L508">508</a>
+<a id="L509" href="#L509">509</a>
+<a id="L510" href="#L510">510</a>
+<a id="L511" href="#L511">511</a>
+<a id="L512" href="#L512">512</a>
+<a id="L513" href="#L513">513</a>
+<a id="L514" href="#L514">514</a>
+<a id="L515" href="#L515">515</a>
+<a id="L516" href="#L516">516</a>
+<a id="L517" href="#L517">517</a>
+<a id="L518" href="#L518">518</a>
+<a id="L519" href="#L519">519</a></div>
 <pre><code class="language-julia">"""
 Hass connection.
 
@@ -796,8 +816,27 @@ function refresh_loop(c::Client, conn::Conn)
 end
 
 """
-Prepare a new connection: subscribe to events, wait for `RUNNING`, load config, services and cache, then mark the
-client connected. Runs next to the receive loop, which has to stay free to deliver the replies.
+Make one `GET api/` call before the client is marked connected and log its duration. The first REST call of a process sets up
+the HTTP connection and compiles the HTTP code, which can exceed the connect timeout and pause the REST calls of every app.
+A failure is logged and does not stop the setup; the REST pause it opens is cleared by `setup`.
+
+# Arguments
+- `c::Client`: Home Assistant client.
+"""
+function _warm_up_rest!(c::Client)
+    started = time()
+    try
+        rest(c, "GET", "api/")
+        @info "Home Assistant REST warm-up" seconds = round(time() - started; digits = 2)
+    catch e
+        @warn "Home Assistant REST warm-up failed" seconds = round(time() - started; digits = 2) exception = e
+    end
+    return nothing
+end
+
+"""
+Prepare a new connection: subscribe to events, wait for `RUNNING`, load config, services and cache, call the REST API once
+to warm it up, then mark the client connected. Runs next to the receive loop, which has to stay free to deliver the replies.
 
 # Arguments
 - `c::Client`: Home Assistant client.
@@ -823,6 +862,7 @@ function setup(c::Client, conn::Conn)
         conn.alive || return
         refresh_services!(c)
         load_cache!(c)
+        _warm_up_rest!(c)
         c.connected = true
         HA_Core.link_state!("hass", :up; kind = :request)
         c.rest_block_until = 0.0

@@ -367,44 +367,23 @@ pre code.hljs { padding: 0; background: transparent; font: inherit; line-height:
 <a id="L352" href="#L352">352</a>
 <a id="L353" href="#L353">353</a>
 <a id="L354" href="#L354">354</a>
-<a id="L355" href="#L355">355</a>
-<a id="L356" href="#L356">356</a>
-<a id="L357" href="#L357">357</a>
-<a id="L358" href="#L358">358</a>
-<a id="L359" href="#L359">359</a>
-<a id="L360" href="#L360">360</a>
-<a id="L361" href="#L361">361</a>
-<a id="L362" href="#L362">362</a>
-<a id="L363" href="#L363">363</a>
-<a id="L364" href="#L364">364</a>
-<a id="L365" href="#L365">365</a>
-<a id="L366" href="#L366">366</a>
-<a id="L367" href="#L367">367</a>
-<a id="L368" href="#L368">368</a>
-<a id="L369" href="#L369">369</a>
-<a id="L370" href="#L370">370</a>
-<a id="L371" href="#L371">371</a>
-<a id="L372" href="#L372">372</a>
-<a id="L373" href="#L373">373</a>
-<a id="L374" href="#L374">374</a>
-<a id="L375" href="#L375">375</a>
-<a id="L376" href="#L376">376</a></div>
+<a id="L355" href="#L355">355</a></div>
 <pre><code class="language-julia">"""
 Triggers and callback dispatch.
 
 Defines what can make an app callback run, and how a callback is run once it fires. An app registers a trigger with `add_handle!`; the engine turns it into a listener, timer, schedule or task.
 
 Trigger types:
-- `TrigEvent`: every event with a given name.
+- `TrigEvent`: every event with a given name. Events are published with `fire_event!` (see `engine.jl`); the trigger only listens.
 - `TrigState`: `state_changed` of one entity, optionally only for a new value or a predicate.
 - `TrigEvery` and `TrigAfter`: after a delay, then repeating or once.
-- `TrigAt`, `TrigDaily` and `TrigSun`: once at a local time, every day at a local time, and every day at sunrise or sunset with an offset.
+- `TrigAt` and `TrigDaily`: once at a local time, and every day at a local time. They subtype `AbstractScheduledTrigger`; the `Sun` module adds `TrigSun` (sunrise and sunset) the same way, with a `next_fire` method.
 - `TrigTask`: a long-running task with a cancel flag; `iscancelled` and `cancellable_sleep` let it end cleanly.
 
 Callback dispatch:
-- `_dispatch`: runs a callback under the app lock and the app logger, tracks it for the watchdog, and counts how it ended in the app monitor. A `CallbackStop` ends it on purpose; other exceptions are logged.
+- `_dispatch`: runs a callback under the app lock and the app logger, tracks it for the watchdog, and counts how it ended in the app monitor. A `CallbackStop`, or an exception that `callback_stop` maps to one (a step's `PipelineStop`), ends it on purpose; other exceptions are logged.
 - `_create_handle` and `_cancel_handle`: one method per trigger type that creates and cancels the underlying listener, timer, schedule or task.
-- `_next_fire`, `_arm!`: compute the next local time of a schedule and arm its timer again after every run.
+- `next_fire`, `_arm!`: compute the next local time of a schedule and arm its timer again after every run. `next_fire` is the extension point of a new wall-clock trigger.
 - `_matches`: decides whether a trigger listens to an event.
 
 Logging of exceptions:
@@ -416,7 +395,7 @@ Logging of exceptions:
 # =============================================================================
 
 """
-Fires the callback for every event named `name`.
+Fires the callback for every event named `name`. Publish such an event with [`fire_event!`](@ref).
 
 # Fields
 - `name::String`: Event name to match.
@@ -474,7 +453,7 @@ Fires the callback once at local time `when`.
 # Fields
 - `when::DateTime`: Local date and time.
 """
-struct TrigAt &lt;: AbstractTrigger
+struct TrigAt &lt;: AbstractScheduledTrigger
     when::DateTime
 end
 
@@ -484,23 +463,8 @@ Fires the callback every day at local time `time`.
 # Fields
 - `time::Time`: Local time of day.
 """
-struct TrigDaily &lt;: AbstractTrigger
+struct TrigDaily &lt;: AbstractScheduledTrigger
     time::Time
-end
-
-"""
-Fires the callback every day at `:sunrise` or `:sunset`, shifted by `offset` seconds.
-
-# Fields
-- `event::Symbol`: `:sunrise` or `:sunset`.
-- `offset::Float64`: Shift in seconds; negative runs earlier.
-"""
-struct TrigSun &lt;: AbstractTrigger
-    event::Symbol
-    offset::Float64
-    TrigSun(event::Symbol, offset::Real = 0) =
-        event in (:sunrise, :sunset) ? new(event, offset) :
-        error("TrigSun event must be :sunrise or :sunset")
 end
 
 # =============================================================================
@@ -546,10 +510,11 @@ function _dispatch(app::AbstractApp, cb::Function, data::Dict{String,Any})
                     Base.invokelatest(cb, app, data)
                 end
             catch e
-                if e isa CallbackStop
-                    type = e.type
-                    type == StopError &amp;&amp; @error "Callback of app $(ctx.name) stopped: $(e.message)"
-                    type == StopSoft &amp;&amp; @info "Callback of app $(ctx.name) stopped: $(e.message)"
+                stop = callback_stop(e)
+                if stop !== nothing
+                    type = stop.type
+                    type == StopError &amp;&amp; @error "Callback of app $(ctx.name) stopped: $(stop.message)"
+                    type == StopSoft &amp;&amp; @info "Callback of app $(ctx.name) stopped: $(stop.message)"
                 else
                     type = StopError
                     @error "Error in app $(ctx.name)" exception=_logged_exception(e, catch_backtrace())
@@ -626,40 +591,33 @@ mutable struct _Scheduled
     cancelled::Bool
 end
 
-"Triggers that fire at a wall-clock time: `TrigAt`, `TrigDaily` and `TrigSun`."
-const _ScheduledTrig = Union{TrigAt,TrigDaily,TrigSun}
+"""
+Local time of the next run of a wall-clock trigger after `from`. Add a method for each trigger type that subtypes
+[`AbstractScheduledTrigger`](@ref); the `Sun` module does so for `TrigSun`.
+
+# Arguments
+- `trig::AbstractScheduledTrigger`: the trigger.
+- `store::ProjectStore`: project configuration, for example the `[location]`.
+- `from::DateTime`: local time after which the run must lie.
+"""
+function next_fire end
 
 "Local time of the next run of `trig` after `from`."
-function _next_fire(trig::TrigAt, ::ProjectStore, from::DateTime)
+function next_fire(trig::TrigAt, ::ProjectStore, from::DateTime)
     trig.when &gt; from || error("TrigAt time $(trig.when) is in the past")
     return trig.when
 end
 
 "Local time of the next daily run after `from`."
-function _next_fire(trig::TrigDaily, ::ProjectStore, from::DateTime)
+function next_fire(trig::TrigDaily, ::ProjectStore, from::DateTime)
     t = DateTime(Date(from), trig.time)
     return t &lt;= from ? t + Day(1) : t
 end
 
-"Local time of the next sunrise or sunset, shifted by the trigger offset, after `from`; an error when none follows within 3 days."
-function _next_fire(trig::TrigSun, store::ProjectStore, from::DateTime)
-    location = store.config["location"]
-    offset = Minute(round(Int, Dates.value(now() - now(UTC)) / 60_000))
-    from_utc = from - offset
-    shift = Millisecond(round(Int, trig.offset * 1000))
-    for day = Date(from_utc):Day(1):(Date(from_utc)+Day(2))
-        t = sun_time(day, location["latitude"], location["longitude"], trig.event)
-        t === nothing &amp;&amp; continue
-        t += shift
-        t &gt; from_utc &amp;&amp; return t + offset
-    end
-    error("No $(trig.event) within the next 3 days")
-end
-
 "Start the timer for the next run of a wall-clock trigger; the timer arms the following run after it fired."
-function _arm!(h::_Scheduled, app::AbstractApp, trig::_ScheduledTrig, cb::Function, from::DateTime)
+function _arm!(h::_Scheduled, app::AbstractApp, trig::AbstractScheduledTrigger, cb::Function, from::DateTime)
     h.cancelled &amp;&amp; return nothing
-    target = _next_fire(trig, context(app).store, from)
+    target = next_fire(trig, context(app).store, from)
     delay = max(Dates.value(target - now()) / 1000, 0.0)
     h.timer = Timer(delay) do _
         h.cancelled &amp;&amp; return
@@ -671,14 +629,14 @@ function _arm!(h::_Scheduled, app::AbstractApp, trig::_ScheduledTrig, cb::Functi
 end
 
 "Create the handle of a wall-clock trigger and arm its first run."
-function _create_handle(app::AbstractApp, trig::_ScheduledTrig, cb::Function)
+function _create_handle(app::AbstractApp, trig::AbstractScheduledTrigger, cb::Function)
     h = _Scheduled(nothing, false)
     _arm!(h, app, trig, cb, now())
     return h
 end
 
 "Cancel a wall-clock trigger: no further runs."
-function _cancel_handle(::AbstractApp, ::_ScheduledTrig, h::_Scheduled)
+function _cancel_handle(::AbstractApp, ::AbstractScheduledTrigger, h::_Scheduled)
     h.cancelled = true
     h.timer === nothing || close(h.timer)
     return nothing
